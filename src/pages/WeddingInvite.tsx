@@ -14,6 +14,8 @@ import { downloadCardAsImage } from "@/utils/downloadCard";
 import { EnvelopeAnimation } from "@/components/EnvelopeAnimation";
 import { parseLocalDate } from "@/lib/weddingDate";
 import { invitationLinkSlugMatches } from "@/lib/slugifyLinkName";
+import EngagementInvite from "@/components/engagement/EngagementInvite";
+import { getEngagementDesign, isEngagementTemplate } from "@/lib/engagementDesign";
 
 const WeddingInvite = () => {
   const { slug, linkSlug, numberOfPersons } = useParams();
@@ -502,6 +504,25 @@ const WeddingInvite = () => {
           <p className="text-lg text-muted-foreground">The wedding invitation you're looking for doesn't exist.</p>
         </div>
       </div>
+    );
+  }
+
+  // Engagements have their own design-driven invite (no wedding template needed).
+  if (isEngagementTemplate(wedding.template_type)) {
+    return (
+      <EngagementInvite
+        wedding={wedding}
+        design={getEngagementDesign(wedding)}
+        gallery={gallery}
+        isPreview={isPreview}
+        invitees={invitees}
+        rsvpResponses={rsvpResponses}
+        handleRsvpToggle={handleRsvpToggle}
+        handleRsvpSubmit={handleRsvpSubmit}
+        numberOfPersons={numberOfPersons ? parseInt(numberOfPersons) : 0}
+        isRsvpDeadlinePassed={isRsvpDeadlinePassed}
+        submittingRsvp={submittingRsvp}
+      />
     );
   }
 

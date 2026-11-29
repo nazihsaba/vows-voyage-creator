@@ -49,6 +49,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { parseLocalDate } from "@/lib/weddingDate";
+import { isEngagementTemplate } from "@/lib/engagementDesign";
 
 interface Wedding {
   id: string;
@@ -75,6 +76,7 @@ const PROMO_CODES: Record<string, number> = {
 };
 
 const getEventType = (templateType: string): string => {
+  if (isEngagementTemplate(templateType)) return "Engagement";
   if (templateType?.includes("bachelor")) return "Bachelor Party";
   if (templateType?.includes("christmas") || templateType?.includes("birthday")) return "Christmas Dinner";
   return "Wedding";
@@ -83,6 +85,7 @@ const getEventType = (templateType: string): string => {
 const groupEventsByType = (events: Wedding[]) => {
   const grouped: Record<string, Wedding[]> = {
     Wedding: [],
+    Engagement: [],
     "Bachelor Party": [],
     "Christmas Dinner": [],
   };
@@ -259,6 +262,18 @@ const MyEvents = () => {
     setAppliedPromo(null);
     setPromoError(null);
   };
+
+  // Opened from the engagement customizer's "Publish" button: open the payment dialog for that event.
+  useEffect(() => {
+    const publishId = searchParams.get("publish");
+    if (!publishId || loading) return;
+    const target = weddings.find((w) => w.id === publishId);
+    if (target && target.status === "draft") handlePublishClick(publishId);
+    const next = new URLSearchParams(searchParams);
+    next.delete("publish");
+    navigate({ search: next.toString() }, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams, loading, weddings]);
 
   const handleApplyPromo = () => {
     const code = promoCodeInput.trim().toUpperCase();
@@ -543,7 +558,9 @@ const MyEvents = () => {
                                           className="h-8 w-8 rounded-full hover:bg-white hover:shadow-sm transition-all"
                                           onClick={() => {
                                             let editPath = `/dashboard/edit/${wedding.id}`;
-                                            if (wedding.template_type?.includes("bachelor")) {
+                                            if (isEngagementTemplate(wedding.template_type)) {
+                                              editPath = `/dashboard/engagement/${wedding.id}`;
+                                            } else if (wedding.template_type?.includes("bachelor")) {
                                               editPath = `/dashboard/edit-bachelor/${wedding.id}`;
                                             } else if (wedding.template_type?.includes("christmas")) {
                                               editPath = `/dashboard/edit-christmas/${wedding.id}`;

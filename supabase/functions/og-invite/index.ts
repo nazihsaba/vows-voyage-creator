@@ -196,8 +196,13 @@ Deno.serve(async (req) => {
     const groomName = wedding.groom_name || "Groom";
     const brideName = wedding.bride_name || "Bride";
 
-    const title = `You are invited to ${groomName} and ${brideName}'s wedding`;
-    const description = `Join us in celebrating the union of ${groomName} & ${brideName}. Tap to view your invitation and RSVP.`;
+    const isEngagement = (wedding.template_type || "").startsWith("engagement-");
+    const title = isEngagement
+      ? `You are invited to ${brideName} and ${groomName}'s engagement`
+      : `You are invited to ${groomName} and ${brideName}'s wedding`;
+    const description = isEngagement
+      ? `Join us in celebrating the engagement of ${brideName} & ${groomName}. Tap to view your invitation and RSVP.`
+      : `Join us in celebrating the union of ${groomName} & ${brideName}. Tap to view your invitation and RSVP.`;
 
     // Resolve image: prefer the dedicated synced OG image (main.jpg) since users
     // explicitly upload it from the wedding form. Probe with a tight timeout
