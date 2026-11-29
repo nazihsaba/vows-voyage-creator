@@ -11,6 +11,7 @@ import MyEvents from "./pages/MyEvents";
 import ManageLinks from "./pages/ManageLinks";
 import WeddingForm from "./pages/WeddingForm";
 import WeddingInvite from "./pages/WeddingInvite";
+import EngagementCustomizer from "./pages/EngagementCustomizer";
 import SeatingLookup from "./pages/SeatingLookup";
 
 import TemplateSelection from "./pages/TemplateSelection";
@@ -56,6 +57,8 @@ const App = () => (
           <Route path="/dashboard/dentelle-form" element={<WeddingForm />} />
           
           <Route path="/dashboard/edit/:id" element={<WeddingForm />} />
+          <Route path="/dashboard/engagement/new" element={<EngagementCustomizer />} />
+          <Route path="/dashboard/engagement/:id" element={<EngagementCustomizer />} />
           <Route path="/invite/preview" element={<WeddingInvite />} />
           <Route path="/invite/:slug/:linkSlug/:numberOfPersons" element={<WeddingInvite />} />
           <Route path="/invite/:slug" element={<WeddingInvite />} />

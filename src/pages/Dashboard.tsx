@@ -25,6 +25,9 @@ import {
   Smartphone,
   Mail,
   CalendarDays,
+  Gem,
+  Palette,
+  LayoutList,
 } from "lucide-react";
 import veriteTemplate from "@/assets/verite-preview-10.jpg";
 import graceTemplate from "@/assets/preview-wedding-10.jpg";
@@ -46,6 +49,10 @@ import ReveriePreview from "@/components/templates/ReveriePreview";
 import BookingCalendar from "@/components/BookingCalendar";
 import PrintedCardsIllustration from "@/components/PrintedCardsIllustration";
 import { PHYSICAL_CARDS_CALENDLY_URL } from "@/config/booking";
+import EngagementInvite from "@/components/engagement/EngagementInvite";
+import EngagementDesignThumb from "@/components/engagement/EngagementDesignThumb";
+import { ENGAGEMENT_DESIGNS, ENGAGEMENT_PUBLISH_FEE, getStarterDesign } from "@/lib/engagementDesign";
+import { getPreviewDates } from "@/lib/previewDates";
 
 
 const Dashboard = () => {
@@ -64,6 +71,20 @@ const Dashboard = () => {
     setSearchParams(next);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+
+  const activeEvent: "weddings" | "engagements" =
+    searchParams.get("event") === "engagements" ? "engagements" : "weddings";
+
+  const switchEvent = (event: "weddings" | "engagements") => {
+    if (event === activeEvent) return;
+    const next = new URLSearchParams(searchParams);
+    if (event === "weddings") next.delete("event");
+    else next.set("event", event);
+    setSearchParams(next);
+  };
+
+  const engagementPreviewDesign = ENGAGEMENT_DESIGNS.find((d) => d.id === showPreview);
+  const previewDates = getPreviewDates();
 
   const cardTabs = [
     { id: "digital" as const, label: "Digital Cards", icon: Smartphone },
@@ -383,7 +404,110 @@ const Dashboard = () => {
           </div>
         ) : (
         <div className="space-y-10 sm:space-y-16">
-          {/* Weddings Section */}
+          {/* Event type switch */}
+          <div role="tablist" aria-label="Event type" className="flex flex-wrap gap-2 -mb-4 sm:-mb-8">
+            {[
+              { id: "weddings" as const, label: "Weddings", icon: Heart },
+              { id: "engagements" as const, label: "Engagements", icon: Gem },
+            ].map((ev) => {
+              const EvIcon = ev.icon;
+              const isActive = activeEvent === ev.id;
+              return (
+                <button
+                  key={ev.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => switchEvent(ev.id)}
+                  className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+                    isActive
+                      ? "bg-foreground text-background shadow-sm"
+                      : "bg-white/80 text-foreground ring-1 ring-border hover:bg-white"
+                  }`}
+                >
+                  <EvIcon className="w-4 h-4" aria-hidden />
+                  {ev.label}
+                  {ev.id === "engagements" && (
+                    <span className={`rounded-full px-2 py-0.5 text-[10px] ${isActive ? "bg-background/20" : "bg-primary/15 text-primary"}`}>New</span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {activeEvent === "engagements" ? (
+          <div>
+            <div className="flex items-center gap-3 mb-6 sm:mb-8">
+              <div className="p-2.5 rounded-xl bg-gradient-to-br from-muted to-background shadow-sm ring-1 ring-border">
+                <Gem className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
+              </div>
+              <div>
+                <h2 className="text-xl sm:text-2xl font-serif font-bold text-foreground">Engagements</h2>
+                <p className="text-xs text-muted-foreground">Designs made only for engagement announcements and parties</p>
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+              {ENGAGEMENT_DESIGNS.map((starter) => (
+                <Card
+                  key={starter.id}
+                  className="group border-0 bg-white/80 backdrop-blur-sm shadow-md hover:shadow-xl transition-all duration-300 flex flex-col rounded-2xl overflow-hidden"
+                >
+                  <CardHeader className="p-0 flex-grow">
+                    <div className="aspect-video overflow-hidden">
+                      <EngagementDesignThumb design={starter.design} />
+                    </div>
+                    <div className="p-5">
+                      <div className="flex items-start justify-between gap-2 mb-1.5">
+                        <CardTitle className="text-lg font-serif">{starter.name}</CardTitle>
+                        <span className="flex-shrink-0 text-lg font-bold font-serif text-primary">{`$${ENGAGEMENT_PUBLISH_FEE}`}</span>
+                      </div>
+                      <CardDescription className="text-sm text-muted-foreground leading-relaxed">{starter.description}</CardDescription>
+                      <div className="mt-4 flex flex-wrap gap-1.5">
+                        {[
+                          { icon: Palette, text: "Your colors & fonts" },
+                          { icon: LayoutList, text: "Pick your sections" },
+                          { icon: Clock, text: "Countdown" },
+                          { icon: Calendar, text: "RSVP" },
+                          { icon: Music, text: "Music" },
+                        ].map((feature) => {
+                          const FeatureIcon = feature.icon;
+                          return (
+                            <Badge
+                              key={feature.text}
+                              variant="secondary"
+                              className="text-[10px] flex items-center gap-1 py-0.5 px-2 bg-muted/60 hover:bg-muted transition-colors"
+                            >
+                              <FeatureIcon className="w-2.5 h-2.5" />
+                              {feature.text}
+                            </Badge>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="px-5 pb-5 pt-0 mt-auto space-y-2.5">
+                    <Button
+                      variant="outline"
+                      className="w-full text-sm rounded-full border-border/60 hover:bg-muted/50 hover:border-primary/30 transition-all"
+                      onClick={() => setShowPreview(starter.id)}
+                    >
+                      <Eye className="w-4 h-4 mr-2" />
+                      Preview
+                    </Button>
+                    <Button
+                      className="w-full text-sm rounded-full shadow-sm hover:shadow-md transition-all"
+                      onClick={() => navigate(`/dashboard/engagement/new?design=${starter.id}`)}
+                    >
+                      Start designing
+                    </Button>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+          ) : (
+          /* Weddings Section */
           <div>
             <div className="flex items-center gap-3 mb-6 sm:mb-8">
               <div className="p-2.5 rounded-xl bg-gradient-to-br from-muted to-background shadow-sm ring-1 ring-border">
@@ -476,6 +600,7 @@ const Dashboard = () => {
               ))}
             </div>
           </div>
+          )}
         </div>
         )}
         </div>
@@ -507,6 +632,28 @@ const Dashboard = () => {
             {showPreview === "etoile-carousel" && <EtoilePreview />}
             {showPreview === "tresor-swipe" && <TresorPreview />}
             {showPreview === "dentelle-lace" && <ReveriePreview />}
+            {engagementPreviewDesign && (
+              <EngagementInvite
+                wedding={{
+                  bride_name: "Maya",
+                  groom_name: "Karim",
+                  wedding_date: previewDates.weddingDateString,
+                  rsvp_deadline: previewDates.rsvpDeadlineString,
+                  main_description:
+                    "Join us for an evening of love, laughter and celebration as we begin our forever.",
+                  template_type: engagementPreviewDesign.id,
+                }}
+                design={{
+                  ...getStarterDesign(engagementPreviewDesign.id).design,
+                  hosts: "The Haddad & Khoury families",
+                  venueName: "Le Jardin, Beirut",
+                  venueTime: "19:30",
+                  venueLink: "https://maps.google.com",
+                  hidden: [],
+                }}
+                isPreview
+              />
+            )}
           </div>
         </DialogContent>
       </Dialog>
