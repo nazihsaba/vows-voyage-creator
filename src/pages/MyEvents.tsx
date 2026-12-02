@@ -49,7 +49,8 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { parseLocalDate } from "@/lib/weddingDate";
-import { isEngagementTemplate } from "@/lib/engagementDesign";
+import { getEngagementDesign, getEngagementPublishFee, isEngagementTemplate, isImageEngagement } from "@/lib/engagementDesign";
+import EngagementImageDownload from "@/components/engagement/EngagementImageDownload";
 
 interface Wedding {
   id: string;
@@ -64,11 +65,13 @@ interface Wedding {
   main_picture_url?: string;
   payment_status?: string;
   payment_external_id?: string;
+  field_customizations?: unknown;
 }
 
 // Keep in sync with the fees in supabase/functions/whish-pay-collect (the server decides what is charged).
-const getPublishFee = (templateType?: string) =>
-  templateType === "tresor-swipe" ? 120 : templateType === "dentelle-lace" ? 110 : 100;
+const getPublishFee = (wedding?: { template_type?: string; field_customizations?: unknown } | null) =>
+  getEngagementPublishFee(wedding) ??
+  (wedding?.template_type === "tresor-swipe" ? 120 : wedding?.template_type === "dentelle-lace" ? 110 : 100);
 
 const PROMO_CODES: Record<string, number> = {
   "A-HOST": 40,
@@ -298,7 +301,7 @@ const MyEvents = () => {
   };
 
   const getFinalAmount = () => {
-    const fee = getPublishFee(getPublishingWedding()?.template_type);
+    const fee = getPublishFee(getPublishingWedding());
     if (!appliedPromo) return fee;
     return fee * (1 - appliedPromo.discountPercent / 100);
   };
@@ -505,13 +508,20 @@ const MyEvents = () => {
                                   onClick={() => handlePublishClick(wedding.id)}
                                 >
                                   <CreditCard className="w-4 h-4 mr-2" />
-                                  Publish Event (${getPublishFee(wedding.template_type)})
+                                  Publish Event (${getPublishFee(wedding)})
                                 </Button>
                               )}
 
                               {wedding.status === "published" && (
                                 <>
-                                  {!wedding.template_type?.includes("bachelor") ? (
+                                  {isImageEngagement(wedding) ? (
+                                    <EngagementImageDownload
+                                      wedding={wedding}
+                                      design={getEngagementDesign(wedding)}
+                                      variant="outline"
+                                      className="w-full rounded-full border-border/60 hover:bg-muted/50 hover:border-primary/30 transition-all text-sm"
+                                    />
+                                  ) : !wedding.template_type?.includes("bachelor") ? (
                                     <div className="space-y-2">
                                       <Button
                                         variant="outline"
@@ -680,7 +690,7 @@ const MyEvents = () => {
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Publishing fee</span>
                   <span className="font-semibold">
-                    ${getPublishFee(getPublishingWedding()?.template_type)} USD
+                    ${getPublishFee(getPublishingWedding())} USD
                   </span>
                 </div>
                 {appliedPromo && (
@@ -688,7 +698,7 @@ const MyEvents = () => {
                     <div className="flex justify-between text-sm text-green-600">
                       <span>Discount ({appliedPromo.code} -{appliedPromo.discountPercent}%)</span>
                       <span className="font-semibold">
-                        -${(getPublishFee(getPublishingWedding()?.template_type) * appliedPromo.discountPercent) / 100} USD
+                        -${(getPublishFee(getPublishingWedding()) * appliedPromo.discountPercent) / 100} USD
                       </span>
                     </div>
                     <div className="border-t border-border/60 pt-2 flex justify-between text-sm">

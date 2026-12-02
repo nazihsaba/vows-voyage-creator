@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowDown, ArrowLeft, ArrowUp, Check, ExternalLink, ImagePlus, Loader2, Music, RotateCcw, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, Check, ExternalLink, Image as ImageIcon, ImagePlus, Link2, Loader2, Lock, Music, RotateCcw, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";
@@ -12,12 +12,17 @@ import { useToast } from "@/hooks/use-toast";
 import { compressImage } from "@/lib/compressImage";
 import { compressSocialPreview } from "@/lib/compressSocialPreview";
 import EngagementInvite from "@/components/engagement/EngagementInvite";
+import EngagementImageCard from "@/components/engagement/EngagementImageCard";
+import EngagementImageDownload from "@/components/engagement/EngagementImageDownload";
 import {
   ENGAGEMENT_BLOCK_LABELS,
+  ENGAGEMENT_FEES,
   ENGAGEMENT_FONTS,
+  ENGAGEMENT_IMAGE_SIZE,
   ENGAGEMENT_PALETTES,
   EngagementBlockId,
   EngagementDesign,
+  EngagementFormat,
   engagementSlugBase,
   getEngagementDesign,
   getStarterDesign,
@@ -349,7 +354,8 @@ const EngagementCustomizer = () => {
     const starter = getStarterDesign(templateType).design;
     setDesign((d) => ({
       ...starter,
-      // Keep what the couple typed; reset only the look and layout.
+      // Keep what the couple typed (and the invitation type); reset only the look and layout.
+      format: d.format,
       hosts: d.hosts,
       announcement: d.announcement,
       venueName: d.venueName,
@@ -357,6 +363,14 @@ const EngagementCustomizer = () => {
       venueLink: d.venueLink,
     }));
     toast({ title: "Look reset", description: "Colors, fonts and sections are back to the original design." });
+  };
+
+  const isImage = design.format === "image";
+  const isPublished = status === "published";
+  const setFormat = (format: EngagementFormat) => {
+    if (isPublished || format === design.format) return;
+    updateDesign({ format });
+    if (format === "image" && tab === "sections") setTab("style");
   };
 
   const palette = resolvePalette(design);
@@ -386,10 +400,49 @@ const EngagementCustomizer = () => {
       selected ? "ring-2 ring-foreground" : "border border-border hover:border-foreground/40"
     }`;
 
+  const visibleTabs: Tab[] = isImage ? ["style", "content"] : ["style", "sections", "content"];
+
   const editor = (
     <div className="flex flex-col gap-6">
-      <div role="tablist" aria-label="Customize" className="grid grid-cols-3 gap-1 rounded-full bg-muted/70 p-1">
-        {(["style", "sections", "content"] as Tab[]).map((t) => (
+      <div>
+        <p className="mb-2.5 text-sm font-semibold">Invitation type</p>
+        <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Invitation type">
+          {([
+            { id: "link" as const, icon: Link2, title: "Link", text: "Web invite with RSVP, countdown & music" },
+            { id: "image" as const, icon: ImageIcon, title: "Image", text: "One picture to send on WhatsApp" },
+          ]).map((opt) => {
+            const OptIcon = opt.icon;
+            const selected = design.format === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                disabled={isPublished && !selected}
+                onClick={() => setFormat(opt.id)}
+                className={`${choiceClass(selected)} flex-col !items-start gap-1 disabled:cursor-not-allowed disabled:opacity-50`}
+              >
+                <span className="flex w-full items-center justify-between">
+                  <span className="flex items-center gap-1.5 font-semibold">
+                    <OptIcon className="h-4 w-4" aria-hidden /> {opt.title}
+                  </span>
+                  <span className="font-serif font-bold text-primary">${ENGAGEMENT_FEES[opt.id]}</span>
+                </span>
+                <span className="text-xs text-muted-foreground">{opt.text}</span>
+              </button>
+            );
+          })}
+        </div>
+        {isPublished && (
+          <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+            <Lock className="h-3 w-3" /> The type can't change after publishing.
+          </p>
+        )}
+      </div>
+
+      <div role="tablist" aria-label="Customize" className={`grid ${isImage ? "grid-cols-2" : "grid-cols-3"} gap-1 rounded-full bg-muted/70 p-1`}>
+        {visibleTabs.map((t) => (
           <button
             key={t}
             type="button"
@@ -500,7 +553,7 @@ const EngagementCustomizer = () => {
         </div>
       )}
 
-      {tab === "sections" && (
+      {tab === "sections" && !isImage && (
         <div className="flex flex-col gap-2">
           <p className="mb-1 text-sm text-muted-foreground">Turn blocks on or off and change their order.</p>
           {design.order.map((id, index) => {
@@ -580,6 +633,8 @@ const EngagementCustomizer = () => {
             <Input id="eng-rsvp" type="date" value={fields.rsvp_deadline} onChange={(e) => updateField("rsvp_deadline", e.target.value)} />
           </div>
 
+          {!isImage && (
+          <>
           <div>
             <p className="mb-2 text-sm font-medium">Photo gallery</p>
             <div className="grid grid-cols-4 gap-2">
@@ -621,12 +676,37 @@ const EngagementCustomizer = () => {
               </label>
             )}
           </div>
+          </>
+          )}
         </div>
       )}
     </div>
   );
 
-  const preview = (
+  const imagePreviewWidth = 360;
+  const imageScale = imagePreviewWidth / ENGAGEMENT_IMAGE_SIZE.width;
+
+  const preview = isImage ? (
+    <div className="flex flex-col items-center gap-3">
+      <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">WhatsApp image preview</p>
+      <div
+        className="overflow-hidden rounded-xl shadow-2xl ring-1 ring-black/5"
+        style={{ width: imagePreviewWidth, height: ENGAGEMENT_IMAGE_SIZE.height * imageScale }}
+      >
+        <div style={{ transform: `scale(${imageScale})`, transformOrigin: "top left" }}>
+          <EngagementImageCard wedding={fields} design={design} watermark={!isPublished} />
+        </div>
+      </div>
+      <p className="max-w-[360px] text-center text-xs text-muted-foreground">
+        {isPublished
+          ? "Download it and send it to your guests on WhatsApp."
+          : `Publish for $${ENGAGEMENT_FEES.image} to download it without the "Preview" mark.`}
+      </p>
+      {isPublished && (
+        <EngagementImageDownload wedding={fields} design={design} className="rounded-full" />
+      )}
+    </div>
+  ) : (
     <div className="flex flex-col items-center gap-3">
       <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Live preview</p>
       <div className="h-[720px] max-h-[calc(100dvh-170px)] w-[360px] max-w-full overflow-hidden rounded-[44px] border-[10px] border-neutral-900 shadow-2xl">
@@ -659,7 +739,7 @@ const EngagementCustomizer = () => {
             <Button variant="outline" size="sm" className="rounded-full" onClick={resetDesign}>
               <RotateCcw className="mr-1.5 h-3.5 w-3.5" /> Reset look
             </Button>
-            {eventId && slug && (
+            {eventId && slug && !isImage && (
               <Button variant="outline" size="sm" className="rounded-full" onClick={() => window.open(`/invite/${slug}?preview=true&readOnly=true`, "_blank", "noopener,noreferrer")}>
                 <ExternalLink className="mr-1.5 h-3.5 w-3.5" /> Full preview
               </Button>
@@ -670,9 +750,20 @@ const EngagementCustomizer = () => {
                 Save invitation
               </Button>
             ) : status !== "published" ? (
-              <Button size="sm" className="rounded-full" onClick={() => navigate(`/dashboard/my-events?publish=${eventId}`)}>
-                Publish
+              <Button
+                size="sm"
+                className="rounded-full"
+                onClick={async () => {
+                  // Save the latest choices (incl. Link/Image) first: the price depends on them.
+                  if (saveTimer.current) window.clearTimeout(saveTimer.current);
+                  await saveNow();
+                  navigate(`/dashboard/my-events?publish=${eventId}`);
+                }}
+              >
+                Publish (${ENGAGEMENT_FEES[design.format]})
               </Button>
+            ) : isImage ? (
+              <EngagementImageDownload wedding={fields} design={design} size="sm" className="rounded-full" label="Download image" />
             ) : (
               <Button size="sm" className="rounded-full" onClick={() => navigate(`/dashboard/manage-links/${eventId}`)}>
                 Guest links

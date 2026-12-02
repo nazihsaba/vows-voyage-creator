@@ -28,6 +28,8 @@ import {
   Gem,
   Palette,
   LayoutList,
+  Link2,
+  Image as ImageIcon,
 } from "lucide-react";
 import veriteTemplate from "@/assets/verite-preview-10.jpg";
 import graceTemplate from "@/assets/preview-wedding-10.jpg";
@@ -51,7 +53,7 @@ import PrintedCardsIllustration from "@/components/PrintedCardsIllustration";
 import { PHYSICAL_CARDS_CALENDLY_URL } from "@/config/booking";
 import EngagementInvite from "@/components/engagement/EngagementInvite";
 import EngagementDesignThumb from "@/components/engagement/EngagementDesignThumb";
-import { ENGAGEMENT_DESIGNS, ENGAGEMENT_PUBLISH_FEE, getStarterDesign } from "@/lib/engagementDesign";
+import { ENGAGEMENT_DESIGNS, ENGAGEMENT_FEES, getStarterDesign } from "@/lib/engagementDesign";
 import { getPreviewDates } from "@/lib/previewDates";
 
 
@@ -460,11 +462,16 @@ const Dashboard = () => {
                     <div className="p-5">
                       <div className="flex items-start justify-between gap-2 mb-1.5">
                         <CardTitle className="text-lg font-serif">{starter.name}</CardTitle>
-                        <span className="flex-shrink-0 text-lg font-bold font-serif text-primary">{`$${ENGAGEMENT_PUBLISH_FEE}`}</span>
+                        <span className="flex-shrink-0 text-right leading-tight">
+                          <span className="block text-[10px] uppercase tracking-wide text-muted-foreground">from</span>
+                          <span className="text-lg font-bold font-serif text-primary">{`$${ENGAGEMENT_FEES.image}`}</span>
+                        </span>
                       </div>
                       <CardDescription className="text-sm text-muted-foreground leading-relaxed">{starter.description}</CardDescription>
                       <div className="mt-4 flex flex-wrap gap-1.5">
                         {[
+                          { icon: Link2, text: `Link $${ENGAGEMENT_FEES.link}` },
+                          { icon: ImageIcon, text: `WhatsApp image $${ENGAGEMENT_FEES.image}` },
                           { icon: Palette, text: "Your colors & fonts" },
                           { icon: LayoutList, text: "Pick your sections" },
                           { icon: Clock, text: "Countdown" },

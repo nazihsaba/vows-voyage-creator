@@ -33,6 +33,22 @@ const PROMO_CODES: Record<string, number> = {
 const BASE_PUBLISH_FEE_USD = 100;
 const TRESOR_PUBLISH_FEE_USD = 120;
 const REVERIE_PUBLISH_FEE_USD = 110; // template id "dentelle-lace"
+// Engagements (template_type "engagement-*"): price depends on field_customizations.engagement.format
+const ENGAGEMENT_LINK_FEE_USD = 100;
+const ENGAGEMENT_IMAGE_FEE_USD = 15;
+
+const getEngagementFormat = (fieldCustomizations: unknown): string => {
+  let fc = fieldCustomizations;
+  if (typeof fc === "string") {
+    try {
+      fc = JSON.parse(fc);
+    } catch {
+      fc = null;
+    }
+  }
+  const format = (fc as { engagement?: { format?: unknown } } | null)?.engagement?.format;
+  return format === "image" ? "image" : "link";
+};
 
 serve(async (req: Request) => {
   // Handle CORS preflight
@@ -89,7 +105,7 @@ serve(async (req: Request) => {
     // Verify ownership of the wedding
     const { data: wedding, error: weddingError } = await supabase
       .from("weddings")
-      .select("id, user_id, slug, bride_name, groom_name, template_type")
+      .select("id, user_id, slug, bride_name, groom_name, template_type, field_customizations")
       .eq("id", weddingId)
       .single();
 
@@ -130,14 +146,20 @@ serve(async (req: Request) => {
         }
       }
 
-      const baseFee =
-        wedding.template_type === "tresor-swipe"
+      const isEngagement = (wedding.template_type || "").startsWith("engagement-");
+      const baseFee = isEngagement
+        ? getEngagementFormat(wedding.field_customizations) === "image"
+          ? ENGAGEMENT_IMAGE_FEE_USD
+          : ENGAGEMENT_LINK_FEE_USD
+        : wedding.template_type === "tresor-swipe"
           ? TRESOR_PUBLISH_FEE_USD
           : wedding.template_type === "dentelle-lace"
             ? REVERIE_PUBLISH_FEE_USD
             : BASE_PUBLISH_FEE_USD;
       finalAmount = baseFee * (1 - discountPercent / 100);
-      finalInvoice = `Event publishing fee for ${wedding.bride_name} & ${wedding.groom_name}${appliedPromoLabel}`;
+      finalInvoice = `${
+        isEngagement && baseFee === ENGAGEMENT_IMAGE_FEE_USD ? "Engagement image" : "Event publishing"
+      } fee for ${wedding.bride_name} & ${wedding.groom_name}${appliedPromoLabel}`;
     } else {
       // Venue flow — keep existing behavior, trust client-supplied amount
       if (!amount) {
