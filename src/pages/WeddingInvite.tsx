@@ -512,7 +512,7 @@ const WeddingInvite = () => {
   if (isEngagementTemplate(wedding.template_type)) {
     const engagementDesign = getEngagementDesign(wedding);
     if (engagementDesign.format === "image") {
-      return <EngagementImageView wedding={wedding} design={engagementDesign} watermark={wedding.status !== "published"} />;
+      return <EngagementImageView wedding={wedding} design={engagementDesign} gallery={gallery} watermark={wedding.status !== "published"} />;
     }
     return (
       <EngagementInvite

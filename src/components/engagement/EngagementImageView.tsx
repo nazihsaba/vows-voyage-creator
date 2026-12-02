@@ -10,10 +10,12 @@ import EngagementImageCard, { EngagementImageCardWedding } from "./EngagementIma
 const EngagementImageView = ({
   wedding,
   design,
+  gallery,
   watermark,
 }: {
   wedding: EngagementImageCardWedding;
   design: EngagementDesign;
+  gallery?: { id: string; image_url: string; position_y?: number | null }[];
   watermark?: boolean;
 }) => {
   const boxRef = useRef<HTMLDivElement>(null);
@@ -40,7 +42,7 @@ const EngagementImageView = ({
           style={{ width: ENGAGEMENT_IMAGE_SIZE.width * scale, height: ENGAGEMENT_IMAGE_SIZE.height * scale }}
         >
           <div style={{ transform: `scale(${scale})`, transformOrigin: "top left" }}>
-            <EngagementImageCard wedding={wedding} design={design} watermark={watermark} />
+            <EngagementImageCard wedding={wedding} design={design} gallery={gallery} watermark={watermark} />
           </div>
         </div>
       </div>

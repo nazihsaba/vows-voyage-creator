@@ -1,7 +1,8 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Download, Loader2 } from "lucide-react";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 import { EngagementDesign } from "@/lib/engagementDesign";
 import { renderEngagementImage, shareOrDownload } from "@/lib/engagementImage";
 import EngagementImageCard, { EngagementImageCardWedding } from "./EngagementImageCard";
@@ -13,8 +14,12 @@ const fileNameFor = (wedding: EngagementImageCardWedding) =>
     .toLowerCase()
     .replace(/[^a-z0-9؀-ۿ]+/g, "-")}.png`;
 
+type GalleryImage = { id: string; image_url: string; position_y?: number | null };
+
 interface Props extends Omit<ButtonProps, "onClick"> {
-  wedding: EngagementImageCardWedding;
+  wedding: EngagementImageCardWedding & { id?: string };
+  /** Gallery photos; loaded from the database when not given. */
+  gallery?: GalleryImage[];
   design: EngagementDesign;
   label?: string;
 }
@@ -23,8 +28,26 @@ interface Props extends Omit<ButtonProps, "onClick"> {
  * A button that renders the engagement's WhatsApp image off-screen and
  * shares/downloads it. Only show it for paid (published) image engagements.
  */
-const EngagementImageDownload = ({ wedding, design, label = "Download WhatsApp image", ...buttonProps }: Props) => {
+const EngagementImageDownload = ({ wedding, design, gallery, label = "Download WhatsApp image", ...buttonProps }: Props) => {
   const cardRef = useRef<HTMLDivElement>(null);
+  const [loadedGallery, setLoadedGallery] = useState<GalleryImage[]>([]);
+  const needsGallery = !gallery && !!wedding.id && !design.hidden.includes("gallery");
+
+  useEffect(() => {
+    if (!needsGallery) return;
+    let cancelled = false;
+    supabase
+      .from("gallery_images")
+      .select("id, image_url, position_y")
+      .eq("wedding_id", wedding.id!)
+      .order("image_order")
+      .then(({ data }) => {
+        if (!cancelled) setLoadedGallery(data || []);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [needsGallery, wedding.id]);
   const [busy, setBusy] = useState(false);
   const { toast } = useToast();
 
@@ -50,7 +73,7 @@ const EngagementImageDownload = ({ wedding, design, label = "Download WhatsApp i
       </Button>
       {/* Full-size card kept off-screen so the capture is exactly 1080 × 1350. */}
       <div aria-hidden style={{ position: "fixed", left: -20000, top: 0, pointerEvents: "none" }}>
-        <EngagementImageCard ref={cardRef} wedding={wedding} design={design} />
+        <EngagementImageCard ref={cardRef} wedding={wedding} design={design} gallery={gallery ?? loadedGallery} />
       </div>
     </>
   );

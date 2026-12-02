@@ -370,7 +370,6 @@ const EngagementCustomizer = () => {
   const setFormat = (format: EngagementFormat) => {
     if (isPublished || format === design.format) return;
     updateDesign({ format });
-    if (format === "image" && tab === "sections") setTab("style");
   };
 
   const palette = resolvePalette(design);
@@ -400,7 +399,8 @@ const EngagementCustomizer = () => {
       selected ? "ring-2 ring-foreground" : "border border-border hover:border-foreground/40"
     }`;
 
-  const visibleTabs: Tab[] = isImage ? ["style", "content"] : ["style", "sections", "content"];
+  // Link and Image are created exactly the same way: same tabs, same fields.
+  const visibleTabs: Tab[] = ["style", "sections", "content"];
 
   const editor = (
     <div className="flex flex-col gap-6">
@@ -441,7 +441,7 @@ const EngagementCustomizer = () => {
         )}
       </div>
 
-      <div role="tablist" aria-label="Customize" className={`grid ${isImage ? "grid-cols-2" : "grid-cols-3"} gap-1 rounded-full bg-muted/70 p-1`}>
+      <div role="tablist" aria-label="Customize" className="grid grid-cols-3 gap-1 rounded-full bg-muted/70 p-1">
         {visibleTabs.map((t) => (
           <button
             key={t}
@@ -553,9 +553,12 @@ const EngagementCustomizer = () => {
         </div>
       )}
 
-      {tab === "sections" && !isImage && (
+      {tab === "sections" && (
         <div className="flex flex-col gap-2">
-          <p className="mb-1 text-sm text-muted-foreground">Turn blocks on or off and change their order.</p>
+          <p className="mb-1 text-sm text-muted-foreground">
+            Turn blocks on or off and change their order.
+            {isImage && " In the image, the countdown shows as “Save the date” and RSVP as “Kindly reply by”."}
+          </p>
           {design.order.map((id, index) => {
             const on = id === "cover" || !design.hidden.includes(id);
             return (
@@ -579,7 +582,9 @@ const EngagementCustomizer = () => {
           <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-border bg-white px-4 py-3">
             <div>
               <p className="text-sm font-medium">Guest wishes</p>
-              <p className="text-xs text-muted-foreground">Let guests leave a message with their RSVP</p>
+              <p className="text-xs text-muted-foreground">
+                {isImage ? "Link version only" : "Let guests leave a message with their RSVP"}
+              </p>
             </div>
             <Switch checked={fields.wishes_enabled} onCheckedChange={(v) => updateField("wishes_enabled", v)} aria-label="Guest wishes" />
           </div>
@@ -633,10 +638,10 @@ const EngagementCustomizer = () => {
             <Input id="eng-rsvp" type="date" value={fields.rsvp_deadline} onChange={(e) => updateField("rsvp_deadline", e.target.value)} />
           </div>
 
-          {!isImage && (
-          <>
           <div>
-            <p className="mb-2 text-sm font-medium">Photo gallery</p>
+            <p className="mb-2 text-sm font-medium">
+              Photo gallery{isImage && <span className="font-normal text-muted-foreground"> · the image shows the first 3</span>}
+            </p>
             <div className="grid grid-cols-4 gap-2">
               {gallery.map((img) => (
                 <div key={img.id} className="group relative">
@@ -675,9 +680,8 @@ const EngagementCustomizer = () => {
                 <input type="file" accept="audio/*" className="sr-only" onChange={(e) => handleMusicUpload(e.target.files?.[0])} />
               </label>
             )}
+            {isImage && <p className="mt-1.5 text-xs text-muted-foreground">Music plays only on the Link version.</p>}
           </div>
-          </>
-          )}
         </div>
       )}
     </div>
@@ -694,7 +698,7 @@ const EngagementCustomizer = () => {
         style={{ width: imagePreviewWidth, height: ENGAGEMENT_IMAGE_SIZE.height * imageScale }}
       >
         <div style={{ transform: `scale(${imageScale})`, transformOrigin: "top left" }}>
-          <EngagementImageCard wedding={fields} design={design} watermark={!isPublished} />
+          <EngagementImageCard wedding={fields} design={design} gallery={gallery} watermark={!isPublished} />
         </div>
       </div>
       <p className="max-w-[360px] text-center text-xs text-muted-foreground">
@@ -703,7 +707,7 @@ const EngagementCustomizer = () => {
           : `Publish for $${ENGAGEMENT_FEES.image} to download it without the "Preview" mark.`}
       </p>
       {isPublished && (
-        <EngagementImageDownload wedding={fields} design={design} className="rounded-full" />
+        <EngagementImageDownload wedding={fields} design={design} gallery={gallery} className="rounded-full" />
       )}
     </div>
   ) : (
@@ -763,7 +767,7 @@ const EngagementCustomizer = () => {
                 Publish (${ENGAGEMENT_FEES[design.format]})
               </Button>
             ) : isImage ? (
-              <EngagementImageDownload wedding={fields} design={design} size="sm" className="rounded-full" label="Download image" />
+              <EngagementImageDownload wedding={fields} design={design} gallery={gallery} size="sm" className="rounded-full" label="Download image" />
             ) : (
               <Button size="sm" className="rounded-full" onClick={() => navigate(`/dashboard/manage-links/${eventId}`)}>
                 Guest links
