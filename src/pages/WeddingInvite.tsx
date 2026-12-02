@@ -15,6 +15,7 @@ import { EnvelopeAnimation } from "@/components/EnvelopeAnimation";
 import { parseLocalDate } from "@/lib/weddingDate";
 import { invitationLinkSlugMatches } from "@/lib/slugifyLinkName";
 import EngagementInvite from "@/components/engagement/EngagementInvite";
+import EngagementImageView from "@/components/engagement/EngagementImageView";
 import { getEngagementDesign, isEngagementTemplate } from "@/lib/engagementDesign";
 
 const WeddingInvite = () => {
@@ -509,10 +510,14 @@ const WeddingInvite = () => {
 
   // Engagements have their own design-driven invite (no wedding template needed).
   if (isEngagementTemplate(wedding.template_type)) {
+    const engagementDesign = getEngagementDesign(wedding);
+    if (engagementDesign.format === "image") {
+      return <EngagementImageView wedding={wedding} design={engagementDesign} gallery={gallery} watermark={wedding.status !== "published"} />;
+    }
     return (
       <EngagementInvite
         wedding={wedding}
-        design={getEngagementDesign(wedding)}
+        design={engagementDesign}
         gallery={gallery}
         isPreview={isPreview}
         invitees={invitees}

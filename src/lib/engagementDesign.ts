@@ -34,7 +34,11 @@ export interface EngagementPalette {
   soft: string;
 }
 
+/** "link" = interactive web invite; "image" = one WhatsApp picture the couple downloads. */
+export type EngagementFormat = "link" | "image";
+
 export interface EngagementDesign {
+  format: EngagementFormat;
   palette: string;
   /** Optional custom accent colour that overrides the palette's accent. */
   accent?: string | null;
@@ -85,6 +89,7 @@ export const ENGAGEMENT_BLOCK_LABELS: Record<EngagementBlockId, string> = {
 const ALL_BLOCKS: EngagementBlockId[] = ["cover", "message", "countdown", "location", "rsvp", "gallery"];
 
 const BASE_DESIGN: EngagementDesign = {
+  format: "link",
   palette: "blush",
   accent: null,
   font: "script",
@@ -127,8 +132,14 @@ export const ENGAGEMENT_DESIGNS: EngagementStarterDesign[] = [
   },
 ];
 
-/** Engagement publish fee shown to the couple (USD). The server decides what is charged. */
-export const ENGAGEMENT_PUBLISH_FEE = 100;
+/**
+ * Engagement publish fees shown to the couple (USD).
+ * Keep in sync with supabase/functions/whish-pay-collect — the server decides what is charged.
+ */
+export const ENGAGEMENT_FEES: Record<EngagementFormat, number> = { link: 100, image: 15 };
+
+/** Size of the downloadable WhatsApp image (portrait 4:5). */
+export const ENGAGEMENT_IMAGE_SIZE = { width: 1080, height: 1350 };
 
 export const getStarterDesign = (templateType?: string | null): EngagementStarterDesign =>
   ENGAGEMENT_DESIGNS.find((d) => d.id === templateType) || ENGAGEMENT_DESIGNS[0];
@@ -167,6 +178,7 @@ export const getEngagementDesign = (wedding: { template_type?: string | null; fi
   });
   merged.order = order;
   merged.hidden = (Array.isArray(merged.hidden) ? merged.hidden : []).filter((id) => ALL_BLOCKS.includes(id) && id !== "cover");
+  if (merged.format !== "image") merged.format = "link";
   if (!ENGAGEMENT_PALETTES.some((p) => p.id === merged.palette)) merged.palette = starter.palette;
   if (!ENGAGEMENT_FONTS.some((f) => f.id === merged.font)) merged.font = starter.font;
   return merged;
@@ -195,3 +207,10 @@ export const engagementSlugBase = (first: string, second: string) =>
     .replace(/[̀-ͯ]/g, "")
     .replace(/[^a-z0-9؀-ۿ]+/g, "-")
     .replace(/^-+|-+$/g, "");
+
+/** Publish fee for any event row: engagements depend on their format; null for other events. */
+export const getEngagementPublishFee = (wedding: { template_type?: string | null; field_customizations?: unknown } | null | undefined) =>
+  isEngagementTemplate(wedding?.template_type) ? ENGAGEMENT_FEES[getEngagementDesign(wedding).format] : null;
+
+export const isImageEngagement = (wedding: { template_type?: string | null; field_customizations?: unknown } | null | undefined) =>
+  isEngagementTemplate(wedding?.template_type) && getEngagementDesign(wedding).format === "image";
