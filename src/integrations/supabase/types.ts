@@ -30,6 +30,7 @@ export type Database = {
           status: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -72,6 +73,7 @@ export type Database = {
           position_y: number | null
           wedding_id: string
         }
+        ComputedFields: never
         Insert: {
           alt_text?: string | null
           created_at?: string | null
@@ -110,6 +112,7 @@ export type Database = {
           logo_url: string | null
           wedding_id: string
         }
+        ComputedFields: never
         Insert: {
           card_name: string
           card_number: string
@@ -146,6 +149,7 @@ export type Database = {
           uploader_name: string | null
           wedding_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -188,6 +192,7 @@ export type Database = {
           unique_slug: string
           wedding_id: string
         }
+        ComputedFields: never
         Insert: {
           country_code?: string | null
           created_at?: string
@@ -244,6 +249,7 @@ export type Database = {
           table_number: number | null
           wishes_message: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_order?: number
@@ -296,6 +302,7 @@ export type Database = {
           user_id: string
           wedding_id: string
         }
+        ComputedFields: never
         Insert: {
           album_deleted_after?: string | null
           camera_closes_at?: string | null
@@ -354,6 +361,7 @@ export type Database = {
           updated_at: string | null
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           email: string
@@ -385,6 +393,7 @@ export type Database = {
           max_uses: number | null
           usage_count: number
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -417,6 +426,7 @@ export type Database = {
           updated_at: string | null
           wedding_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -459,6 +469,7 @@ export type Database = {
           x_position: number
           y_position: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           guest_count?: number
@@ -509,6 +520,7 @@ export type Database = {
           type: string
           wedding_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           custom_title?: string | null
@@ -552,6 +564,7 @@ export type Database = {
           shared_with_user_id: string
           wedding_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -582,6 +595,7 @@ export type Database = {
           table_number: number
           wedding_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -637,7 +651,7 @@ export type Database = {
           rsvp_subtitle: string | null
           slug: string
           status: string | null
-          template_fonts: Json
+          template_fonts: NonNullable<Json>
           template_type: string | null
           updated_at: string | null
           user_id: string
@@ -649,6 +663,7 @@ export type Database = {
           welcoming_text: string | null
           wishes_enabled: boolean
         }
+        ComputedFields: never
         Insert: {
           audio_end_time?: number | null
           audio_start_time?: number | null
@@ -687,7 +702,7 @@ export type Database = {
           rsvp_subtitle?: string | null
           slug: string
           status?: string | null
-          template_fonts?: Json
+          template_fonts?: NonNullable<Json>
           template_type?: string | null
           updated_at?: string | null
           user_id: string
@@ -737,7 +752,7 @@ export type Database = {
           rsvp_subtitle?: string | null
           slug?: string
           status?: string | null
-          template_fonts?: Json
+          template_fonts?: NonNullable<Json>
           template_type?: string | null
           updated_at?: string | null
           user_id?: string
@@ -763,6 +778,7 @@ export type Database = {
           logo_url: string | null
           wedding_id: string | null
         }
+        ComputedFields: never
         Insert: {
           card_name?: string | null
           card_number?: string | null
