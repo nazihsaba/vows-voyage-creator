@@ -221,6 +221,7 @@ const EngagementCustomizer = () => {
         wedding_date: fields.wedding_date,
         rsvp_deadline: fields.rsvp_deadline || null,
         main_description: fields.main_description,
+        main_picture_url: fields.main_picture_url,
         wishes_enabled: fields.wishes_enabled,
         template_type: templateType,
         status: "draft",
@@ -247,8 +248,10 @@ const EngagementCustomizer = () => {
     }
   };
 
-  // ── Uploads (need a saved invitation) ──
+  // Cover photos can be uploaded while composing a new invitation.
+  // Gallery rows still need a saved invitation to attach to.
   const uploadToStorage = async (file: File) => {
+    if (!userId) throw new Error("Please sign in again to upload a file.");
     const ext = (file.name.split(".").pop() || "bin").toLowerCase();
     const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 9)}.${ext}`;
     const { error } = await supabase.storage.from("wedding-images").upload(path, file);
@@ -263,7 +266,7 @@ const EngagementCustomizer = () => {
   };
 
   const handleCoverUpload = async (file?: File) => {
-    if (!file || !requireSaved()) return;
+    if (!file || uploading || creating) return;
     setUploading("cover");
     try {
       const compressed = await compressImage(file).catch(() => file);
@@ -546,7 +549,11 @@ const EngagementCustomizer = () => {
               <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border p-4 text-sm text-muted-foreground hover:border-foreground/40">
                 {uploading === "cover" ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}
                 Add a cover photo (optional)
-                <input type="file" accept="image/*" className="sr-only" onChange={(e) => handleCoverUpload(e.target.files?.[0])} />
+                <input type="file" accept="image/*" className="sr-only" disabled={uploading !== null || creating} onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  void handleCoverUpload(file);
+                }} />
               </label>
             )}
           </div>
@@ -749,7 +756,7 @@ const EngagementCustomizer = () => {
               </Button>
             )}
             {!eventId ? (
-              <Button size="sm" className="rounded-full" onClick={handleCreate} disabled={creating}>
+              <Button size="sm" className="rounded-full" onClick={handleCreate} disabled={creating || uploading !== null}>
                 {creating && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
                 Save invitation
               </Button>
