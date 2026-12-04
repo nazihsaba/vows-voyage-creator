@@ -146,8 +146,8 @@ export const ENGAGEMENT_DESIGNS: EngagementStarterDesign[] = [
   {
     id: "engagement-midnight",
     name: "Soirée",
-    description: "For evening parties: espresso and gold, arch windows, script names and gold sparkles.",
-    design: { ...BASE_DESIGN, layout: "soiree", palette: "espresso", font: "script", framed: true },
+    description: "Light and romantic: a soft golden glow, flowing script names, gold sparkles and fine gold lines.",
+    design: { ...BASE_DESIGN, layout: "soiree", palette: "ivory", font: "script", framed: true },
   },
 ];
 

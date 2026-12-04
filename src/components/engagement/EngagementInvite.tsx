@@ -16,7 +16,7 @@ import {
   resolvePalette,
   withAlpha,
 } from "@/lib/engagementDesign";
-import { Crescent, Diamond, FadeRule, MonogramCrest, OrnamentRule, Sparkles, StarMark } from "./engagementArt";
+import { Diamond, FadeRule, Monogram, OrnamentRule, Sparkles, StarMark, StationeryFrame } from "./engagementArt";
 
 /** The invitation row (or a draft of it). Extra keys such as `_activeLink` are passed through to RSVP. */
 export interface EngagementInviteWedding {
@@ -186,20 +186,10 @@ export const EngagementInvite = ({
       <div
         className="relative mx-auto text-center"
         style={
-          design.framed
-            ? { border: `1px solid ${acc}`, outline: `1px solid ${withAlpha(acc, 0.5)}`, outlineOffset: 5, padding: embedded ? "40px 16px 36px" : "54px 22px 48px", maxWidth: 520 }
-            : { padding: "10px 6px 0", maxWidth: 520 }
+          design.framed ? { padding: embedded ? "46px 20px 42px" : "62px 28px 56px", maxWidth: 520 } : { padding: "10px 6px 0", maxWidth: 520 }
         }
       >
-        {design.framed &&
-          (["tl", "tr", "bl", "br"] as const).map((c) => (
-            <Diamond
-              key={c}
-              size={7}
-              color={acc}
-              style={{ position: "absolute", top: c[0] === "t" ? -4 : undefined, bottom: c[0] === "b" ? -4 : undefined, left: c[1] === "l" ? -4 : undefined, right: c[1] === "r" ? -4 : undefined }}
-            />
-          ))}
+        {design.framed && <StationeryFrame inset={0} gap={5} radius={embedded ? 16 : 20} color={acc} outerColor={withAlpha(acc, 0.45)} />}
 
         {photo ? (
           <div
@@ -209,9 +199,14 @@ export const EngagementInvite = ({
             <img src={photo} alt="" className="h-full w-full object-cover" style={{ objectPosition: photoPosition }} />
           </div>
         ) : (
-          <div className="flex justify-center">
-            <MonogramCrest initials={engagementInitials(wedding?.bride_name, wedding?.groom_name)} size={embedded ? 80 : 96} color={acc} ink={ink} />
-          </div>
+          <Monogram
+            initials={engagementInitials(wedding?.bride_name, wedding?.groom_name)}
+            size={embedded ? 40 : 48}
+            family={font.family}
+            weight={font.weight}
+            ink={acc}
+            color={muted}
+          />
         )}
 
         {design.hosts && <p style={{ ...label(11, muted), marginTop: 30, lineHeight: 1.8 }}>{design.hosts}</p>}
@@ -306,7 +301,8 @@ export const EngagementInvite = ({
    * Soirée: a candlelit evening — a soft glow, a gold crescent moon (or the couple's
    * photo fading into the night), glowing script names and a "Saturday | 04 | March" date.
    */
-  const glow = withAlpha(acc, isDark ? 0.26 : 0.18);
+  const glow = withAlpha(acc, isDark ? 0.26 : 0.11);
+  const nameGlow = `0 0 26px ${withAlpha(acc, isDark ? 0.35 : 0.18)}`;
   const dateSide = (text: string, align: "right" | "left"): React.CSSProperties => ({
     ...label(10, acc),
     letterSpacing: "0.28em",
@@ -356,18 +352,13 @@ export const EngagementInvite = ({
 
       <div className="relative" style={{ marginTop: photo ? -34 : 0, padding: photo ? (embedded ? "0 20px 40px" : "0 24px 64px") : embedded ? "48px 20px" : "72px 24px" }}>
         {design.framed && <FadeRule width={70} color={acc} star={9} gap={12} style={{ marginBottom: photo ? 24 : 34 }} />}
-        {!photo && (
-          <div className="flex justify-center" style={{ marginBottom: 26 }}>
-            <Crescent size={embedded ? 46 : 56} color={acc} />
-          </div>
-        )}
         {design.hosts && <p style={{ ...label(10.5, acc), lineHeight: 1.8 }}>{design.hosts}</p>}
         {design.announcement && (
           <p style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: "1.15rem", color: muted, marginTop: design.hosts ? 8 : 0 }}>{design.announcement}</p>
         )}
-        <div style={{ ...names(1.18), marginTop: design.hosts || design.announcement ? 18 : 0, textShadow: `0 0 26px ${withAlpha(acc, 0.35)}` }}>{first}</div>
+        <div style={{ ...names(1.18), marginTop: design.hosts || design.announcement ? 18 : 0, textShadow: nameGlow }}>{first}</div>
         <div style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: "1.45rem", color: muted, margin: "0 0 2px" }}>&amp;</div>
-        <div style={{ ...names(1.18), textShadow: `0 0 26px ${withAlpha(acc, 0.35)}` }}>{second}</div>
+        <div style={{ ...names(1.18), textShadow: nameGlow }}>{second}</div>
 
         {date ? (
           <div style={{ marginTop: 30 }}>
@@ -376,7 +367,7 @@ export const EngagementInvite = ({
               <span style={{ fontFamily: SERIF, fontWeight: 500, fontSize: embedded ? "2.8rem" : "3.3rem", lineHeight: 1, color: acc }}>{pad2(date.day)}</span>
               <span style={dateSide(date.month, "left")}>{date.month}</span>
             </div>
-            <p style={{ ...label(10.5, muted), letterSpacing: "0.32em", marginTop: 12 }}>
+            <p style={{ ...label(10.5, acc), letterSpacing: "0.32em", marginTop: 12 }}>
               {date.year}
               {time ? ` · ${time}` : ""}
             </p>
@@ -510,7 +501,7 @@ export const EngagementInvite = ({
                   <Fragment key={p.label}>
                     {i > 0 && <StarMark size={7} color={withAlpha(acc, 0.7)} style={{ marginTop: embedded ? 16 : 19 }} />}
                     <div style={{ minWidth: embedded ? 50 : 58 }}>
-                      <div style={{ fontFamily: SERIF, fontWeight: 500, fontSize: embedded ? "2.3rem" : "2.7rem", lineHeight: 1, color: ink }}>{v(p.value)}</div>
+                      <div style={{ fontFamily: SERIF, fontWeight: 500, fontSize: embedded ? "2.3rem" : "2.7rem", lineHeight: 1, color: acc }}>{v(p.value)}</div>
                       <div style={{ ...label(8.5, acc), letterSpacing: "0.24em", marginTop: 9 }}>{p.label}</div>
                     </div>
                   </Fragment>
@@ -555,7 +546,7 @@ export const EngagementInvite = ({
           </>
         ) : (
           <>
-            <p style={{ fontFamily: SERIF, fontSize: "1.5rem", lineHeight: 1.25, color: ink }}>{design.venueName}</p>
+            <p style={{ fontFamily: SERIF, fontSize: "1.5rem", lineHeight: 1.25, color: layout === "soiree" ? acc : ink }}>{design.venueName}</p>
             {time && <p style={{ ...label(11, muted), letterSpacing: "0.22em", marginTop: 8 }}>{time}</p>}
             {design.venueLink && (
               <a

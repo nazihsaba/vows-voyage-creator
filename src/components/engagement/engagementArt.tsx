@@ -1,6 +1,6 @@
 /**
  * Small ornaments shared by the engagement link and the WhatsApp image.
- * Built only from plain boxes, borders and border-radius (and one small PNG) so
+ * Built only from plain boxes, borders, border-radius and overflow clipping so
  * html2canvas draws them exactly like the browser does (no SVG, filters or clip-path).
  */
 
@@ -34,41 +34,6 @@ export const OrnamentRule = ({
     <span style={{ width, height: thickness, background: color }} />
   </div>
 );
-
-const crescentCache = new Map<string, string>();
-/** A crescent moon drawn once per colour on a small canvas, as a PNG. */
-const crescentImage = (color: string) => {
-  const cached = crescentCache.get(color);
-  if (cached) return cached;
-  const size = 256;
-  const r = size / 2;
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = size;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return "";
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.arc(r, r, r - 2, 0, Math.PI * 2);
-  ctx.fill();
-  // cut a slightly smaller circle out of the upper right
-  ctx.globalCompositeOperation = "destination-out";
-  ctx.beginPath();
-  ctx.arc(r + r * 0.38, r - r * 0.2, r * 0.84, 0, Math.PI * 2);
-  ctx.fill();
-  const url = canvas.toDataURL("image/png");
-  crescentCache.set(color, url);
-  return url;
-};
-
-/**
- * A crescent moon. It is a plain PNG image so html2canvas copies it exactly (it
- * cannot draw the CSS tricks usually used for crescents).
- */
-export const Crescent = ({ size, color, style }: { size: number; color: string; style?: React.CSSProperties }) => {
-  const src = crescentImage(color);
-  if (!src) return null;
-  return <img aria-hidden alt="" src={src} width={size} height={size} style={{ display: "block", width: size, height: size, flexShrink: 0, ...style }} />;
-};
 
 /** A four-point star: two thin crossed bars, tapered by rounded ends. */
 export const StarMark = ({ size, color, style }: { size: number; color: string; style?: React.CSSProperties }) => {
@@ -104,65 +69,90 @@ export const FadeRule = ({
   </div>
 );
 
-/** Initials inside a double ring, with a tiny diamond between them. */
-export const MonogramCrest = ({
+/** The couple's initials set like an engraved monogram: "M & K", no ring. */
+export const Monogram = ({
   initials,
   size,
-  color,
+  family,
+  weight,
   ink,
-  stroke = 1,
+  color,
 }: {
   initials: string;
+  /** Height of the capitals, in px. */
   size: number;
-  color: string;
+  family: string;
+  weight: number;
   ink: string;
-  stroke?: number;
+  /** Colour of the "&". */
+  color: string;
 }) => (
-  <div
-    aria-hidden
-    style={{
-      position: "relative",
-      width: size,
-      height: size,
-      borderRadius: "50%",
-      border: `${stroke}px solid ${color}`,
-      boxSizing: "border-box",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-    }}
-  >
-    <span
-      style={{
-        position: "absolute",
-        inset: size * 0.06,
-        borderRadius: "50%",
-        border: `${stroke}px solid ${color}`,
-        boxSizing: "border-box",
-      }}
-    />
-    <span
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: size * 0.07,
-        fontFamily: "'Cinzel', serif",
-        fontWeight: 600,
-        fontSize: size * 0.3,
-        lineHeight: 1,
-        color: ink,
-        letterSpacing: "0.02em",
-      }}
-    >
-      {initials.charAt(0)}
-      <Diamond size={size * 0.06} color={color} />
-      {initials.charAt(1)}
-    </span>
-    {/* little diamonds at the top and bottom of the ring */}
-    <Diamond size={size * 0.07} color={color} style={{ position: "absolute", top: -size * 0.035, left: "50%", marginLeft: -size * 0.035 }} />
-    <Diamond size={size * 0.07} color={color} style={{ position: "absolute", bottom: -size * 0.035, left: "50%", marginLeft: -size * 0.035 }} />
+  <div aria-hidden style={{ display: "flex", alignItems: "baseline", justifyContent: "center", gap: size * 0.16, lineHeight: 1 }}>
+    <span style={{ fontFamily: family, fontWeight: weight, fontSize: size, color: ink, lineHeight: 1 }}>{initials.charAt(0)}</span>
+    <span style={{ fontFamily: "'Cormorant Garamond', serif", fontStyle: "italic", fontSize: size * 0.62, color, lineHeight: 1 }}>&amp;</span>
+    <span style={{ fontFamily: family, fontWeight: weight, fontSize: size, color: ink, lineHeight: 1 }}>{initials.charAt(1)}</span>
   </div>
 );
+
+/**
+ * A stationery frame: a fine outer rule, and inside it a rule whose corners are
+ * scooped inward (each corner is a quarter of a circle centred on the corner).
+ * Fills its positioned parent; `inset` is the distance from the parent's edges.
+ */
+export const StationeryFrame = ({
+  inset,
+  gap,
+  radius,
+  color,
+  outerColor,
+  outer = 1,
+  inner = 1,
+}: {
+  inset: number;
+  /** Space between the outer rule and the scooped rule. */
+  gap: number;
+  /** Radius of the scooped corners. */
+  radius: number;
+  color: string;
+  outerColor?: string;
+  outer?: number;
+  inner?: number;
+}) => {
+  const r = radius;
+  const t = inner;
+  const at = inset + gap + outer;
+  const corner = (v: "top" | "bottom", h: "left" | "right") => (
+    <div key={v + h} style={{ position: "absolute", [v]: at, [h]: at, width: r, height: r, overflow: "hidden" }}>
+      <div
+        style={{
+          position: "absolute",
+          [v]: -r,
+          [h]: -r,
+          width: r * 2,
+          height: r * 2,
+          boxSizing: "border-box",
+          border: `${t}px solid ${color}`,
+          borderRadius: "50%",
+        }}
+      />
+    </div>
+  );
+  return (
+    <div aria-hidden style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+      <div style={{ position: "absolute", inset, border: `${outer}px solid ${outerColor || color}` }} />
+      {/* the scooped rule: four straight sides... */}
+      <div style={{ position: "absolute", top: at, left: at + r - t, right: at + r - t, height: t, background: color }} />
+      <div style={{ position: "absolute", bottom: at, left: at + r - t, right: at + r - t, height: t, background: color }} />
+      <div style={{ position: "absolute", left: at, top: at + r - t, bottom: at + r - t, width: t, background: color }} />
+      <div style={{ position: "absolute", right: at, top: at + r - t, bottom: at + r - t, width: t, background: color }} />
+      {/* ...joined by four inward quarter circles */}
+      {corner("top", "left")}
+      {corner("top", "right")}
+      {corner("bottom", "left")}
+      {corner("bottom", "right")}
+    </div>
+  );
+};
 
 // Fixed positions so the sparkles look scattered but never move between renders.
 const SPARKLES: Array<[number, number, number, number]> = [

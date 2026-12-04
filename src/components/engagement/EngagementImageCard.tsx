@@ -10,7 +10,7 @@ import {
   resolvePalette,
   withAlpha,
 } from "@/lib/engagementDesign";
-import { Crescent, Diamond, FadeRule, MonogramCrest, OrnamentRule, Sparkles, StarMark } from "./engagementArt";
+import { Diamond, FadeRule, Monogram, OrnamentRule, Sparkles, StarMark, StationeryFrame } from "./engagementArt";
 
 export interface EngagementImageCardWedding {
   bride_name?: string | null;
@@ -103,13 +103,26 @@ const EngagementImageCard = forwardRef<HTMLDivElement, EngagementImageCardProps>
           ? height - (wedding.main_picture_url ? SOIREE_PHOTO_TOP : SOIREE_PAD.top) - SOIREE_PAD.bottom
           : height - CONTENT_INSET * 2;
 
+    // The largest size known to overflow. A line can wrap at one size and not at a
+    // slightly smaller one, so without this the fit could bounce between the two forever.
+    const ceiling = useRef(1);
+    const contentKey = JSON.stringify([design, wedding, gallery.map((img) => img.image_url)]);
+    useLayoutEffect(() => {
+      ceiling.current = 1;
+    }, [contentKey]);
+
     const fit = useCallback(() => {
       const el = contentRef.current;
       if (!el || !el.scrollHeight) return;
       setK((current) => {
         // Sizes scale with k, so the height at k=1 is about scrollHeight / current.
-        const next = Math.max(0.45, Math.min(1, (current * available) / el.scrollHeight));
-        return Math.abs(next - current) > 0.01 ? next : current;
+        const ideal = Math.max(0.45, Math.min(1, (current * available) / el.scrollHeight));
+        if (el.scrollHeight > available + 1) {
+          ceiling.current = Math.min(ceiling.current, current);
+          return ideal < current ? ideal : current;
+        }
+        const next = Math.min(ideal, ceiling.current - 0.01);
+        return next - current > 0.01 ? next : current;
       });
     }, [available]);
 
@@ -215,7 +228,7 @@ const EngagementImageCard = forwardRef<HTMLDivElement, EngagementImageCardProps>
           return (
             <div key="location" style={{ marginTop: px(left ? 30 : 36) }}>
               {design.venueName && (
-                <div style={{ fontFamily: left ? DISPLAY : SERIF, fontSize: px(left ? 42 : 46), color: ink, lineHeight: 1.2 }}>{design.venueName}</div>
+                <div style={{ fontFamily: left ? DISPLAY : SERIF, fontSize: px(left ? 42 : 46), color: layout === "soiree" ? acc : ink, lineHeight: 1.2 }}>{design.venueName}</div>
               )}
               {time && <div style={{ ...caps(px(26), muted, undefined, 0.22), marginTop: px(10) }}>{time}</div>}
             </div>
@@ -227,21 +240,30 @@ const EngagementImageCard = forwardRef<HTMLDivElement, EngagementImageCardProps>
           if (gallery.length === 0) return null;
           return (
             <div key="gallery" style={{ display: "flex", gap: px(16), justifyContent: left ? "flex-start" : "center", marginTop: px(40) }}>
-              {gallery.slice(0, 3).map((img) => (
-                <div
-                  key={img.id}
-                  style={{
-                    width: px(layout === "soiree" ? 200 : 210),
-                    height: px(layout === "soiree" ? 260 : 210),
-                    borderRadius: layout === "soiree" ? px(16) : layout === "classic" ? 0 : px(4),
-                    border: layout === "classic" ? `${px(8)}px solid ${bg}` : undefined,
-                    boxShadow: layout === "classic" ? `0 0 0 2px ${withAlpha(acc, 0.5)}` : undefined,
-                    backgroundImage: `url("${img.image_url}")`,
-                    backgroundSize: "cover",
-                    backgroundPosition: `50% ${img.position_y ?? 50}%`,
-                  }}
-                />
-              ))}
+              {gallery.slice(0, 3).map((img) => {
+                const picture = (
+                  <div
+                    key={img.id}
+                    style={{
+                      width: px(layout === "soiree" ? 200 : layout === "classic" ? 194 : 210),
+                      height: px(layout === "soiree" ? 260 : layout === "classic" ? 194 : 210),
+                      borderRadius: layout === "soiree" ? px(16) : layout === "classic" ? 0 : px(4),
+                      backgroundImage: `url("${img.image_url}")`,
+                      backgroundSize: "cover",
+                      backgroundPosition: `50% ${img.position_y ?? 50}%`,
+                    }}
+                  />
+                );
+                // Classic: a mat and a fine gold rule, drawn as real borders (html2canvas
+                // paints an outline shadow over the photo instead of around it).
+                return layout === "classic" ? (
+                  <div key={img.id} style={{ padding: px(8), background: bg, border: `2px solid ${withAlpha(acc, 0.5)}` }}>
+                    {picture}
+                  </div>
+                ) : (
+                  picture
+                );
+              })}
             </div>
           );
       }
@@ -250,26 +272,7 @@ const EngagementImageCard = forwardRef<HTMLDivElement, EngagementImageCardProps>
     // ==================== CLASSIC ====================
     const classic = () => (
       <>
-        {design.framed && (
-          <>
-            <div style={{ position: "absolute", inset: FRAME_INSET, border: `2px solid ${acc}` }} />
-            <div style={{ position: "absolute", inset: FRAME_INSET + 14, border: `1px solid ${withAlpha(acc, 0.6)}` }} />
-            {(["tl", "tr", "bl", "br"] as const).map((c) => (
-              <Diamond
-                key={c}
-                size={16}
-                color={acc}
-                style={{
-                  position: "absolute",
-                  top: c[0] === "t" ? FRAME_INSET - 8 : undefined,
-                  bottom: c[0] === "b" ? FRAME_INSET - 8 : undefined,
-                  left: c[1] === "l" ? FRAME_INSET - 8 : undefined,
-                  right: c[1] === "r" ? FRAME_INSET - 8 : undefined,
-                }}
-              />
-            ))}
-          </>
-        )}
+        {design.framed && <StationeryFrame inset={FRAME_INSET} gap={12} radius={46} color={acc} outerColor={withAlpha(acc, 0.5)} outer={2} inner={2} />}
         <div
           style={{ position: "absolute", inset: CONTENT_INSET, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}
         >
@@ -278,22 +281,28 @@ const EngagementImageCard = forwardRef<HTMLDivElement, EngagementImageCardProps>
               id === "cover" ? (
                 <div key="cover" style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: visible[0] === "cover" ? 0 : px(48) }}>
                   {photo ? (
-                    <div
-                      style={{
-                        width: px(330),
-                        height: px(410),
-                        borderRadius: "50%",
-                        backgroundImage: `url("${photo}")`,
-                        backgroundSize: "cover",
-                        backgroundPosition: photoPosition,
-                        border: `${px(12)}px solid ${bg}`,
-                        boxShadow: `0 0 0 2px ${acc}`,
-                        marginBottom: px(36),
-                      }}
-                    />
+                    <div style={{ padding: px(12), borderRadius: "50%", background: bg, border: `2px solid ${acc}`, marginBottom: px(36) }}>
+                      <div
+                        style={{
+                          width: px(306),
+                          height: px(386),
+                          borderRadius: "50%",
+                          backgroundImage: `url("${photo}")`,
+                          backgroundSize: "cover",
+                          backgroundPosition: photoPosition,
+                        }}
+                      />
+                    </div>
                   ) : (
-                    <div style={{ marginBottom: px(44) }}>
-                      <MonogramCrest initials={engagementInitials(wedding.bride_name, wedding.groom_name)} size={px(190)} color={acc} ink={ink} stroke={2} />
+                    <div style={{ marginBottom: px(46) }}>
+                      <Monogram
+                        initials={engagementInitials(wedding.bride_name, wedding.groom_name)}
+                        size={px(118)}
+                        family={font.family}
+                        weight={font.weight}
+                        ink={acc}
+                        color={muted}
+                      />
                     </div>
                   )}
                   {design.hosts && <div style={{ ...caps(px(30), muted), lineHeight: 1.5, maxWidth: 860 }}>{design.hosts}</div>}
@@ -417,7 +426,7 @@ const EngagementImageCard = forwardRef<HTMLDivElement, EngagementImageCardProps>
     // ==================== SOIRÉE ====================
     // A candlelit evening: a warm glow, gold dust, a crescent moon (or the couple's
     // photo melting into the night), glowing script names and a "Saturday | 04 | March" date.
-    const glowName = `0 0 ${px(40)}px ${withAlpha(acc, 0.4)}`;
+    const glowName = `0 0 ${px(40)}px ${withAlpha(acc, palette.dark ? 0.4 : 0.2)}`;
     const dateSide = (text: string, align: "right" | "left") => (
       <span
         style={{
@@ -454,7 +463,7 @@ const EngagementImageCard = forwardRef<HTMLDivElement, EngagementImageCardProps>
             right: -160,
             top: photo ? 380 : 120,
             height: 1100,
-            backgroundImage: `radial-gradient(closest-side, ${withAlpha(acc, palette.dark ? 0.26 : 0.18)} 0%, ${withAlpha(acc, 0)} 100%)`,
+            backgroundImage: `radial-gradient(closest-side, ${withAlpha(acc, palette.dark ? 0.26 : 0.11)} 0%, ${withAlpha(acc, 0)} 100%)`,
           }}
         />
         <div style={{ position: "absolute", inset: 0, opacity: photo ? 0.5 : 0.7 }}>
@@ -484,7 +493,6 @@ const EngagementImageCard = forwardRef<HTMLDivElement, EngagementImageCardProps>
             {visible.map((id) =>
               id === "cover" ? (
                 <div key="cover" style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: visible[0] === "cover" ? 0 : px(44) }}>
-                  {!photo && <Crescent size={px(104)} color={acc} style={{ marginBottom: px(40) }} />}
                   {design.hosts && <div style={{ ...caps(px(27), acc), lineHeight: 1.5, maxWidth: 840 }}>{design.hosts}</div>}
                   {design.announcement && (
                     <div style={{ fontFamily: SERIF, fontSize: px(42), fontStyle: "italic", color: muted, maxWidth: 840, lineHeight: 1.3, marginTop: px(design.hosts ? 12 : 0) }}>
@@ -501,7 +509,7 @@ const EngagementImageCard = forwardRef<HTMLDivElement, EngagementImageCardProps>
                         <span style={{ fontFamily: SERIF, fontWeight: 500, fontSize: px(124), lineHeight: 1, color: acc }}>{pad2(date.day)}</span>
                         {dateSide(date.month, "left")}
                       </div>
-                      <div style={{ ...caps(px(25), muted, SERIF, 0.34), marginTop: px(18) }}>
+                      <div style={{ ...caps(px(25), acc, SERIF, 0.34), marginTop: px(18) }}>
                         {date.year}
                         {/* the time sits with the venue when that section is on */}
                         {time && !visible.includes("location") ? ` · ${time}` : ""}
