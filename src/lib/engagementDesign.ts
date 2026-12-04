@@ -11,8 +11,9 @@
  *  bride_name / groom_name (names), wedding_date (date), main_description (message),
  *  main_picture_url (cover photo), audio_url (music), rsvp_deadline.
  *
- * Every design is just a set of settings, so a new design means a new entry
- * in ENGAGEMENT_DESIGNS below — no new component.
+ * Each starting design has its own layout (classic / modern / soirée), drawn by
+ * EngagementInvite (link) and EngagementImageCard (WhatsApp image). Colours, the
+ * names font, the frame and the sections are settings the couple can change.
  */
 
 export type EngagementBlockId =
@@ -25,6 +26,15 @@ export type EngagementBlockId =
 
 export type EngagementFontId = "script" | "serif" | "classic" | "garamond";
 
+/**
+ * How the invitation is laid out. It comes with the starting design (template_type)
+ * and doesn't change when the couple edits colours or fonts:
+ *  - classic: a formal stationery card — monogram crest, double frame, ornaments.
+ *  - modern:  editorial — full-bleed colour or photo cover, big left-aligned names, numbered sections.
+ *  - soiree:  evening — arch windows, script names, gold sparkles.
+ */
+export type EngagementLayout = "classic" | "modern" | "soiree";
+
 export interface EngagementPalette {
   id: string;
   name: string;
@@ -32,6 +42,8 @@ export interface EngagementPalette {
   accent: string;
   text: string;
   soft: string;
+  /** Light text on a dark background. */
+  dark?: boolean;
 }
 
 /** "link" = interactive web invite; "image" = one WhatsApp picture the couple downloads. */
@@ -39,6 +51,7 @@ export type EngagementFormat = "link" | "image";
 
 export interface EngagementDesign {
   format: EngagementFormat;
+  layout: EngagementLayout;
   palette: string;
   /** Optional custom accent colour that overrides the palette's accent. */
   accent?: string | null;
@@ -63,12 +76,16 @@ export const ENGAGEMENT_PREFIX = "engagement-";
 export const isEngagementTemplate = (templateType?: string | null) =>
   !!templateType && templateType.startsWith(ENGAGEMENT_PREFIX);
 
+/** Warm neutrals and gold, in the family of Auréa's ivory, mocha and bronze. */
 export const ENGAGEMENT_PALETTES: EngagementPalette[] = [
-  { id: "blush", name: "Blush", background: "#FBF3F1", accent: "#A8545E", text: "#3A2A2C", soft: "#F1DCDD" },
-  { id: "champagne", name: "Champagne", background: "#FAF6EE", accent: "#8A6A3B", text: "#2B2B2B", soft: "#EFE3CC" },
-  { id: "sage", name: "Sage", background: "#F3F5EF", accent: "#56684A", text: "#263022", soft: "#DFE6D6" },
-  { id: "midnight", name: "Midnight", background: "#1F2433", accent: "#D9BC86", text: "#F4EFE6", soft: "#2E3548" },
+  { id: "ivory", name: "Ivory & Gold", background: "#FBF7F0", accent: "#A47E45", text: "#3A2F27", soft: "#F0E6D5" },
+  { id: "mocha", name: "Mocha & Cream", background: "#F6EFE7", accent: "#6B4F44", text: "#2E2422", soft: "#E8DACC" },
+  { id: "stone", name: "Stone & Taupe", background: "#F7F5F1", accent: "#7E7368", text: "#34302C", soft: "#E7E1D9" },
+  { id: "espresso", name: "Espresso & Gold", background: "#2A211D", accent: "#D4B47E", text: "#F3EADF", soft: "#3A2F29", dark: true },
 ];
+
+/** Palettes from the first version of Engagements, mapped to their closest new palette. */
+const LEGACY_PALETTES: Record<string, string> = { blush: "mocha", champagne: "ivory", sage: "stone", midnight: "espresso" };
 
 export const ENGAGEMENT_FONTS: { id: EngagementFontId; name: string; family: string; size: string; weight: number; italic?: boolean; tracking?: string }[] = [
   { id: "script", name: "Script", family: "'Great Vibes', cursive", size: "3.4rem", weight: 400 },
@@ -90,7 +107,8 @@ const ALL_BLOCKS: EngagementBlockId[] = ["cover", "message", "countdown", "locat
 
 const BASE_DESIGN: EngagementDesign = {
   format: "link",
-  palette: "blush",
+  layout: "classic",
+  palette: "ivory",
   accent: null,
   font: "script",
   framed: true,
@@ -111,24 +129,25 @@ export interface EngagementStarterDesign {
   design: EngagementDesign;
 }
 
+// The ids are kept from the first version so saved engagements keep their design.
 export const ENGAGEMENT_DESIGNS: EngagementStarterDesign[] = [
   {
-    id: "engagement-blush",
-    name: "Blush Minimal",
-    description: "Soft blush tones, script names and lots of white space.",
-    design: { ...BASE_DESIGN, palette: "blush", font: "script", framed: false },
+    id: "engagement-gold",
+    name: "Éternelle",
+    description: "A formal stationery card: monogram crest, double gold frame and classic capital names.",
+    design: { ...BASE_DESIGN, layout: "classic", palette: "ivory", font: "classic", framed: true },
   },
   {
-    id: "engagement-gold",
-    name: "Gold Classic",
-    description: "Ivory card, champagne gold details and classic capital names.",
-    design: { ...BASE_DESIGN, palette: "champagne", font: "classic", framed: true },
+    id: "engagement-blush",
+    name: "Moderne",
+    description: "Editorial and bold: a full-bleed colour or photo cover, big italic names and numbered sections.",
+    design: { ...BASE_DESIGN, layout: "modern", palette: "mocha", font: "serif", framed: false },
   },
   {
     id: "engagement-midnight",
-    name: "Midnight Ring",
-    description: "Deep navy with gold lettering for evening parties.",
-    design: { ...BASE_DESIGN, palette: "midnight", font: "serif", framed: true },
+    name: "Soirée",
+    description: "For evening parties: espresso and gold, arch windows, script names and gold sparkles.",
+    design: { ...BASE_DESIGN, layout: "soiree", palette: "espresso", font: "script", framed: true },
   },
 ];
 
@@ -179,6 +198,9 @@ export const getEngagementDesign = (wedding: { template_type?: string | null; fi
   merged.order = order;
   merged.hidden = (Array.isArray(merged.hidden) ? merged.hidden : []).filter((id) => ALL_BLOCKS.includes(id) && id !== "cover");
   if (merged.format !== "image") merged.format = "link";
+  // The layout belongs to the starting design.
+  merged.layout = starter.layout;
+  if (LEGACY_PALETTES[merged.palette]) merged.palette = LEGACY_PALETTES[merged.palette];
   if (!ENGAGEMENT_PALETTES.some((p) => p.id === merged.palette)) merged.palette = starter.palette;
   if (!ENGAGEMENT_FONTS.some((f) => f.id === merged.font)) merged.font = starter.font;
   return merged;
@@ -195,6 +217,17 @@ export const resolvePalette = (design: EngagementDesign): EngagementPalette => {
   const accent = design.accent && /^#[0-9a-fA-F]{6}$/.test(design.accent) ? design.accent : base.accent;
   return { ...base, accent };
 };
+
+/** "#A47E45", 0.4 -> "rgba(164,126,69,0.4)" (works in html2canvas, unlike 8-digit hex). */
+export const withAlpha = (hex: string, alpha: number) => {
+  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+  if (!m) return hex;
+  return `rgba(${parseInt(m[1], 16)},${parseInt(m[2], 16)},${parseInt(m[3], 16)},${alpha})`;
+};
+
+/** "Maya", "Karim" -> "MK" */
+export const engagementInitials = (first?: string | null, second?: string | null) =>
+  `${(first || "M").trim().charAt(0)}${(second || "K").trim().charAt(0)}`.toUpperCase();
 
 export const resolveFont = (design: EngagementDesign) =>
   ENGAGEMENT_FONTS.find((f) => f.id === design.font) || ENGAGEMENT_FONTS[0];

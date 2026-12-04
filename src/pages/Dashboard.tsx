@@ -445,7 +445,7 @@ const Dashboard = () => {
               </div>
               <div>
                 <h2 className="text-xl sm:text-2xl font-serif font-bold text-foreground">Engagements</h2>
-                <p className="text-xs text-muted-foreground">Designs made only for engagement announcements and parties</p>
+                <p className="text-xs text-muted-foreground">Three designs, each with its own layout, made only for engagement announcements and parties</p>
               </div>
             </div>
 

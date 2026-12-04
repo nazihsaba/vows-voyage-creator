@@ -5,9 +5,12 @@ import {
   ENGAGEMENT_IMAGE_SIZE,
   EngagementBlockId,
   EngagementDesign,
+  engagementInitials,
   resolveFont,
   resolvePalette,
+  withAlpha,
 } from "@/lib/engagementDesign";
+import { Diamond, MonogramCrest, OrnamentRule, RingsMark, Sparkles } from "./engagementArt";
 
 export interface EngagementImageCardWedding {
   bride_name?: string | null;
@@ -27,52 +30,82 @@ interface EngagementImageCardProps {
   watermark?: boolean;
 }
 
-const formatLongDate = (value?: string | null) => {
+const SERIF = "'Cormorant Garamond', serif";
+const DISPLAY = "'Playfair Display', serif";
+const SANS = "'Jost', sans-serif";
+
+const getDateParts = (value?: string | null) => {
   const d = parseLocalDate(value);
-  if (isNaN(d.getTime())) return "";
-  const weekday = d.toLocaleDateString("en-GB", { weekday: "long" });
-  const rest = d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-  return `${weekday} · ${rest}`;
+  if (!value || isNaN(d.getTime())) return null;
+  return {
+    day: d.getDate(),
+    monthNum: d.getMonth() + 1,
+    month: d.toLocaleDateString("en-GB", { month: "long" }),
+    year: d.getFullYear(),
+    weekday: d.toLocaleDateString("en-GB", { weekday: "long" }),
+  };
 };
 
 const formatShortDate = (value?: string | null) => {
   const d = parseLocalDate(value);
-  if (isNaN(d.getTime())) return "";
+  if (!value || isNaN(d.getTime())) return "";
   return d.toLocaleDateString("en-GB", { day: "numeric", month: "long" });
 };
 
+const pad2 = (n: number) => String(n).padStart(2, "0");
+
+// Classic
 const FRAME_INSET = 48;
-const CONTENT_INSET = FRAME_INSET + 44;
+const CONTENT_INSET = FRAME_INSET + 52;
+// Modern
+const HERO_H = 700;
+const STRIP_H = 190;
+const DETAILS_PAD = { top: 46, side: 76, bottom: 60 };
+// Soirée
+const SOIREE_PAD = { top: 150, side: 120, bottom: 96 };
 
 /**
  * The WhatsApp image version of an engagement invite, drawn at its real size
- * (1080 × 1350). It is built from the SAME settings as the link version —
- * the same sections, in the same order, with the same on/off switches — so
- * couples create both the same way. Blocks that can't move in a picture use
- * their still version (countdown → "Save the date", RSVP → "Kindly reply by").
+ * (1080 × 1350), in the same layout as the link (classic, modern or soirée).
+ * It is built from the SAME settings as the link version — the same sections,
+ * in the same order, with the same on/off switches. Blocks that can't move in
+ * a picture use their still version (countdown → "Save the date", RSVP →
+ * "Kindly reply by").
  *
- * When many sections are on, everything shrinks together to fit.
- * Built only from what html2canvas draws reliably: plain borders, background
- * images with background-size, solid colours.
+ * When many sections are on, the content shrinks together to fit.
+ * Built only from what html2canvas draws reliably: plain borders, border-radius,
+ * background images with background-size, gradients, solid colours and text.
  */
 const EngagementImageCard = forwardRef<HTMLDivElement, EngagementImageCardProps>(
   ({ wedding, design, gallery = [], watermark }, ref) => {
     const { width, height } = ENGAGEMENT_IMAGE_SIZE;
     const palette = resolvePalette(design);
     const font = resolveFont(design);
-    const serif = "'Cormorant Garamond', serif";
+    const layout = design.layout;
 
-    // ── Fit: one size factor for everything, so the content always fits the frame ──
+    const ink = palette.text;
+    const acc = palette.accent;
+    const bg = palette.background;
+    const soft = palette.soft;
+    const line = withAlpha(ink, 0.18);
+    const muted = withAlpha(ink, 0.76);
+
+    // ── Fit: one size factor for the flowing content, so it always fits its box ──
     const [k, setK] = useState(1);
     const contentRef = useRef<HTMLDivElement>(null);
-    const available = height - CONTENT_INSET * 2;
+    const available =
+      layout === "modern"
+        ? height - HERO_H - STRIP_H - DETAILS_PAD.top - DETAILS_PAD.bottom
+        : layout === "soiree"
+          ? height - SOIREE_PAD.top - SOIREE_PAD.bottom
+          : height - CONTENT_INSET * 2;
 
     const fit = useCallback(() => {
       const el = contentRef.current;
       if (!el || !el.scrollHeight) return;
       setK((current) => {
         // Sizes scale with k, so the height at k=1 is about scrollHeight / current.
-        const next = Math.max(0.5, Math.min(1, (current * available) / el.scrollHeight));
+        const next = Math.max(0.45, Math.min(1, (current * available) / el.scrollHeight));
         return Math.abs(next - current) > 0.01 ? next : current;
       });
     }, [available]);
@@ -92,120 +125,108 @@ const EngagementImageCard = forwardRef<HTMLDivElement, EngagementImageCardProps>
     const px = (n: number) => Math.round(n * k);
 
     const visible = design.order.filter((id) => id === "cover" || !design.hidden.includes(id));
-    const hasPhoto = !!wedding.main_picture_url;
-    const namesBase = { script: 150, serif: 108, classic: 80, garamond: 118 }[font.id] * (hasPhoto ? 0.82 : 1);
-    const date = formatLongDate(wedding.wedding_date);
+    const photo = wedding.main_picture_url || null;
+    const photoPosition = `50% ${wedding.main_picture_position_y ?? 50}%`;
+    const first = wedding.bride_name || "Her name";
+    const second = wedding.groom_name || "His name";
+    const date = getDateParts(wedding.wedding_date);
+    const longDate = date ? `${date.day} ${date.month} ${date.year}` : "";
     const time = design.venueTime ? formatTimeTo12Hour(design.venueTime) : "";
     const rsvpBy = formatShortDate(wedding.rsvp_deadline);
     const message = (wedding.main_description || "").trim();
 
-    const label = (text: string) => (
-      <div style={{ fontSize: px(30), letterSpacing: px(7), textTransform: "uppercase", color: palette.accent, marginTop: px(40) }}>
-        {text}
+    /** Names font size at k = 1, per font, for a stacked name. */
+    const namesBase = { script: 150, serif: 104, classic: 78, garamond: 116 }[font.id];
+
+    const namesStyle = (size: number, color = acc): React.CSSProperties => ({
+      fontFamily: font.family,
+      fontSize: size,
+      fontWeight: font.weight,
+      fontStyle: font.italic ? "italic" : "normal",
+      letterSpacing: font.tracking ? Math.round(size * 0.07) : 0,
+      color,
+      lineHeight: 1.08,
+      overflowWrap: "anywhere",
+    });
+
+    const caps = (size: number, color: string, family = layout === "modern" ? SANS : SERIF, spacing = 0.3): React.CSSProperties => ({
+      fontFamily: family,
+      fontSize: size,
+      fontWeight: family === SANS ? 400 : 600,
+      letterSpacing: Math.round(size * spacing),
+      textTransform: "uppercase",
+      color,
+    });
+
+    const classicLabel = (text: string, top = 40) => (
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: px(18), marginTop: px(top) }}>
+        <span style={{ width: px(46), height: 2, background: acc }} />
+        <Diamond size={px(9)} color={acc} />
+        <span style={caps(px(28), acc)}>{text}</span>
+        <Diamond size={px(9)} color={acc} />
+        <span style={{ width: px(46), height: 2, background: acc }} />
       </div>
     );
 
-    const renderBlock = (id: EngagementBlockId) => {
+    const plainLabel = (text: string, top = 38) =>
+      layout === "classic" ? (
+        classicLabel(text, top)
+      ) : (
+        <div style={{ ...caps(px(layout === "modern" ? 24 : 27), acc), marginTop: px(top) }}>{text}</div>
+      );
+
+    // ── The non-cover blocks, shared by all layouts (styled per layout) ──
+    const detailBlock = (id: EngagementBlockId) => {
+      const left = layout === "modern";
       switch (id) {
         case "cover":
-          return (
-            <div
-              key="cover"
-              style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: visible[0] === "cover" ? 0 : px(48) }}
-            >
-              {hasPhoto && (
-                <div
-                  style={{
-                    width: px(360),
-                    height: px(420),
-                    borderRadius: `${px(180)}px ${px(180)}px 0 0`,
-                    backgroundImage: `url("${wedding.main_picture_url}")`,
-                    backgroundSize: "cover",
-                    backgroundPosition: `50% ${wedding.main_picture_position_y ?? 50}%`,
-                    border: `3px solid ${palette.accent}`,
-                    marginBottom: px(40),
-                  }}
-                />
-              )}
-              {design.hosts && (
-                <div style={{ fontSize: px(34), letterSpacing: px(8), textTransform: "uppercase", opacity: 0.8, marginBottom: px(22), maxWidth: 880 }}>
-                  {design.hosts}
-                </div>
-              )}
-              {design.announcement && (
-                <div style={{ fontSize: px(46), fontStyle: "italic", maxWidth: 880, lineHeight: 1.3 }}>{design.announcement}</div>
-              )}
-              <div
-                style={{
-                  fontFamily: font.family,
-                  fontSize: px(namesBase),
-                  fontWeight: font.weight,
-                  fontStyle: font.italic ? "italic" : "normal",
-                  letterSpacing: font.tracking ? px(6) : 0,
-                  color: palette.accent,
-                  lineHeight: 1.15,
-                  marginTop: px(hasPhoto ? 16 : 32),
-                  maxWidth: 880,
-                  overflowWrap: "anywhere",
-                }}
-              >
-                {wedding.bride_name || "Her name"}
-                <span
-                  style={{
-                    fontFamily: serif,
-                    fontStyle: "italic",
-                    fontWeight: 400,
-                    fontSize: px(namesBase * 0.45),
-                    color: palette.text,
-                    opacity: 0.8,
-                    letterSpacing: 0,
-                    margin: "0 0.35em",
-                  }}
-                >
-                  &amp;
-                </span>
-                {wedding.groom_name || "His name"}
-              </div>
-              <div style={{ width: px(120), height: 2, background: palette.accent, margin: `${px(36)}px 0` }} />
-              {date && <div style={{ fontSize: px(52), letterSpacing: px(2) }}>{date}</div>}
-            </div>
-          );
-
+          return null;
         case "message":
           if (!message) return null;
           return (
-            <div key="message" style={{ fontSize: px(40), fontStyle: "italic", lineHeight: 1.45, maxWidth: 860, marginTop: px(40), opacity: 0.9 }}>
+            <div
+              key="message"
+              style={{
+                fontFamily: SERIF,
+                fontSize: px(left ? 36 : 40),
+                fontStyle: "italic",
+                lineHeight: 1.45,
+                maxWidth: left ? undefined : 860,
+                marginTop: px(left ? 0 : 40),
+                color: muted,
+              }}
+            >
               {message}
             </div>
           );
-
         case "countdown":
-          return <div key="countdown">{label("Save the date")}</div>;
-
+          return <div key="countdown">{plainLabel("Save the date")}</div>;
         case "location":
           if (!time && !design.venueName) return null;
           return (
-            <div key="location" style={{ marginTop: px(36) }}>
-              {design.venueName && <div style={{ fontSize: px(44) }}>{design.venueName}</div>}
-              {time && <div style={{ fontSize: px(38), marginTop: px(8), opacity: 0.85 }}>{time}</div>}
+            <div key="location" style={{ marginTop: px(left ? 30 : 36) }}>
+              {design.venueName && (
+                <div style={{ fontFamily: left ? DISPLAY : SERIF, fontSize: px(left ? 42 : 46), color: ink, lineHeight: 1.2 }}>{design.venueName}</div>
+              )}
+              {time && <div style={{ ...caps(px(26), muted, undefined, 0.22), marginTop: px(10) }}>{time}</div>}
             </div>
           );
-
         case "rsvp":
           if (!rsvpBy) return null;
-          return <div key="rsvp">{label(`Kindly reply by ${rsvpBy}`)}</div>;
-
+          return <div key="rsvp">{plainLabel(`Kindly reply by ${rsvpBy}`, left ? 30 : 38)}</div>;
         case "gallery":
           if (gallery.length === 0) return null;
           return (
-            <div key="gallery" style={{ display: "flex", gap: px(16), justifyContent: "center", marginTop: px(40) }}>
+            <div key="gallery" style={{ display: "flex", gap: px(16), justifyContent: left ? "flex-start" : "center", marginTop: px(40) }}>
               {gallery.slice(0, 3).map((img) => (
                 <div
                   key={img.id}
                   style={{
-                    width: px(220),
-                    height: px(220),
-                    borderRadius: px(16),
+                    width: px(layout === "soiree" ? 190 : 210),
+                    height: px(layout === "soiree" ? 250 : 210),
+                    borderRadius: layout === "soiree" ? `${px(95)}px ${px(95)}px ${px(6)}px ${px(6)}px` : layout === "classic" ? 0 : px(4),
+                    border: layout === "classic" ? `${px(8)}px solid ${bg}` : undefined,
+                    boxShadow: layout === "classic" ? `0 0 0 2px ${withAlpha(acc, 0.5)}` : undefined,
                     backgroundImage: `url("${img.image_url}")`,
                     backgroundSize: "cover",
                     backgroundPosition: `50% ${img.position_y ?? 50}%`,
@@ -217,6 +238,255 @@ const EngagementImageCard = forwardRef<HTMLDivElement, EngagementImageCardProps>
       }
     };
 
+    // ==================== CLASSIC ====================
+    const classic = () => (
+      <>
+        {design.framed && (
+          <>
+            <div style={{ position: "absolute", inset: FRAME_INSET, border: `2px solid ${acc}` }} />
+            <div style={{ position: "absolute", inset: FRAME_INSET + 14, border: `1px solid ${withAlpha(acc, 0.6)}` }} />
+            {(["tl", "tr", "bl", "br"] as const).map((c) => (
+              <Diamond
+                key={c}
+                size={16}
+                color={acc}
+                style={{
+                  position: "absolute",
+                  top: c[0] === "t" ? FRAME_INSET - 8 : undefined,
+                  bottom: c[0] === "b" ? FRAME_INSET - 8 : undefined,
+                  left: c[1] === "l" ? FRAME_INSET - 8 : undefined,
+                  right: c[1] === "r" ? FRAME_INSET - 8 : undefined,
+                }}
+              />
+            ))}
+          </>
+        )}
+        <div
+          style={{ position: "absolute", inset: CONTENT_INSET, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}
+        >
+          <div ref={contentRef} style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", width: "100%", flexShrink: 0 }}>
+            {visible.map((id) =>
+              id === "cover" ? (
+                <div key="cover" style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: visible[0] === "cover" ? 0 : px(48) }}>
+                  {photo ? (
+                    <div
+                      style={{
+                        width: px(330),
+                        height: px(410),
+                        borderRadius: "50%",
+                        backgroundImage: `url("${photo}")`,
+                        backgroundSize: "cover",
+                        backgroundPosition: photoPosition,
+                        border: `${px(12)}px solid ${bg}`,
+                        boxShadow: `0 0 0 2px ${acc}`,
+                        marginBottom: px(36),
+                      }}
+                    />
+                  ) : (
+                    <div style={{ marginBottom: px(44) }}>
+                      <MonogramCrest initials={engagementInitials(wedding.bride_name, wedding.groom_name)} size={px(190)} color={acc} ink={ink} stroke={2} />
+                    </div>
+                  )}
+                  {design.hosts && <div style={{ ...caps(px(30), muted), lineHeight: 1.5, maxWidth: 860 }}>{design.hosts}</div>}
+                  {design.announcement && (
+                    <div style={{ fontFamily: SERIF, fontSize: px(44), fontStyle: "italic", color: muted, maxWidth: 860, lineHeight: 1.3, marginTop: px(design.hosts ? 14 : 0) }}>
+                      {design.announcement}
+                    </div>
+                  )}
+                  <div style={{ ...namesStyle(px(namesBase * (photo ? 0.85 : 1))), marginTop: px(30) }}>{first}</div>
+                  <div style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: px(58), color: muted, lineHeight: 1.1 }}>&amp;</div>
+                  <div style={namesStyle(px(namesBase * (photo ? 0.85 : 1)))}>{second}</div>
+                  <OrnamentRule width={px(84)} color={acc} diamond={px(11)} gap={px(22)} thickness={2} style={{ margin: `${px(40)}px 0 ${px(26)}px` }} />
+                  {date && <div style={caps(px(26), muted)}>{date.weekday}</div>}
+                  {longDate && <div style={{ fontFamily: SERIF, fontSize: px(58), color: ink, marginTop: px(6), letterSpacing: px(1) }}>{longDate}</div>}
+                </div>
+              ) : (
+                detailBlock(id)
+              ),
+            )}
+          </div>
+        </div>
+      </>
+    );
+
+    // ==================== MODERN ====================
+    const heroText = photo ? "#ffffff" : bg;
+    const modern = () => {
+      const heroNames = Math.round(namesBase * 1.12);
+      return (
+        <>
+          <div style={{ position: "absolute", left: 0, top: 0, width, height: HERO_H, background: photo ? "#1d1714" : acc, overflow: "hidden" }}>
+            {photo ? (
+              <>
+                <div style={{ position: "absolute", inset: 0, backgroundImage: `url("${photo}")`, backgroundSize: "cover", backgroundPosition: photoPosition }} />
+                <div
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    backgroundImage: "linear-gradient(180deg, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0) 18%, rgba(0,0,0,0.32) 38%, rgba(0,0,0,0.78) 100%)",
+                  }}
+                />
+              </>
+            ) : (
+              <div
+                style={{ position: "absolute", right: -70, top: -40, fontFamily: DISPLAY, fontStyle: "italic", fontSize: 820, lineHeight: 1, color: withAlpha(heroText, 0.1) }}
+              >
+                &amp;
+              </div>
+            )}
+            {design.framed && <div style={{ position: "absolute", inset: 30, border: `2px solid ${withAlpha(heroText, 0.5)}` }} />}
+            <div
+              style={{ position: "absolute", left: 76, right: 76, top: 72, display: "flex", justifyContent: "space-between", ...caps(26, heroText, SANS, 0.32) }}
+            >
+              <span>The engagement</span>
+              {date && <span style={{ letterSpacing: 6 }}>{`${pad2(date.day)}.${pad2(date.monthNum)}.${date.year}`}</span>}
+            </div>
+            <div style={{ position: "absolute", left: 76, right: 76, bottom: 70, textAlign: "left" }}>
+              {design.hosts && <div style={{ ...caps(26, withAlpha(heroText, 0.85), SANS, 0.3), lineHeight: 1.6 }}>{design.hosts}</div>}
+              {design.announcement && (
+                <div style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: 40, color: withAlpha(heroText, 0.88), marginTop: design.hosts ? 8 : 0, lineHeight: 1.3 }}>
+                  {design.announcement}
+                </div>
+              )}
+              <div style={{ ...namesStyle(heroNames, heroText), marginTop: design.hosts || design.announcement ? 26 : 0 }}>{first}</div>
+              <div style={namesStyle(heroNames, heroText)}>
+                <span style={{ fontFamily: DISPLAY, fontStyle: "italic", fontWeight: 400, fontSize: Math.round(heroNames * 0.55), opacity: 0.85, marginRight: 18, letterSpacing: 0 }}>
+                  &amp;
+                </span>
+                {second}
+              </div>
+            </div>
+          </div>
+
+          {/* date strip */}
+          <div style={{ position: "absolute", left: 0, top: HERO_H, width, height: STRIP_H, display: "flex", borderBottom: `2px solid ${line}` }}>
+            {(date
+              ? [
+                  { big: pad2(date.day), small: date.weekday },
+                  { big: pad2(date.monthNum), small: date.month },
+                  { big: String(date.year), small: "Year" },
+                ]
+              : []
+            ).map((cell, i) => (
+              <div
+                key={cell.small}
+                style={{
+                  flex: 1,
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  borderLeft: i ? `2px solid ${line}` : undefined,
+                }}
+              >
+                <div style={{ fontFamily: SERIF, fontWeight: 600, fontSize: 92, lineHeight: 1, color: ink }}>{cell.big}</div>
+                <div style={{ ...caps(22, acc, SANS, 0.26), marginTop: 16 }}>{cell.small}</div>
+              </div>
+            ))}
+          </div>
+
+          <div
+            style={{
+              position: "absolute",
+              left: DETAILS_PAD.side,
+              right: DETAILS_PAD.side,
+              top: HERO_H + STRIP_H + DETAILS_PAD.top,
+              bottom: DETAILS_PAD.bottom,
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "center",
+            }}
+          >
+            <div ref={contentRef} style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", textAlign: "left", width: "100%", flexShrink: 0 }}>
+              {visible.filter((id) => id !== "cover").map((id) => detailBlock(id))}
+            </div>
+          </div>
+        </>
+      );
+    };
+
+    // ==================== SOIRÉE ====================
+    const soiree = () => (
+      <>
+        <Sparkles color={acc} unit={16} />
+        {design.framed && (
+          <>
+            {/* the whole card framed in an arch */}
+            <div style={{ position: "absolute", left: 44, right: 44, top: 44, bottom: 44, border: `2px solid ${acc}`, borderRadius: "496px 496px 0 0" }} />
+            <div
+              style={{ position: "absolute", left: 60, right: 60, top: 60, bottom: 60, border: `1px solid ${withAlpha(acc, 0.5)}`, borderRadius: "480px 480px 0 0" }}
+            />
+          </>
+        )}
+        <div
+          style={{
+            position: "absolute",
+            left: SOIREE_PAD.side,
+            right: SOIREE_PAD.side,
+            top: SOIREE_PAD.top,
+            bottom: SOIREE_PAD.bottom,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <div ref={contentRef} style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", width: "100%", flexShrink: 0 }}>
+            {visible.map((id) =>
+              id === "cover" ? (
+                <div key="cover" style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: visible[0] === "cover" ? 0 : px(44) }}>
+                  {design.hosts && <div style={{ ...caps(px(27), acc), lineHeight: 1.5, maxWidth: 820, marginBottom: px(30) }}>{design.hosts}</div>}
+                  <div
+                    style={{
+                      width: px(300),
+                      height: px(390),
+                      borderRadius: `${px(150)}px ${px(150)}px 0 0`,
+                      border: `2px solid ${acc}`,
+                      borderBottom: "none",
+                      backgroundColor: soft,
+                      backgroundImage: photo ? `url("${photo}")` : `linear-gradient(180deg, ${withAlpha(acc, 0.32)} 0%, ${soft} 60%)`,
+                      backgroundSize: "cover",
+                      backgroundPosition: photoPosition,
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: px(26),
+                      paddingTop: px(40),
+                      boxSizing: "border-box",
+                    }}
+                  >
+                    {!photo && (
+                      <>
+                        <RingsMark size={px(84)} color={acc} stroke={Math.max(2, px(3))} />
+                        <span style={caps(px(22), acc)}>Save the date</span>
+                      </>
+                    )}
+                  </div>
+                  <div style={{ width: px(420), height: 2, background: acc }} />
+                  {design.announcement && (
+                    <div style={{ fontFamily: SERIF, fontSize: px(42), fontStyle: "italic", color: muted, maxWidth: 820, lineHeight: 1.3, marginTop: px(34) }}>
+                      {design.announcement}
+                    </div>
+                  )}
+                  <div style={{ ...namesStyle(px(namesBase * 0.92)), marginTop: px(design.announcement ? 12 : 34) }}>{first}</div>
+                  <div style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: px(52), color: muted, lineHeight: 1 }}>&amp;</div>
+                  <div style={namesStyle(px(namesBase * 0.92))}>{second}</div>
+                  {date && (
+                    <div style={{ ...caps(px(27), ink, SERIF, 0.32), opacity: 0.88, marginTop: px(30) }}>
+                      {`${date.weekday} · ${longDate}`}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                detailBlock(id)
+              ),
+            )}
+          </div>
+        </div>
+      </>
+    );
+
     return (
       <div
         ref={ref}
@@ -225,36 +495,13 @@ const EngagementImageCard = forwardRef<HTMLDivElement, EngagementImageCardProps>
           height,
           position: "relative",
           overflow: "hidden",
-          background: palette.background,
-          color: palette.text,
+          background: bg,
+          color: ink,
           boxSizing: "border-box",
-          fontFamily: serif,
+          fontFamily: SERIF,
         }}
       >
-        {design.framed && (
-          <>
-            <div style={{ position: "absolute", inset: FRAME_INSET, border: `2px solid ${palette.accent}` }} />
-            <div style={{ position: "absolute", inset: FRAME_INSET + 14, border: `1px solid ${palette.accent}` }} />
-          </>
-        )}
-
-        <div
-          style={{
-            position: "absolute",
-            inset: CONTENT_INSET,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <div
-            ref={contentRef}
-            style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", width: "100%", flexShrink: 0 }}
-          >
-            {visible.map((id) => renderBlock(id))}
-          </div>
-        </div>
+        {layout === "modern" ? modern() : layout === "soiree" ? soiree() : classic()}
 
         {watermark && (
           <div
@@ -268,7 +515,7 @@ const EngagementImageCard = forwardRef<HTMLDivElement, EngagementImageCardProps>
                 fontSize: 150,
                 fontWeight: 700,
                 letterSpacing: 24,
-                color: palette.text,
+                color: layout === "modern" ? "#000000" : ink,
                 opacity: 0.08,
                 whiteSpace: "nowrap",
               }}
