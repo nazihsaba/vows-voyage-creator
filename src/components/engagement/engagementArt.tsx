@@ -35,37 +35,20 @@ export const OrnamentRule = ({
   </div>
 );
 
-/** A four-point star: two thin crossed bars, tapered by rounded ends. */
-export const StarMark = ({ size, color, style }: { size: number; color: string; style?: React.CSSProperties }) => {
-  const bar = Math.max(1, size * 0.12);
-  return (
-    <span aria-hidden style={{ position: "relative", display: "inline-block", width: size, height: size, flexShrink: 0, ...style }}>
-      <span style={{ position: "absolute", left: "50%", top: 0, width: bar, height: "100%", marginLeft: -bar / 2, background: color, borderRadius: 99 }} />
-      <span style={{ position: "absolute", top: "50%", left: 0, height: bar, width: "100%", marginTop: -bar / 2, background: color, borderRadius: 99 }} />
-    </span>
-  );
-};
-
-/** A gold line that fades out at both ends, with a small star in the middle. */
+/** A fine line that fades out at both ends. */
 export const FadeRule = ({
   width,
   color,
-  star,
-  gap,
   thickness = 1,
   style,
 }: {
   width: number;
   color: string;
-  star: number;
-  gap: number;
   thickness?: number;
   style?: React.CSSProperties;
 }) => (
-  <div aria-hidden style={{ display: "flex", alignItems: "center", justifyContent: "center", gap, ...style }}>
-    <span style={{ width, height: thickness, backgroundImage: `linear-gradient(90deg, rgba(0,0,0,0) 0%, ${color} 100%)` }} />
-    <StarMark size={star} color={color} />
-    <span style={{ width, height: thickness, backgroundImage: `linear-gradient(90deg, ${color} 0%, rgba(0,0,0,0) 100%)` }} />
+  <div aria-hidden style={{ display: "flex", justifyContent: "center", ...style }}>
+    <span style={{ width, height: thickness, backgroundImage: `linear-gradient(90deg, rgba(0,0,0,0) 0%, ${color} 50%, rgba(0,0,0,0) 100%)` }} />
   </div>
 );
 
@@ -154,7 +137,7 @@ export const StationeryFrame = ({
   );
 };
 
-// Fixed positions so the sparkles look scattered but never move between renders.
+// Fixed positions so the gold dust looks scattered but never moves between renders.
 const SPARKLES: Array<[number, number, number, number]> = [
   // x %, y %, size, opacity
   [8, 9, 1, 0.9],
@@ -171,22 +154,14 @@ const SPARKLES: Array<[number, number, number, number]> = [
   [64, 94, 0.55, 0.4],
 ];
 
-/** Gold dust: soft dots with a few four-point stars, scattered around the edges. */
+/** Gold dust: soft round dots scattered around the edges. */
 export const Sparkles = ({ color, unit }: { color: string; unit: number }) => (
   <div aria-hidden style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
-    {SPARKLES.map(([x, y, s, o], i) =>
-      i % 3 === 0 ? (
-        // a tiny four-point star: two thin crossed bars
-        <span key={i} style={{ position: "absolute", left: `${x}%`, top: `${y}%`, width: unit * 2.2 * s, height: unit * 2.2 * s, opacity: o }}>
-          <span style={{ position: "absolute", left: "50%", top: 0, width: Math.max(1, unit * 0.18), height: "100%", marginLeft: -Math.max(1, unit * 0.18) / 2, background: color, borderRadius: 99 }} />
-          <span style={{ position: "absolute", top: "50%", left: 0, height: Math.max(1, unit * 0.18), width: "100%", marginTop: -Math.max(1, unit * 0.18) / 2, background: color, borderRadius: 99 }} />
-        </span>
-      ) : (
-        <span
-          key={i}
-          style={{ position: "absolute", left: `${x}%`, top: `${y}%`, width: unit * 0.55 * s + 1, height: unit * 0.55 * s + 1, borderRadius: "50%", background: color, opacity: o }}
-        />
-      ),
-    )}
+    {SPARKLES.map(([x, y, s, o], i) => (
+      <span
+        key={i}
+        style={{ position: "absolute", left: `${x}%`, top: `${y}%`, width: unit * 0.55 * s + 1, height: unit * 0.55 * s + 1, borderRadius: "50%", background: color, opacity: o }}
+      />
+    ))}
   </div>
 );

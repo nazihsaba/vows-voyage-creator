@@ -10,7 +10,7 @@ import {
   resolvePalette,
   withAlpha,
 } from "@/lib/engagementDesign";
-import { Diamond, FadeRule, Monogram, OrnamentRule, Sparkles, StarMark, StationeryFrame } from "./engagementArt";
+import { Diamond, FadeRule, Monogram, OrnamentRule, Sparkles, StationeryFrame } from "./engagementArt";
 
 export interface EngagementImageCardWedding {
   bride_name?: string | null;
@@ -187,12 +187,6 @@ const EngagementImageCard = forwardRef<HTMLDivElement, EngagementImageCardProps>
     const plainLabel = (text: string, top = 38) =>
       layout === "classic" ? (
         classicLabel(text, top)
-      ) : layout === "soiree" ? (
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: px(20), marginTop: px(top) }}>
-          <StarMark size={px(18)} color={acc} />
-          <span style={caps(px(27), acc)}>{text}</span>
-          <StarMark size={px(18)} color={acc} />
-        </div>
       ) : (
         <div style={{ ...caps(px(layout === "modern" ? 24 : 27), acc), marginTop: px(top) }}>{text}</div>
       );
@@ -472,8 +466,8 @@ const EngagementImageCard = forwardRef<HTMLDivElement, EngagementImageCardProps>
         {design.framed && (
           <>
             {/* over a photo the top line would cut through it */}
-            {!photo && <FadeRule width={260} color={acc} star={22} gap={22} thickness={2} style={{ position: "absolute", left: 0, right: 0, top: 58 }} />}
-            <FadeRule width={260} color={acc} star={22} gap={22} thickness={2} style={{ position: "absolute", left: 0, right: 0, bottom: 58 }} />
+            {!photo && <FadeRule width={560} color={acc} thickness={2} style={{ position: "absolute", left: 0, right: 0, top: 66 }} />}
+            <FadeRule width={560} color={acc} thickness={2} style={{ position: "absolute", left: 0, right: 0, bottom: 66 }} />
           </>
         )}
         <div

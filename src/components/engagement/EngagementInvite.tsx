@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, MapPin, Music } from "lucide-react";
 import aureaLogo from "@/assets/aureaLogoFullColored.png";
 import aureaLogoLight from "@/assets/aureaLogoLight.png";
@@ -16,7 +16,7 @@ import {
   resolvePalette,
   withAlpha,
 } from "@/lib/engagementDesign";
-import { Diamond, FadeRule, Monogram, OrnamentRule, Sparkles, StarMark, StationeryFrame } from "./engagementArt";
+import { Diamond, FadeRule, Monogram, OrnamentRule, Sparkles, StationeryFrame } from "./engagementArt";
 
 /** The invitation row (or a draft of it). Extra keys such as `_activeLink` are passed through to RSVP. */
 export interface EngagementInviteWedding {
@@ -351,7 +351,7 @@ export const EngagementInvite = ({
       </div>
 
       <div className="relative" style={{ marginTop: photo ? -34 : 0, padding: photo ? (embedded ? "0 20px 40px" : "0 24px 64px") : embedded ? "48px 20px" : "72px 24px" }}>
-        {design.framed && <FadeRule width={70} color={acc} star={9} gap={12} style={{ marginBottom: photo ? 24 : 34 }} />}
+        {design.framed && <FadeRule width={160} color={acc} style={{ marginBottom: photo ? 24 : 34 }} />}
         {design.hosts && <p style={{ ...label(10.5, acc), lineHeight: 1.8 }}>{design.hosts}</p>}
         {design.announcement && (
           <p style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: "1.15rem", color: muted, marginTop: design.hosts ? 8 : 0 }}>{design.announcement}</p>
@@ -375,7 +375,7 @@ export const EngagementInvite = ({
         ) : (
           <p style={{ ...label(11, muted), marginTop: 26 }}>{longDate}</p>
         )}
-        {design.framed && <FadeRule width={70} color={acc} star={9} gap={12} style={{ marginTop: 34 }} />}
+        {design.framed && <FadeRule width={160} color={acc} style={{ marginTop: 34 }} />}
       </div>
     </section>
   );
@@ -405,7 +405,7 @@ export const EngagementInvite = ({
       // No boxes: a fading gold line with a star between sections, a glowing italic title.
       return (
         <section key={id} className="text-center" style={{ padding: embedded ? "10px 22px 36px" : "12px 26px 48px" }}>
-          <FadeRule width={56} color={withAlpha(acc, 0.8)} star={8} gap={12} style={{ marginBottom: 30 }} />
+          <FadeRule width={130} color={withAlpha(acc, 0.8)} style={{ marginBottom: 30 }} />
           <h2 style={{ fontFamily: SERIF, fontStyle: "italic", fontWeight: 500, fontSize: "1.9rem", color: acc, marginBottom: 22, textShadow: `0 0 18px ${withAlpha(acc, 0.3)}` }}>
             {title}
           </h2>
@@ -456,15 +456,10 @@ export const EngagementInvite = ({
         return (
           <section key="message" className="text-center" style={{ padding: embedded ? "8px 26px 26px" : "10px 34px 34px" }}>
             <div className="mx-auto" style={{ maxWidth: 440 }}>
-              {layout === "soiree" && (
-                <div className="flex justify-center">
-                  <StarMark size={12} color={acc} />
-                </div>
-              )}
               {text ? (
                 <p
                   className="whitespace-pre-line"
-                  style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: "1.22rem", lineHeight: 1.7, color: muted, marginTop: layout === "soiree" ? 18 : 0 }}
+                  style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: "1.22rem", lineHeight: 1.7, color: muted }}
                 >
                   {text}
                 </p>
@@ -496,15 +491,12 @@ export const EngagementInvite = ({
         if (layout === "soiree") {
           return (
             wrap("countdown", <>
-              <div className="flex items-start justify-center" style={{ gap: embedded ? 10 : 14 }} dir="ltr">
-                {countdownParts.map((p, i) => (
-                  <Fragment key={p.label}>
-                    {i > 0 && <StarMark size={7} color={withAlpha(acc, 0.7)} style={{ marginTop: embedded ? 16 : 19 }} />}
-                    <div style={{ minWidth: embedded ? 50 : 58 }}>
-                      <div style={{ fontFamily: SERIF, fontWeight: 500, fontSize: embedded ? "2.3rem" : "2.7rem", lineHeight: 1, color: acc }}>{v(p.value)}</div>
-                      <div style={{ ...label(8.5, acc), letterSpacing: "0.24em", marginTop: 9 }}>{p.label}</div>
-                    </div>
-                  </Fragment>
+              <div className="flex items-start justify-center" style={{ gap: embedded ? 22 : 30 }} dir="ltr">
+                {countdownParts.map((p) => (
+                  <div key={p.label} style={{ minWidth: embedded ? 50 : 58 }}>
+                    <div style={{ fontFamily: SERIF, fontWeight: 500, fontSize: embedded ? "2.3rem" : "2.7rem", lineHeight: 1, color: acc }}>{v(p.value)}</div>
+                    <div style={{ ...label(8.5, acc), letterSpacing: "0.24em", marginTop: 9 }}>{p.label}</div>
+                  </div>
                 ))}
               </div>
             </>)
@@ -578,7 +570,7 @@ export const EngagementInvite = ({
       case "rsvp":
         return (
           <div key="rsvp" className="eng-rsvp">
-            {layout === "soiree" && <FadeRule width={56} color={withAlpha(acc, 0.8)} star={8} gap={12} style={{ marginTop: 12 }} />}
+            {layout === "soiree" && <FadeRule width={130} color={withAlpha(acc, 0.8)} style={{ marginTop: 12 }} />}
             <RsvpSection
               wedding={wedding}
               isPreview={isPreview || embedded}
