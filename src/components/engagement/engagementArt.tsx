@@ -1,7 +1,7 @@
 /**
  * Small ornaments shared by the engagement link and the WhatsApp image.
- * Built only from plain boxes, borders and border-radius so html2canvas draws
- * them exactly like the browser does (no SVG, filters or clip-path).
+ * Built only from plain boxes, borders and border-radius (and one small PNG) so
+ * html2canvas draws them exactly like the browser does (no SVG, filters or clip-path).
  */
 
 /** A small rotated square. */
@@ -35,17 +35,72 @@ export const OrnamentRule = ({
   </div>
 );
 
-/** Two interlaced rings. */
-export const RingsMark = ({ size, color, stroke }: { size: number; color: string; stroke: number }) => (
-  <div aria-hidden style={{ position: "relative", width: size * 1.6, height: size }}>
-    <span
-      style={{ position: "absolute", left: 0, top: 0, width: size, height: size, borderRadius: "50%", border: `${stroke}px solid ${color}`, boxSizing: "border-box" }}
-    />
-    <span
-      style={{ position: "absolute", left: size * 0.6, top: 0, width: size, height: size, borderRadius: "50%", border: `${stroke}px solid ${color}`, boxSizing: "border-box" }}
-    />
-    {/* the stone */}
-    <Diamond size={size * 0.16} color={color} style={{ position: "absolute", left: size * 0.22, top: -size * 0.1 }} />
+const crescentCache = new Map<string, string>();
+/** A crescent moon drawn once per colour on a small canvas, as a PNG. */
+const crescentImage = (color: string) => {
+  const cached = crescentCache.get(color);
+  if (cached) return cached;
+  const size = 256;
+  const r = size / 2;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return "";
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(r, r, r - 2, 0, Math.PI * 2);
+  ctx.fill();
+  // cut a slightly smaller circle out of the upper right
+  ctx.globalCompositeOperation = "destination-out";
+  ctx.beginPath();
+  ctx.arc(r + r * 0.38, r - r * 0.2, r * 0.84, 0, Math.PI * 2);
+  ctx.fill();
+  const url = canvas.toDataURL("image/png");
+  crescentCache.set(color, url);
+  return url;
+};
+
+/**
+ * A crescent moon. It is a plain PNG image so html2canvas copies it exactly (it
+ * cannot draw the CSS tricks usually used for crescents).
+ */
+export const Crescent = ({ size, color, style }: { size: number; color: string; style?: React.CSSProperties }) => {
+  const src = crescentImage(color);
+  if (!src) return null;
+  return <img aria-hidden alt="" src={src} width={size} height={size} style={{ display: "block", width: size, height: size, flexShrink: 0, ...style }} />;
+};
+
+/** A four-point star: two thin crossed bars, tapered by rounded ends. */
+export const StarMark = ({ size, color, style }: { size: number; color: string; style?: React.CSSProperties }) => {
+  const bar = Math.max(1, size * 0.12);
+  return (
+    <span aria-hidden style={{ position: "relative", display: "inline-block", width: size, height: size, flexShrink: 0, ...style }}>
+      <span style={{ position: "absolute", left: "50%", top: 0, width: bar, height: "100%", marginLeft: -bar / 2, background: color, borderRadius: 99 }} />
+      <span style={{ position: "absolute", top: "50%", left: 0, height: bar, width: "100%", marginTop: -bar / 2, background: color, borderRadius: 99 }} />
+    </span>
+  );
+};
+
+/** A gold line that fades out at both ends, with a small star in the middle. */
+export const FadeRule = ({
+  width,
+  color,
+  star,
+  gap,
+  thickness = 1,
+  style,
+}: {
+  width: number;
+  color: string;
+  star: number;
+  gap: number;
+  thickness?: number;
+  style?: React.CSSProperties;
+}) => (
+  <div aria-hidden style={{ display: "flex", alignItems: "center", justifyContent: "center", gap, ...style }}>
+    <span style={{ width, height: thickness, backgroundImage: `linear-gradient(90deg, rgba(0,0,0,0) 0%, ${color} 100%)` }} />
+    <StarMark size={star} color={color} />
+    <span style={{ width, height: thickness, backgroundImage: `linear-gradient(90deg, ${color} 0%, rgba(0,0,0,0) 100%)` }} />
   </div>
 );
 

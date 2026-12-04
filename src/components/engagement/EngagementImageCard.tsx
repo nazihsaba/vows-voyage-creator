@@ -10,7 +10,7 @@ import {
   resolvePalette,
   withAlpha,
 } from "@/lib/engagementDesign";
-import { Diamond, MonogramCrest, OrnamentRule, RingsMark, Sparkles } from "./engagementArt";
+import { Crescent, Diamond, FadeRule, MonogramCrest, OrnamentRule, Sparkles, StarMark } from "./engagementArt";
 
 export interface EngagementImageCardWedding {
   bride_name?: string | null;
@@ -62,7 +62,10 @@ const HERO_H = 700;
 const STRIP_H = 190;
 const DETAILS_PAD = { top: 46, side: 76, bottom: 60 };
 // Soirée
-const SOIREE_PAD = { top: 150, side: 120, bottom: 96 };
+const SOIREE_PAD = { top: 130, side: 110, bottom: 110 };
+const SOIREE_PHOTO_H = 600;
+/** With a photo, the names start over the photo's fade. */
+const SOIREE_PHOTO_TOP = 470;
 
 /**
  * The WhatsApp image version of an engagement invite, drawn at its real size
@@ -97,7 +100,7 @@ const EngagementImageCard = forwardRef<HTMLDivElement, EngagementImageCardProps>
       layout === "modern"
         ? height - HERO_H - STRIP_H - DETAILS_PAD.top - DETAILS_PAD.bottom
         : layout === "soiree"
-          ? height - SOIREE_PAD.top - SOIREE_PAD.bottom
+          ? height - (wedding.main_picture_url ? SOIREE_PHOTO_TOP : SOIREE_PAD.top) - SOIREE_PAD.bottom
           : height - CONTENT_INSET * 2;
 
     const fit = useCallback(() => {
@@ -171,6 +174,12 @@ const EngagementImageCard = forwardRef<HTMLDivElement, EngagementImageCardProps>
     const plainLabel = (text: string, top = 38) =>
       layout === "classic" ? (
         classicLabel(text, top)
+      ) : layout === "soiree" ? (
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: px(20), marginTop: px(top) }}>
+          <StarMark size={px(18)} color={acc} />
+          <span style={caps(px(27), acc)}>{text}</span>
+          <StarMark size={px(18)} color={acc} />
+        </div>
       ) : (
         <div style={{ ...caps(px(layout === "modern" ? 24 : 27), acc), marginTop: px(top) }}>{text}</div>
       );
@@ -222,9 +231,9 @@ const EngagementImageCard = forwardRef<HTMLDivElement, EngagementImageCardProps>
                 <div
                   key={img.id}
                   style={{
-                    width: px(layout === "soiree" ? 190 : 210),
-                    height: px(layout === "soiree" ? 250 : 210),
-                    borderRadius: layout === "soiree" ? `${px(95)}px ${px(95)}px ${px(6)}px ${px(6)}px` : layout === "classic" ? 0 : px(4),
+                    width: px(layout === "soiree" ? 200 : 210),
+                    height: px(layout === "soiree" ? 260 : 210),
+                    borderRadius: layout === "soiree" ? px(16) : layout === "classic" ? 0 : px(4),
                     border: layout === "classic" ? `${px(8)}px solid ${bg}` : undefined,
                     boxShadow: layout === "classic" ? `0 0 0 2px ${withAlpha(acc, 0.5)}` : undefined,
                     backgroundImage: `url("${img.image_url}")`,
@@ -406,16 +415,56 @@ const EngagementImageCard = forwardRef<HTMLDivElement, EngagementImageCardProps>
     };
 
     // ==================== SOIRÉE ====================
+    // A candlelit evening: a warm glow, gold dust, a crescent moon (or the couple's
+    // photo melting into the night), glowing script names and a "Saturday | 04 | March" date.
+    const glowName = `0 0 ${px(40)}px ${withAlpha(acc, 0.4)}`;
+    const dateSide = (text: string, align: "right" | "left") => (
+      <span
+        style={{
+          ...caps(px(25), acc, SERIF, 0.28),
+          width: px(230),
+          padding: `${px(16)}px 0 ${px(14)}px`,
+          borderTop: `2px solid ${withAlpha(acc, 0.6)}`,
+          borderBottom: `2px solid ${withAlpha(acc, 0.6)}`,
+          textAlign: align,
+        }}
+      >
+        {text}
+      </span>
+    );
     const soiree = () => (
       <>
-        <Sparkles color={acc} unit={16} />
+        {photo && (
+          <div style={{ position: "absolute", left: 0, top: 0, width, height: SOIREE_PHOTO_H }}>
+            <div style={{ position: "absolute", inset: 0, backgroundImage: `url("${photo}")`, backgroundSize: "cover", backgroundPosition: photoPosition }} />
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                backgroundImage: `linear-gradient(180deg, ${withAlpha(bg, 0.35)} 0%, ${withAlpha(bg, 0)} 16%, ${withAlpha(bg, 0)} 40%, ${withAlpha(bg, 0.9)} 76%, ${bg} 92%)`,
+              }}
+            />
+          </div>
+        )}
+        {/* candlelight behind the names */}
+        <div
+          style={{
+            position: "absolute",
+            left: -160,
+            right: -160,
+            top: photo ? 380 : 120,
+            height: 1100,
+            backgroundImage: `radial-gradient(closest-side, ${withAlpha(acc, palette.dark ? 0.26 : 0.18)} 0%, ${withAlpha(acc, 0)} 100%)`,
+          }}
+        />
+        <div style={{ position: "absolute", inset: 0, opacity: photo ? 0.5 : 0.7 }}>
+          <Sparkles color={acc} unit={15} />
+        </div>
         {design.framed && (
           <>
-            {/* the whole card framed in an arch */}
-            <div style={{ position: "absolute", left: 44, right: 44, top: 44, bottom: 44, border: `2px solid ${acc}`, borderRadius: "496px 496px 0 0" }} />
-            <div
-              style={{ position: "absolute", left: 60, right: 60, top: 60, bottom: 60, border: `1px solid ${withAlpha(acc, 0.5)}`, borderRadius: "480px 480px 0 0" }}
-            />
+            {/* over a photo the top line would cut through it */}
+            {!photo && <FadeRule width={260} color={acc} star={22} gap={22} thickness={2} style={{ position: "absolute", left: 0, right: 0, top: 58 }} />}
+            <FadeRule width={260} color={acc} star={22} gap={22} thickness={2} style={{ position: "absolute", left: 0, right: 0, bottom: 58 }} />
           </>
         )}
         <div
@@ -423,7 +472,7 @@ const EngagementImageCard = forwardRef<HTMLDivElement, EngagementImageCardProps>
             position: "absolute",
             left: SOIREE_PAD.side,
             right: SOIREE_PAD.side,
-            top: SOIREE_PAD.top,
+            top: photo ? SOIREE_PHOTO_TOP : SOIREE_PAD.top,
             bottom: SOIREE_PAD.bottom,
             display: "flex",
             flexDirection: "column",
@@ -435,48 +484,30 @@ const EngagementImageCard = forwardRef<HTMLDivElement, EngagementImageCardProps>
             {visible.map((id) =>
               id === "cover" ? (
                 <div key="cover" style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: visible[0] === "cover" ? 0 : px(44) }}>
-                  {design.hosts && <div style={{ ...caps(px(27), acc), lineHeight: 1.5, maxWidth: 820, marginBottom: px(30) }}>{design.hosts}</div>}
-                  <div
-                    style={{
-                      width: px(300),
-                      height: px(390),
-                      borderRadius: `${px(150)}px ${px(150)}px 0 0`,
-                      border: `2px solid ${acc}`,
-                      borderBottom: "none",
-                      backgroundColor: soft,
-                      backgroundImage: photo ? `url("${photo}")` : `linear-gradient(180deg, ${withAlpha(acc, 0.32)} 0%, ${soft} 60%)`,
-                      backgroundSize: "cover",
-                      backgroundPosition: photoPosition,
-                      display: "flex",
-                      flexDirection: "column",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      gap: px(26),
-                      paddingTop: px(40),
-                      boxSizing: "border-box",
-                    }}
-                  >
-                    {!photo && (
-                      <>
-                        <RingsMark size={px(84)} color={acc} stroke={Math.max(2, px(3))} />
-                        <span style={caps(px(22), acc)}>Save the date</span>
-                      </>
-                    )}
-                  </div>
-                  <div style={{ width: px(420), height: 2, background: acc }} />
+                  {!photo && <Crescent size={px(104)} color={acc} style={{ marginBottom: px(40) }} />}
+                  {design.hosts && <div style={{ ...caps(px(27), acc), lineHeight: 1.5, maxWidth: 840 }}>{design.hosts}</div>}
                   {design.announcement && (
-                    <div style={{ fontFamily: SERIF, fontSize: px(42), fontStyle: "italic", color: muted, maxWidth: 820, lineHeight: 1.3, marginTop: px(34) }}>
+                    <div style={{ fontFamily: SERIF, fontSize: px(42), fontStyle: "italic", color: muted, maxWidth: 840, lineHeight: 1.3, marginTop: px(design.hosts ? 12 : 0) }}>
                       {design.announcement}
                     </div>
                   )}
-                  <div style={{ ...namesStyle(px(namesBase * 0.92)), marginTop: px(design.announcement ? 12 : 34) }}>{first}</div>
-                  <div style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: px(52), color: muted, lineHeight: 1 }}>&amp;</div>
-                  <div style={namesStyle(px(namesBase * 0.92))}>{second}</div>
-                  {date && (
-                    <div style={{ ...caps(px(27), ink, SERIF, 0.32), opacity: 0.88, marginTop: px(30) }}>
-                      {`${date.weekday} · ${longDate}`}
-                    </div>
-                  )}
+                  <div style={{ ...namesStyle(px(namesBase * 1.02)), textShadow: glowName, marginTop: px(design.hosts || design.announcement ? 26 : 0) }}>{first}</div>
+                  <div style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: px(54), color: muted, lineHeight: 1 }}>&amp;</div>
+                  <div style={{ ...namesStyle(px(namesBase * 1.02)), textShadow: glowName }}>{second}</div>
+                  {date ? (
+                    <>
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: px(30), marginTop: px(44) }}>
+                        {dateSide(date.weekday, "right")}
+                        <span style={{ fontFamily: SERIF, fontWeight: 500, fontSize: px(124), lineHeight: 1, color: acc }}>{pad2(date.day)}</span>
+                        {dateSide(date.month, "left")}
+                      </div>
+                      <div style={{ ...caps(px(25), muted, SERIF, 0.34), marginTop: px(18) }}>
+                        {date.year}
+                        {/* the time sits with the venue when that section is on */}
+                        {time && !visible.includes("location") ? ` · ${time}` : ""}
+                      </div>
+                    </>
+                  ) : null}
                 </div>
               ) : (
                 detailBlock(id)

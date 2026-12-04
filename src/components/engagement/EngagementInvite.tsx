@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, MapPin, Music } from "lucide-react";
 import aureaLogo from "@/assets/aureaLogoFullColored.png";
+import aureaLogoLight from "@/assets/aureaLogoLight.png";
 import { RsvpSection } from "@/components/templates/RsvpSection";
 import TapToPlayMusic from "@/components/templates/TapToPlayMusic";
 import { useTemplateAudio } from "@/hooks/useTemplateAudio";
@@ -15,7 +16,7 @@ import {
   resolvePalette,
   withAlpha,
 } from "@/lib/engagementDesign";
-import { Diamond, MonogramCrest, OrnamentRule, RingsMark, Sparkles } from "./engagementArt";
+import { Crescent, Diamond, FadeRule, MonogramCrest, OrnamentRule, Sparkles, StarMark } from "./engagementArt";
 
 /** The invitation row (or a draft of it). Extra keys such as `_activeLink` are passed through to RSVP. */
 export interface EngagementInviteWedding {
@@ -301,50 +302,90 @@ export const EngagementInvite = ({
     </section>
   );
 
-  /** Soirée: sparkles, an arch window (photo or rings), script names. */
+  /**
+   * Soirée: a candlelit evening — a soft glow, a gold crescent moon (or the couple's
+   * photo fading into the night), glowing script names and a "Saturday | 04 | March" date.
+   */
+  const glow = withAlpha(acc, isDark ? 0.26 : 0.18);
+  const dateSide = (text: string, align: "right" | "left"): React.CSSProperties => ({
+    ...label(10, acc),
+    letterSpacing: "0.28em",
+    width: embedded ? 92 : 104,
+    padding: "9px 0 8px",
+    borderTop: `1px solid ${withAlpha(acc, 0.55)}`,
+    borderBottom: `1px solid ${withAlpha(acc, 0.55)}`,
+    textAlign: align === "right" ? "right" : "left",
+    paddingRight: align === "right" ? 2 : 0,
+    paddingLeft: align === "left" ? 4 : 0,
+  });
   const soireeCover = (
-    <section key="cover" className="relative overflow-hidden text-center" style={{ padding: embedded ? "42px 20px 34px" : "76px 24px 56px" }}>
-      <Sparkles color={acc} unit={embedded ? 6 : 8} />
-      {design.hosts && <p style={{ ...label(11, acc), lineHeight: 1.8, marginBottom: 28 }}>{design.hosts}</p>}
-      <div
-        className="relative mx-auto"
-        style={{
-          width: "min(68%, 290px)",
-          padding: design.framed ? 9 : 0,
-          border: design.framed ? `1px solid ${withAlpha(acc, 0.6)}` : undefined,
-          borderBottom: "none",
-          borderRadius: "999px 999px 0 0",
-        }}
-      >
-        <div
-          className="relative overflow-hidden"
-          style={{
-            aspectRatio: "3 / 4",
-            borderRadius: "999px 999px 0 0",
-            border: `1px solid ${acc}`,
-            borderBottom: "none",
-            background: photo ? soft : `linear-gradient(180deg, ${withAlpha(acc, 0.3)} 0%, ${soft} 58%)`,
-          }}
-        >
-          {photo ? (
-            <img src={photo} alt="" className="h-full w-full object-cover" style={{ objectPosition: photoPosition }} />
-          ) : (
-            <div className="flex h-full flex-col items-center justify-center" style={{ gap: 18, paddingTop: "12%" }}>
-              <RingsMark size={embedded ? 40 : 48} color={acc} stroke={1.5} />
-              <span style={label(10, acc)}>Save the date</span>
-            </div>
-          )}
+    <section
+      key="cover"
+      className="relative flex flex-col overflow-hidden text-center"
+      style={{ minHeight: embedded ? 600 : "100svh", justifyContent: photo ? "flex-start" : "center" }}
+    >
+      {photo && (
+        <div className="relative w-full" style={{ height: embedded ? 330 : "54svh", maxHeight: 540, minHeight: embedded ? undefined : 320 }}>
+          <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: photoPosition }} />
+          <div
+            aria-hidden
+            className="absolute inset-0"
+            style={{ background: `linear-gradient(180deg, ${withAlpha(bg, 0.55)} 0%, ${withAlpha(bg, 0)} 22%, ${withAlpha(bg, 0)} 46%, ${withAlpha(bg, 0.8)} 82%, ${bg} 100%)` }}
+          />
         </div>
-      </div>
-      <div className="mx-auto" style={{ width: "min(84%, 340px)", height: 1, background: acc }} />
-
-      {design.announcement && (
-        <p style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: "1.15rem", color: muted, marginTop: 30 }}>{design.announcement}</p>
       )}
-      <div style={{ ...names(1.12), marginTop: design.announcement ? 10 : 30 }}>{first}</div>
-      <div style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: "1.4rem", color: muted, margin: "2px 0" }}>&amp;</div>
-      <div style={names(1.12)}>{second}</div>
-      <p style={{ ...label(11, ink), letterSpacing: "0.34em", marginTop: 26, opacity: 0.85 }}>{date ? `${date.weekday} · ${longDate}` : longDate}</p>
+
+      {/* candlelight */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute"
+        style={{
+          left: "50%",
+          top: photo ? "60%" : "38%",
+          width: 680,
+          height: 680,
+          marginLeft: -340,
+          marginTop: -340,
+          borderRadius: "50%",
+          background: `radial-gradient(circle, ${glow} 0%, ${withAlpha(acc, 0)} 66%)`,
+        }}
+      />
+      <div aria-hidden className="pointer-events-none absolute inset-0" style={{ opacity: 0.55 }}>
+        <Sparkles color={acc} unit={embedded ? 5 : 6} />
+      </div>
+
+      <div className="relative" style={{ marginTop: photo ? -34 : 0, padding: photo ? (embedded ? "0 20px 40px" : "0 24px 64px") : embedded ? "48px 20px" : "72px 24px" }}>
+        {design.framed && <FadeRule width={70} color={acc} star={9} gap={12} style={{ marginBottom: photo ? 24 : 34 }} />}
+        {!photo && (
+          <div className="flex justify-center" style={{ marginBottom: 26 }}>
+            <Crescent size={embedded ? 46 : 56} color={acc} />
+          </div>
+        )}
+        {design.hosts && <p style={{ ...label(10.5, acc), lineHeight: 1.8 }}>{design.hosts}</p>}
+        {design.announcement && (
+          <p style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: "1.15rem", color: muted, marginTop: design.hosts ? 8 : 0 }}>{design.announcement}</p>
+        )}
+        <div style={{ ...names(1.18), marginTop: design.hosts || design.announcement ? 18 : 0, textShadow: `0 0 26px ${withAlpha(acc, 0.35)}` }}>{first}</div>
+        <div style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: "1.45rem", color: muted, margin: "0 0 2px" }}>&amp;</div>
+        <div style={{ ...names(1.18), textShadow: `0 0 26px ${withAlpha(acc, 0.35)}` }}>{second}</div>
+
+        {date ? (
+          <div style={{ marginTop: 30 }}>
+            <div className="flex items-center justify-center" style={{ gap: embedded ? 12 : 16 }} dir="ltr">
+              <span style={dateSide(date.weekday, "right")}>{date.weekday}</span>
+              <span style={{ fontFamily: SERIF, fontWeight: 500, fontSize: embedded ? "2.8rem" : "3.3rem", lineHeight: 1, color: acc }}>{pad2(date.day)}</span>
+              <span style={dateSide(date.month, "left")}>{date.month}</span>
+            </div>
+            <p style={{ ...label(10.5, muted), letterSpacing: "0.32em", marginTop: 12 }}>
+              {date.year}
+              {time ? ` · ${time}` : ""}
+            </p>
+          </div>
+        ) : (
+          <p style={{ ...label(11, muted), marginTop: 26 }}>{longDate}</p>
+        )}
+        {design.framed && <FadeRule width={70} color={acc} star={9} gap={12} style={{ marginTop: 34 }} />}
+      </div>
     </section>
   );
 
@@ -352,7 +393,7 @@ export const EngagementInvite = ({
 
   const titledIds: EngagementBlockId[] = visible.filter((id) => id !== "cover" && id !== "rsvp");
 
-  const wrap = (id: EngagementBlockId, children: React.ReactNode, flush = false) => {
+  const wrap = (id: EngagementBlockId, children: React.ReactNode) => {
     const title = SECTION_TITLES[id];
     if (layout === "modern") {
       const n = titledIds.indexOf(id) + 1;
@@ -370,25 +411,14 @@ export const EngagementInvite = ({
       );
     }
     if (layout === "soiree") {
+      // No boxes: a fading gold line with a star between sections, a glowing italic title.
       return (
-        <section key={id} style={{ padding: embedded ? "10px 14px" : "12px 18px" }}>
-          <div
-            className="relative mx-auto text-center"
-            style={{
-              maxWidth: 520,
-              background: soft,
-              border: `1px solid ${withAlpha(acc, 0.35)}`,
-              borderRadius: "140px 140px 18px 18px",
-              padding: flush ? "56px 16px 28px" : embedded ? "56px 18px 34px" : "66px 24px 42px",
-            }}
-          >
-            <div className="flex items-center justify-center" style={{ gap: 12, marginBottom: 22 }}>
-              <Diamond size={5} color={acc} />
-              <h2 style={{ fontFamily: SERIF, fontStyle: "italic", fontWeight: 500, fontSize: "1.7rem", color: acc }}>{title}</h2>
-              <Diamond size={5} color={acc} />
-            </div>
-            {children}
-          </div>
+        <section key={id} className="text-center" style={{ padding: embedded ? "10px 22px 36px" : "12px 26px 48px" }}>
+          <FadeRule width={56} color={withAlpha(acc, 0.8)} star={8} gap={12} style={{ marginBottom: 30 }} />
+          <h2 style={{ fontFamily: SERIF, fontStyle: "italic", fontWeight: 500, fontSize: "1.9rem", color: acc, marginBottom: 22, textShadow: `0 0 18px ${withAlpha(acc, 0.3)}` }}>
+            {title}
+          </h2>
+          {children}
         </section>
       );
     }
@@ -437,7 +467,7 @@ export const EngagementInvite = ({
             <div className="mx-auto" style={{ maxWidth: 440 }}>
               {layout === "soiree" && (
                 <div className="flex justify-center">
-                  <RingsMark size={22} color={acc} stroke={1} />
+                  <StarMark size={12} color={acc} />
                 </div>
               )}
               {text ? (
@@ -475,16 +505,15 @@ export const EngagementInvite = ({
         if (layout === "soiree") {
           return (
             wrap("countdown", <>
-              <div className="flex justify-center" style={{ gap: 12 }}>
-                {countdownParts.map((p) => (
-                  <div
-                    key={p.label}
-                    className="flex flex-col items-center justify-center"
-                    style={{ width: embedded ? 72 : 82, height: embedded ? 72 : 82, borderRadius: "50%", border: `1px solid ${acc}` }}
-                  >
-                    <div style={{ fontFamily: SERIF, fontSize: "1.65rem", lineHeight: 1, color: ink }}>{v(p.value)}</div>
-                    <div style={{ ...label(8, muted), letterSpacing: "0.2em", marginTop: 5 }}>{p.label}</div>
-                  </div>
+              <div className="flex items-start justify-center" style={{ gap: embedded ? 10 : 14 }} dir="ltr">
+                {countdownParts.map((p, i) => (
+                  <Fragment key={p.label}>
+                    {i > 0 && <StarMark size={7} color={withAlpha(acc, 0.7)} style={{ marginTop: embedded ? 16 : 19 }} />}
+                    <div style={{ minWidth: embedded ? 50 : 58 }}>
+                      <div style={{ fontFamily: SERIF, fontWeight: 500, fontSize: embedded ? "2.3rem" : "2.7rem", lineHeight: 1, color: ink }}>{v(p.value)}</div>
+                      <div style={{ ...label(8.5, acc), letterSpacing: "0.24em", marginTop: 9 }}>{p.label}</div>
+                    </div>
+                  </Fragment>
                 ))}
               </div>
             </>)
@@ -558,6 +587,7 @@ export const EngagementInvite = ({
       case "rsvp":
         return (
           <div key="rsvp" className="eng-rsvp">
+            {layout === "soiree" && <FadeRule width={56} color={withAlpha(acc, 0.8)} star={8} gap={12} style={{ marginTop: 12 }} />}
             <RsvpSection
               wedding={wedding}
               isPreview={isPreview || embedded}
@@ -612,12 +642,12 @@ export const EngagementInvite = ({
                         alt=""
                         loading="lazy"
                         className="w-full object-cover"
-                        style={{ aspectRatio: "3 / 4", borderRadius: "999px 999px 4px 4px", objectPosition: `50% ${img.position_y ?? 50}%` }}
+                        style={{ aspectRatio: "3 / 4", borderRadius: 10, objectPosition: `50% ${img.position_y ?? 50}%` }}
                       />
                     ))
                   : placeholders}
               </div>
-            </>, true)
+            </>)
           );
         }
         return (
@@ -658,6 +688,7 @@ export const EngagementInvite = ({
           "--eng-text": ink,
           "--eng-line": line,
           "--eng-card": isDark ? withAlpha("#ffffff", 0.05) : withAlpha("#ffffff", 0.72),
+          "--eng-soft": soft,
           "--font-template-subtitle": headingFont,
           "--font-template-heading": headingFont,
           "--font-template-body": SERIF,
@@ -669,7 +700,7 @@ export const EngagementInvite = ({
         .eng-root .eng-accent { color: var(--eng-accent); }
         .eng-root .eng-btn { background: var(--eng-accent); color: var(--eng-bg); border: 1px solid var(--eng-accent); }
         .eng-root .eng-btn:hover { opacity: 0.92; }
-        .eng-root .eng-rsvp h2 { font-style: ${layout === "modern" ? "italic" : "normal"}; }
+        .eng-root .eng-rsvp h2 { font-style: ${layout === "classic" ? "normal" : "italic"}; }
         .eng-root .eng-rsvp .eng-card { background: var(--eng-card); border-color: var(--eng-line); }
         .eng-root .eng-rsvp .eng-card .text-black { color: var(--eng-text); }
         .eng-root .eng-rsvp .border-gray-300 { border-color: var(--eng-line); }
@@ -677,6 +708,11 @@ export const EngagementInvite = ({
         .eng-root .eng-rsvp .text-gray-600,
         .eng-root .eng-rsvp .text-gray-700,
         .eng-root .eng-rsvp p.text-\\[\\#3e2723\\] { color: var(--eng-text); opacity: 0.8; }
+        .eng-root.eng-dark .eng-rsvp .bg-white { background: var(--eng-soft); }
+        .eng-root.eng-dark .eng-rsvp .border-gray-200 { border-color: var(--eng-line); }
+        .eng-root.eng-dark .eng-rsvp textarea { color: var(--eng-text); }
+        .eng-root.eng-dark .eng-rsvp textarea::placeholder { color: var(--eng-text); opacity: 0.5; }
+        .eng-root.eng-dark .eng-rsvp .text-gray-500 { color: var(--eng-text); opacity: 0.55; }
         .eng-root .eng-dropcap::first-letter {
           float: left; font-family: ${DISPLAY}; font-style: italic; font-size: 3.6em; line-height: 0.82;
           padding: 0.06em 0.12em 0 0; color: var(--eng-accent);
@@ -717,11 +753,10 @@ export const EngagementInvite = ({
           </span>
           <a href="https://aureainvites.com" target="_blank" rel="noopener noreferrer">
             <img
-              src={aureaLogo}
+              src={isDark ? aureaLogoLight : aureaLogo}
               alt="Auréa Invites"
               loading="lazy"
               className="h-8 object-contain"
-              style={isDark ? { filter: "brightness(0) invert(1)", opacity: 0.85 } : undefined}
             />
           </a>
         </footer>
