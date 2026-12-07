@@ -1,3 +1,4 @@
+import ThemeToggle from "@/components/ThemeToggle";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -32,7 +33,7 @@ const TemplateSelection = () => {
 
   return (
     <div className="min-h-screen bg-gradient-soft">
-      <header className="bg-white shadow-soft sticky top-0 z-10">
+      <header className="bg-card shadow-soft sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4 py-6">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
@@ -46,9 +47,12 @@ const TemplateSelection = () => {
                 </p>
               </div>
             </div>
+            <div className="flex items-center gap-2">
+            <ThemeToggle />
             <Button variant="outline" onClick={() => navigate("/dashboard/select-event-type")}>
               Back
             </Button>
+            </div>
           </div>
 
           {selectedTemplate && (

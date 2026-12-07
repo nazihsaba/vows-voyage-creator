@@ -1,3 +1,4 @@
+import ThemeToggle from "@/components/ThemeToggle";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -87,7 +88,7 @@ const WeddingTemplates = () => {
 
   return (
     <div className="min-h-screen bg-gradient-soft">
-      <header className="bg-white shadow-soft sticky top-0 z-50">
+      <header className="bg-card shadow-soft sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 sm:gap-3">
@@ -96,10 +97,13 @@ const WeddingTemplates = () => {
                 Wedding Templates
               </h1>
             </div>
-            <Button variant="outline" onClick={() => navigate("/dashboard/select-event-type")}>
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back
-            </Button>
+            <div className="flex items-center gap-2">
+              <ThemeToggle />
+              <Button variant="outline" onClick={() => navigate("/dashboard/select-event-type")}>
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Back
+              </Button>
+            </div>
           </div>
         </div>
       </header>

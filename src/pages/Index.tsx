@@ -1,3 +1,4 @@
+import ThemeToggle from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import {
   Calendar,
@@ -46,12 +47,13 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-gradient-soft">
-      <header className="bg-white/80 backdrop-blur-sm shadow-soft sticky top-0 z-50">
+      <header className="bg-card/80 backdrop-blur-sm shadow-soft sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <img src={aureaLogo} alt="Auréa Invites" className="h-14" />
           </div>
           <div className="flex items-center gap-3">
+            <ThemeToggle />
             {isAuthenticated ? (
               <Button variant="brand" onClick={() => navigate("/dashboard/my-events")}>My Events</Button>
             ) : (
@@ -142,7 +144,7 @@ const Index = () => {
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
             <p className="text-sm uppercase tracking-[0.3em] text-section-label font-medium mb-3">Features</p>
-            <h2 className="text-4xl md:text-5xl font-serif font-bold text-black mb-4">Everything You Need</h2>
+            <h2 className="text-4xl md:text-5xl font-serif font-bold text-foreground mb-4">Everything You Need</h2>
             <p className="text-section-description text-lg max-w-xl mx-auto">
               Powerful tools to make your invitation truly unforgettable.
             </p>
@@ -195,11 +197,11 @@ const Index = () => {
         </div>
       </section>
 
-      <section className="py-24 px-4 bg-white">
+      <section className="py-24 px-4 bg-card">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
             <p className="text-sm uppercase tracking-[0.3em] text-section-label font-medium mb-3">How It Works</p>
-            <h2 className="text-4xl md:text-5xl font-serif font-bold text-black mb-4">
+            <h2 className="text-4xl md:text-5xl font-serif font-bold text-foreground mb-4">
               Choose the experience that fits you best
             </h2>
             <p className="text-section-description text-lg max-w-2xl mx-auto">
@@ -279,10 +281,10 @@ const Index = () => {
         </div>
       </section>
 
-      <section className="py-24 px-4 bg-gradient-to-b from-card/50 to-white">
+      <section className="py-24 px-4 bg-gradient-to-b from-card/50 to-card">
         <div className="max-w-3xl mx-auto text-center">
           <p className="text-sm uppercase tracking-[0.3em] text-section-label font-medium mb-4">The First Impression</p>
-          <h2 className="text-4xl md:text-5xl font-serif font-bold text-black mb-5 leading-tight">
+          <h2 className="text-4xl md:text-5xl font-serif font-bold text-foreground mb-5 leading-tight">
             Your invitation is the first impression of your event
           </h2>
           <p className="text-lg md:text-xl text-section-description mb-10 italic font-light">

@@ -1,3 +1,4 @@
+import ThemeToggle from "@/components/ThemeToggle";
 import { useEffect, useState } from "react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -357,7 +358,7 @@ const MyEvents = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
-      <header className="bg-white/80 backdrop-blur-lg border-b border-border/50 sticky top-0 z-50">
+      <header className="bg-card/80 backdrop-blur-lg border-b border-border/50 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-5 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-xl bg-gradient-to-br from-primary/20 to-secondary/20">
@@ -383,6 +384,7 @@ const MyEvents = () => {
               <ArrowLeft className="w-4 h-4 sm:mr-2" />
               <span className="hidden sm:inline">Back</span>
             </Button>
+            <ThemeToggle />
           </div>
         </div>
       </header>
@@ -432,7 +434,7 @@ const MyEvents = () => {
                       {events.map((wedding) => (
                         <Card
                           key={wedding.id}
-                          className="group border-0 bg-white/80 backdrop-blur-sm shadow-md hover:shadow-xl transition-all duration-300 rounded-2xl overflow-hidden"
+                          className="group border-0 bg-card/80 backdrop-blur-sm shadow-md hover:shadow-xl transition-all duration-300 rounded-2xl overflow-hidden"
                         >
                           <CardHeader className="p-5 pb-4">
                             <div className="flex items-start justify-between gap-3">
@@ -565,7 +567,7 @@ const MyEvents = () => {
                                         <Button
                                           variant="ghost"
                                           size="icon"
-                                          className="h-8 w-8 rounded-full hover:bg-white hover:shadow-sm transition-all"
+                                          className="h-8 w-8 rounded-full hover:bg-card hover:shadow-sm transition-all"
                                           onClick={() => {
                                             let editPath = `/dashboard/edit/${wedding.id}`;
                                             if (isEngagementTemplate(wedding.template_type)) {
@@ -590,7 +592,7 @@ const MyEvents = () => {
                                         <Button
                                           variant="ghost"
                                           size="icon"
-                                          className="h-8 w-8 rounded-full hover:bg-white hover:shadow-sm transition-all"
+                                          className="h-8 w-8 rounded-full hover:bg-card hover:shadow-sm transition-all"
                                           onClick={() => setPreviewSlug(wedding.slug)}
                                         >
                                           <Eye className="h-3.5 w-3.5" />

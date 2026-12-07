@@ -1,3 +1,4 @@
+import ThemeToggle from "@/components/ThemeToggle";
 import { useEffect, useRef, useState } from "react";
 import aureaIcon from "@/assets/aureaLogoIcon.png";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -243,7 +244,7 @@ const Dashboard = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
-      <header className="bg-white/80 backdrop-blur-lg border-b border-border/50 sticky top-0 z-50">
+      <header className="bg-card/80 backdrop-blur-lg border-b border-border/50 sticky top-0 z-50">
         <div className="max-w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-4">
@@ -337,6 +338,7 @@ const Dashboard = () => {
               >
                 <UserCog className="w-5 h-5" />
               </Button>
+              <ThemeToggle />
             </div>
           </div>
         </div>
@@ -391,7 +393,7 @@ const Dashboard = () => {
             {/* Booking */}
             <section
               id="book"
-              className="scroll-mt-28 rounded-[28px] bg-white border border-bronze/20 shadow-[0_30px_60px_-40px_rgba(90,60,20,0.35)] overflow-hidden"
+              className="scroll-mt-28 rounded-[28px] bg-card border border-bronze/20 shadow-[0_30px_60px_-40px_rgba(90,60,20,0.35)] overflow-hidden"
             >
               <div className="px-5 sm:px-8 pt-6 sm:pt-8 pb-2 flex flex-wrap items-end justify-between gap-2 border-b border-bronze/15">
                 <div className="pb-4">
@@ -424,7 +426,7 @@ const Dashboard = () => {
                   className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
                     isActive
                       ? "bg-foreground text-background shadow-sm"
-                      : "bg-white/80 text-foreground ring-1 ring-border hover:bg-white"
+                      : "bg-card/80 text-foreground ring-1 ring-border hover:bg-card"
                   }`}
                 >
                   <EvIcon className="w-4 h-4" aria-hidden />
@@ -453,7 +455,7 @@ const Dashboard = () => {
               {ENGAGEMENT_DESIGNS.map((starter) => (
                 <Card
                   key={starter.id}
-                  className="group border-0 bg-white/80 backdrop-blur-sm shadow-md hover:shadow-xl transition-all duration-300 flex flex-col rounded-2xl overflow-hidden"
+                  className="group border-0 bg-card/80 backdrop-blur-sm shadow-md hover:shadow-xl transition-all duration-300 flex flex-col rounded-2xl overflow-hidden"
                 >
                   <CardHeader className="p-0 flex-grow">
                     <div className="aspect-video overflow-hidden">
@@ -483,7 +485,7 @@ const Dashboard = () => {
                             <Badge
                               key={feature.text}
                               variant="secondary"
-                              className="text-[10px] flex items-center gap-1 py-0.5 px-2 bg-muted/60 hover:bg-muted transition-colors"
+                              className="text-[10px] flex items-center gap-1 py-0.5 px-2 bg-muted/60 text-foreground/80 hover:bg-muted transition-colors"
                             >
                               <FeatureIcon className="w-2.5 h-2.5" />
                               {feature.text}
@@ -530,7 +532,7 @@ const Dashboard = () => {
               {weddingTemplates.map((template) => (
                 <Card
                   key={template.id}
-                  className="group border-0 bg-white/80 backdrop-blur-sm shadow-md hover:shadow-xl transition-all duration-300 flex flex-col rounded-2xl overflow-hidden"
+                  className="group border-0 bg-card/80 backdrop-blur-sm shadow-md hover:shadow-xl transition-all duration-300 flex flex-col rounded-2xl overflow-hidden"
                 >
                   <CardHeader className="p-0 flex-grow">
                     <div className="aspect-video overflow-hidden relative">
@@ -560,7 +562,7 @@ const Dashboard = () => {
                               <Badge
                                 key={idx}
                                 variant="secondary"
-                                className="text-[10px] flex items-center gap-1 py-0.5 px-2 bg-muted/60 hover:bg-muted transition-colors"
+                                className="text-[10px] flex items-center gap-1 py-0.5 px-2 bg-muted/60 text-foreground/80 hover:bg-muted transition-colors"
                               >
                                 <FeatureIcon className="w-2.5 h-2.5" />
                                 {feature.text}
@@ -630,7 +632,7 @@ const Dashboard = () => {
               <X className="w-5 h-5" />
             </Button>
           </DialogHeader>
-          <div className="w-full h-full overflow-y-auto">
+          <div className="theme-light w-full h-full overflow-y-auto bg-background">
             {showPreview === "template2" && <VeritePreview />}
             {showPreview === "template6" && <GracePreview />}
             {showPreview === "classic-romance" && <EclatPreview />}

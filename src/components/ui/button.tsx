@@ -16,7 +16,7 @@ const buttonVariants = cva(
         ghost: "hover:bg-muted hover:text-muted-foreground",
         link: "text-primary underline-offset-4 hover:underline",
         // Header and RSVP buttons: solid primary (bronze) with white text, no hover change
-        brand: "border border-bronze bg-bronze text-white",
+        brand: "border border-bronze bg-bronze text-white dark:border-primary dark:bg-primary dark:text-primary-foreground",
       },
       size: {
         default: "h-10 px-4 py-2",

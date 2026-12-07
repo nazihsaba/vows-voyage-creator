@@ -218,7 +218,7 @@ const InvitationPreviewSection = () => {
             </button>
           </div>
           <div className="overflow-y-auto h-full w-full">
-            <Suspense fallback={<PreviewLoadingFallback />}>{ActiveComponent && <ActiveComponent />}</Suspense>
+            <div className="theme-light h-full bg-background"><Suspense fallback={<PreviewLoadingFallback />}>{ActiveComponent && <ActiveComponent />}</Suspense></div>
           </div>
         </DialogContent>
       </Dialog>

@@ -1,3 +1,4 @@
+import ThemeToggle from "@/components/ThemeToggle";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowDown, ArrowLeft, ArrowUp, Check, ExternalLink, Image as ImageIcon, ImagePlus, Link2, Loader2, Lock, Music, RotateCcw, Trash2 } from "lucide-react";
@@ -398,7 +399,7 @@ const EngagementCustomizer = () => {
         : "All changes saved";
 
   const choiceClass = (selected: boolean) =>
-    `flex items-center gap-2.5 rounded-xl bg-white px-3 py-2.5 text-left text-sm transition-colors ${
+    `flex items-center gap-2.5 rounded-xl bg-card px-3 py-2.5 text-left text-sm transition-colors ${
       selected ? "ring-2 ring-foreground" : "border border-border hover:border-foreground/40"
     }`;
 
@@ -453,7 +454,7 @@ const EngagementCustomizer = () => {
             aria-selected={tab === t}
             onClick={() => setTab(t)}
             className={`rounded-full py-2 text-sm capitalize transition-colors ${
-              tab === t ? "bg-white font-semibold shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"
+              tab === t ? "bg-card font-semibold shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"
             }`}
           >
             {t}
@@ -489,7 +490,7 @@ const EngagementCustomizer = () => {
                 type="color"
                 value={palette.accent}
                 onChange={(e) => updateDesign({ accent: e.target.value })}
-                className="h-8 w-11 cursor-pointer rounded-md border border-border bg-white p-0.5"
+                className="h-8 w-11 cursor-pointer rounded-md border border-border bg-card p-0.5"
               />
               {design.accent && (
                 <button type="button" className="text-xs underline" onClick={() => updateDesign({ accent: null })}>
@@ -569,7 +570,7 @@ const EngagementCustomizer = () => {
           {design.order.map((id, index) => {
             const on = id === "cover" || !design.hidden.includes(id);
             return (
-              <div key={id} className="flex items-center gap-2 rounded-xl border border-border bg-white py-2 pl-4 pr-2">
+              <div key={id} className="flex items-center gap-2 rounded-xl border border-border bg-card py-2 pl-4 pr-2">
                 <span className={`flex-1 text-sm ${on ? "" : "text-muted-foreground line-through"}`}>{ENGAGEMENT_BLOCK_LABELS[id]}</span>
                 <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={`Move ${ENGAGEMENT_BLOCK_LABELS[id]} up`} disabled={index === 0} onClick={() => moveBlock(id, -1)}>
                   <ArrowUp className="h-4 w-4" />
@@ -586,7 +587,7 @@ const EngagementCustomizer = () => {
             );
           })}
 
-          <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-border bg-white px-4 py-3">
+          <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3">
             <div>
               <p className="text-sm font-medium">Guest wishes</p>
               <p className="text-xs text-muted-foreground">
@@ -721,7 +722,7 @@ const EngagementCustomizer = () => {
     <div className="flex flex-col items-center gap-3">
       <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Live preview</p>
       <div className="h-[720px] max-h-[calc(100dvh-170px)] w-[360px] max-w-full overflow-hidden rounded-[44px] border-[10px] border-neutral-900 shadow-2xl">
-        <div className="h-full overflow-y-auto">
+        <div className="theme-light h-full overflow-y-auto bg-background">
           <EngagementInvite wedding={previewWedding} design={design} gallery={gallery} embedded />
         </div>
       </div>
@@ -730,7 +731,7 @@ const EngagementCustomizer = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-40 border-b border-border/60 bg-white/90 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-border/60 bg-card/90 backdrop-blur">
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <Button variant="outline" size="sm" className="rounded-full" onClick={() => navigate("/dashboard/my-events")}>
@@ -747,6 +748,7 @@ const EngagementCustomizer = () => {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <ThemeToggle />
             <Button variant="outline" size="sm" className="rounded-full" onClick={resetDesign}>
               <RotateCcw className="mr-1.5 h-3.5 w-3.5" /> Reset look
             </Button>
@@ -800,7 +802,7 @@ const EngagementCustomizer = () => {
 
       <main className="flex flex-col lg:flex-row">
         <aside
-          className={`${mobileView === "edit" ? "block" : "hidden"} lg:block w-full lg:w-[440px] lg:shrink-0 border-r border-border/60 bg-white/60 px-5 py-6 lg:h-[calc(100dvh-65px)] lg:overflow-y-auto`}
+          className={`${mobileView === "edit" ? "block" : "hidden"} lg:block w-full lg:w-[440px] lg:shrink-0 border-r border-border/60 bg-card/60 px-5 py-6 lg:h-[calc(100dvh-65px)] lg:overflow-y-auto`}
         >
           {editor}
         </aside>

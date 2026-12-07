@@ -7,7 +7,9 @@ All colors MUST be HSL.
 */
 
 @layer base {
-  :root {
+  :root,
+  .theme-light {
+    color-scheme: light;
     /* Ivory White - purity and simplicity */
     --background: 45 29% 96%;
     --foreground: 0 0% 17%;
@@ -87,73 +89,69 @@ All colors MUST be HSL.
   }
 
   .dark {
-    /* Slate Gray background */
-    --background: 0 0% 17%;
-    --foreground: 45 29% 96%;
+    color-scheme: dark;
+    /* Warm charcoal */
+    --background: 30 10% 10%;
+    --foreground: 40 30% 92%;
 
-    --card: 0 0% 20%;
-    --card-foreground: 45 29% 96%;
+    --card: 30 9% 14%;
+    --card-foreground: 40 30% 92%;
 
-    --popover: 0 0% 20%;
-    --popover-foreground: 45 29% 96%;
+    --popover: 30 9% 14%;
+    --popover-foreground: 40 30% 92%;
 
-    /* Champagne Gold - darker for dark mode */
-    --primary: 36 57% 68%;
-    --primary-foreground: 0 0% 17%;
-    --primary-hover: 36 57% 62%;
-    /* Text color for text-primary - #865814 */
-    --primary-text: 35.8 74% 30.2%;
+    /* Champagne Gold */
+    --primary: 36 57% 70%;
+    --primary-foreground: 30 10% 10%;
+    --primary-hover: 36 57% 64%;
+    /* text-primary: light bronze so it reads on dark */
+    --primary-text: 36 55% 70%;
 
-    /* Buttons - white background, bronze text and border (no hover effect) */
-    --button: 0 0% 100%;
-    --button-foreground: 36 74% 30%;
+    --button: 30 9% 16%;
+    --button-foreground: 36 55% 72%;
 
-    /* Bronze - section headings and accent text */
-    --bronze: 36 74% 30%;
+    /* Bronze headings and accents, lightened for dark backgrounds */
+    --bronze: 36 52% 64%;
 
-    /* Section labels (small uppercase titles above headings) - #CC9950 */
-    --section-label: 35.3 54.9% 55.7%;
-    /* Section descriptions (text under section headings) - #858585 */
-    --section-description: 0 0% 52.2%;
+    --section-label: 35 55% 64%;
+    --section-description: 35 8% 64%;
 
-    /* Muted Blush - darker for dark mode */
-    --secondary: 358 44% 70%;
-    --secondary-foreground: 0 0% 17%;
+    --secondary: 358 35% 62%;
+    --secondary-foreground: 30 10% 10%;
 
-    --muted: 0 0% 25%;
-    --muted-foreground: 0 0% 65%;
+    --muted: 30 7% 19%;
+    --muted-foreground: 35 10% 68%;
 
-    /* Neutral Grey - darker for dark mode */
-    --accent: 0 0% 30%;
-    --accent-foreground: 0 0% 95%;
+    --accent: 30 7% 22%;
+    --accent-foreground: 40 30% 92%;
 
     --destructive: 0 62.8% 50%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 25%;
-    --input: 0 0% 25%;
-    --ring: 36 57% 68%;
+    --border: 30 8% 24%;
+    --input: 30 8% 26%;
+    --ring: 36 57% 64%;
 
     --ivory: 45 29% 96%;
-    --champagne: 36 57% 68%;
+    --champagne: 36 57% 70%;
     --blush: 358 44% 70%;
-    --slate: 0 0% 17%;
-    --olive: 0 0% 30%;
+    --slate: 30 10% 10%;
+    --olive: 30 7% 24%;
 
     --gradient-romantic: linear-gradient(135deg, hsl(36, 57%, 55%), hsl(358, 44%, 60%));
-    --gradient-soft: linear-gradient(180deg, hsl(0, 0%, 17%), hsl(36, 30%, 25%));
+    --gradient-soft: linear-gradient(180deg, hsl(30, 10%, 10%), hsl(32, 14%, 15%));
 
-    --shadow-soft: 0 4px 20px -2px hsl(0 0% 0% / 0.3);
-    --shadow-elegant: 0 10px 40px -10px hsl(0 0% 0% / 0.5);
+    --shadow-soft: 0 4px 20px -2px hsl(0 0% 0% / 0.35);
+    --shadow-elegant: 0 10px 40px -10px hsl(0 0% 0% / 0.55);
 
-    --sidebar-background: 0 0% 17%;
-    --sidebar-foreground: 45 29% 96%;
-    --sidebar-primary: 36 57% 68%;
-    --sidebar-primary-foreground: 0 0% 17%;
-    --sidebar-accent: 88 23% 30%;
-    --sidebar-accent-foreground: 45 29% 96%;
-    --sidebar-border: 0 0% 25%;
-    --sidebar-ring: 36 57% 68%;
+    --sidebar-background: 30 10% 10%;
+    --sidebar-foreground: 40 30% 92%;
+    --sidebar-primary: 36 57% 70%;
+    --sidebar-primary-foreground: 30 10% 10%;
+    --sidebar-accent: 30 7% 22%;
+    --sidebar-accent-foreground: 40 30% 92%;
+    --sidebar-border: 30 8% 24%;
+    --sidebar-ring: 36 57% 64%;
   }
 }
 
@@ -448,4 +446,9 @@ video::-webkit-media-controls-panel {
     opacity: 1;
     transform: translateY(0) rotate(-2deg);
   }
+}
+
+/* An invitation shown inside a dark website page keeps its light design. */
+.theme-light {
+  color: hsl(var(--foreground));
 }
