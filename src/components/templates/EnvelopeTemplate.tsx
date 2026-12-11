@@ -67,6 +67,122 @@ interface EnvelopeTemplateProps {
   isPreview?: boolean;
 }
 
+/* ---------- Decorative art (original SVG drawings) ---------- */
+
+/** Sage greenery hanging from the top edge of the card. */
+const GreeneryGarland = () => (
+  <svg viewBox="0 0 360 110" aria-hidden width="100%" style={{ display: "block", maxWidth: 360, margin: "0 auto" }}>
+    <defs>
+      <linearGradient id="env-leaf" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#a9b89a" />
+        <stop offset="1" stopColor="#5f7352" />
+      </linearGradient>
+    </defs>
+    <path d="M10 6 C 90 40, 150 10, 200 34 S 320 30, 352 8" fill="none" stroke="#7f8f6c" strokeWidth="1.6" />
+    {[
+      [28, 22, -35], [52, 34, 30], [78, 26, -20], [104, 40, 40], [130, 24, -30],
+      [160, 36, 25], [188, 28, -40], [214, 40, 30], [242, 26, -25], [270, 38, 35],
+      [298, 24, -30], [326, 34, 28], [346, 14, -15],
+    ].map(([x, y, rot], i) => (
+      <ellipse key={i} cx={x} cy={y} rx="13" ry="6" fill="url(#env-leaf)" transform={`rotate(${rot} ${x} ${y})`} />
+    ))}
+    {[[70, 58], [150, 66], [236, 60], [312, 66]].map(([x, y], i) => (
+      <g key={`b${i}`}>
+        <circle cx={x} cy={y} r="5" fill="#f7f2ea" stroke="#d8cdbd" strokeWidth="0.6" />
+        <circle cx={x + 6} cy={y + 8} r="4" fill="#f7f2ea" stroke="#d8cdbd" strokeWidth="0.6" />
+      </g>
+    ))}
+  </svg>
+);
+
+/** Gold chandelier with candle lights and crystal drops, hanging from the garland. */
+const Chandelier = () => (
+  <svg viewBox="0 0 120 130" aria-hidden width={84} style={{ display: "block", margin: "0 auto" }}>
+    <defs>
+      <linearGradient id="env-gold" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#f1dfb8" />
+        <stop offset="0.5" stopColor="#c4a274" />
+        <stop offset="1" stopColor="#8a6d48" />
+      </linearGradient>
+      <radialGradient id="env-crystal" cx="0.35" cy="0.3" r="0.7">
+        <stop offset="0" stopColor="#ffffff" />
+        <stop offset="1" stopColor="#d9e4ea" />
+      </radialGradient>
+    </defs>
+    <line x1="60" y1="0" x2="60" y2="28" stroke="#b79c78" strokeWidth="1.2" />
+    <circle cx="60" cy="32" r="5" fill="url(#env-gold)" />
+    <path d="M24 56 Q60 40 96 56" fill="none" stroke="url(#env-gold)" strokeWidth="2.5" />
+    <line x1="60" y1="36" x2="60" y2="50" stroke="#b79c78" strokeWidth="1.2" />
+    {[24, 42, 78, 96].map((x, i) => (
+      <g key={i}>
+        <line x1={x} y1={56} x2={x} y2={68} stroke="#b79c78" strokeWidth="1.4" />
+        <rect x={x - 4} y={68} width="8" height="14" rx="2" fill="#faf3e4" stroke="#c4a274" strokeWidth="0.6" />
+        <path d={`M${x} 64 q-2 -3 0 -6 q2 3 0 6`} fill="#e9b85c" />
+        <path d={`M${x - 2} 84 l2 10 l2 -10 z`} fill="url(#env-crystal)" stroke="#b9c9d2" strokeWidth="0.4" />
+      </g>
+    ))}
+    <ellipse cx="60" cy="58" rx="36" ry="6" fill="none" stroke="url(#env-gold)" strokeWidth="2" />
+    {[36, 60, 84].map((x, i) => (
+      <g key={`c${i}`}>
+        <rect x={x - 3} y="82" width="6" height="16" rx="1.5" fill="url(#env-gold)" />
+        <path d={`M${x} 98 l-5 14 h10 z`} fill="url(#env-crystal)" stroke="#b9c9d2" strokeWidth="0.5" />
+      </g>
+    ))}
+    <circle cx="60" cy="124" r="3.5" fill="url(#env-crystal)" stroke="#b9c9d2" strokeWidth="0.5" />
+  </svg>
+);
+
+/** A long dining table with a white runner, flowers and chairs on both sides. */
+const DiningTable = () => (
+  <svg viewBox="0 0 480 200" aria-hidden width="100%" style={{ display: "block", maxWidth: 480, margin: "0 auto" }}>
+    <defs>
+      <linearGradient id="env-wood" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#c9a57c" />
+        <stop offset="1" stopColor="#8a6a4a" />
+      </linearGradient>
+      <linearGradient id="env-chair" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#b08a62" />
+        <stop offset="1" stopColor="#6f5238" />
+      </linearGradient>
+      <linearGradient id="env-leaf2" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#b5c2a5" />
+        <stop offset="1" stopColor="#66785a" />
+      </linearGradient>
+    </defs>
+    {/* back chairs */}
+    {[40, 100, 160, 220, 280, 340, 400].map((x) => (
+      <path key={`bc${x}`} d={`M${x} 40 Q${x + 16} 20 ${x + 32} 40 L${x + 32} 80 L${x} 80 Z`} fill="url(#env-chair)" opacity="0.8" />
+    ))}
+    {/* table top */}
+    <rect x="30" y="80" width="420" height="22" rx="6" fill="url(#env-wood)" />
+    <rect x="30" y="100" width="420" height="6" fill="#6f5238" opacity="0.5" />
+    {/* white runner */}
+    <rect x="130" y="82" width="220" height="16" fill="#f7f2ea" stroke="#e2d8c8" strokeWidth="0.6" />
+    {/* flower arrangements */}
+    {[90, 240, 390].map((cx) => (
+      <g key={`f${cx}`}>
+        {[-26, -14, -2, 10, 22].map((dx, i) => (
+          <circle key={i} cx={cx + dx} cy={70 - (i % 2) * 4} r="6" fill={i % 2 ? "#fbf7f0" : "#f1ebe0"} stroke="#d8cdbd" strokeWidth="0.5" />
+        ))}
+        <ellipse cx={cx - 18} cy="74" rx="8" ry="3.5" fill="url(#env-leaf2)" transform={`rotate(-20 ${cx - 18} 74)`} />
+        <ellipse cx={cx + 14} cy="74" rx="8" ry="3.5" fill="url(#env-leaf2)" transform={`rotate(20 ${cx + 14} 74)`} />
+      </g>
+    ))}
+    {/* table legs */}
+    <rect x="60" y="106" width="8" height="70" fill="#6f5238" />
+    <rect x="412" y="106" width="8" height="70" fill="#6f5238" />
+    <rect x="236" y="106" width="8" height="70" fill="#6f5238" opacity="0.7" />
+    {/* front chairs */}
+    {[40, 100, 160, 220, 280, 340, 400].map((x) => (
+      <g key={`fc${x}`}>
+        <path d={`M${x} 118 Q${x + 16} 100 ${x + 32} 118 L${x + 32} 150 L${x} 150 Z`} fill="url(#env-chair)" />
+        <rect x={x + 2} y="150" width="5" height="40" fill="#6f5238" />
+        <rect x={x + 25} y="150" width="5" height="40" fill="#6f5238" />
+      </g>
+    ))}
+  </svg>
+);
+
 export const EnvelopeTemplate = ({ wedding, locations = [] }: EnvelopeTemplateProps) => {
   const [opened, setOpened] = useState(false);
   const [now, setNow] = useState(() => Date.now());
@@ -220,8 +336,12 @@ export const EnvelopeTemplate = ({ wedding, locations = [] }: EnvelopeTemplatePr
       {opened && (
         <div style={{ animation: "envFadeUp 1.1s ease both" }}>
           {/* 2. Invitation card */}
-          <section style={{ textAlign: "center", padding: "96px 24px 88px", maxWidth: 600, margin: "0 auto" }}>
-            <p style={{ ...smallCaps, color: MUTED }}>Joyfully invite you to their wedding</p>
+          <section style={{ textAlign: "center", padding: "0 24px 88px", maxWidth: 600, margin: "0 auto" }}>
+            <GreeneryGarland />
+            <div style={{ marginTop: -10 }}>
+              <Chandelier />
+            </div>
+            <p style={{ ...smallCaps, color: MUTED, marginTop: 18 }}>Joyfully invite you to their wedding</p>
             <h1 style={{ margin: "26px 0 0", fontFamily: SERIF, fontWeight: 400, fontSize: 44, lineHeight: 1.15 }}>
               {names}
             </h1>
@@ -235,6 +355,10 @@ export const EnvelopeTemplate = ({ wedding, locations = [] }: EnvelopeTemplatePr
               <p style={{ margin: "14px 0 0", ...smallCaps, color: MUTED }}>{mainPlaceName}</p>
             )}
           </section>
+
+          <div style={{ padding: "0 24px 56px", maxWidth: 560, margin: "0 auto" }}>
+            <DiningTable />
+          </div>
 
           {/* 3. Countdown band */}
           <section style={{ background: MOCHA, color: BAND_TEXT }}>
