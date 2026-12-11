@@ -20,6 +20,7 @@ import WeddingTemplates from "./pages/WeddingTemplates";
 import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
 import VeritePreview from "./components/templates/VeritePreview";
+import EnvelopePreview from "./components/templates/EnvelopePreview";
 
 import ScrollToTop from "./components/ScrollToTop";
 
@@ -76,6 +77,7 @@ const ThemedRoutes = () => {
           <Route path="/invite/:slug" element={<WeddingInvite />} />
           <Route path="/seating/:weddingSlug" element={<SeatingLookup />} />
           <Route path="/preview/modern-romance" element={<VeritePreview />} />
+          <Route path="/preview/envelope-ivory" element={<EnvelopePreview />} />
           
           
           <Route path="*" element={<NotFound />} />
