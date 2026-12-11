@@ -2,6 +2,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment } from "@react-three/drei";
 import { useRef } from "react";
 import * as THREE from "three";
+import { ThreeElement } from "../ThreeElement";
 
 const Rings = () => {
   const group = useRef<THREE.Group>(null);
@@ -19,36 +20,40 @@ const Rings = () => {
   });
 
   return (
-    <group ref={group}>
-      <mesh
+    <ThreeElement type="group" ref={group}>
+      <ThreeElement
+        type="mesh"
         ref={ring1}
         position={[-0.6, 0, 0]}
         rotation={[Math.PI / 2 + 0.3, 0, 0.2]}
         castShadow
       >
-        <torusGeometry args={[1, 0.18, 64, 128]} />
-        <meshStandardMaterial
+        <ThreeElement type="torusGeometry" args={[1, 0.18, 64, 128]} />
+        <ThreeElement
+          type="meshStandardMaterial"
           color={"#D4AF37"}
           metalness={1}
           roughness={0.15}
           envMapIntensity={1}
         />
-      </mesh>
-      <mesh
+      </ThreeElement>
+      <ThreeElement
+        type="mesh"
         ref={ring2}
         position={[0.6, 0, 0]}
         rotation={[Math.PI / 2 + 0.3, 0, -0.2]}
         castShadow
       >
-        <torusGeometry args={[1, 0.16, 64, 128]} />
-        <meshStandardMaterial
+        <ThreeElement type="torusGeometry" args={[1, 0.16, 64, 128]} />
+        <ThreeElement
+          type="meshStandardMaterial"
           color={"#C5A028"}
           metalness={1}
           roughness={0.12}
           envMapIntensity={1}
         />
-      </mesh>
-    </group>
+      </ThreeElement>
+    </ThreeElement>
   );
 };
 
@@ -60,11 +65,11 @@ export const TresorRings3D = () => (
     style={{ background: "transparent" }}
     shadows
   >
-    <ambientLight intensity={0.4} />
-    <directionalLight position={[5, 8, 5]} intensity={1.8} color={"#fff5e0"} castShadow />
-    <pointLight position={[-3, 3, 3]} intensity={1.2} color={"#ffd700"} distance={20} />
-    <pointLight position={[3, -1, 4]} intensity={0.8} color={"#ffffff"} distance={20} />
-    <Environment preset="studio" />
+    <ThreeElement type="ambientLight" intensity={0.4} />
+    <ThreeElement type="directionalLight" position={[5, 8, 5]} intensity={1.8} color={"#fff5e0"} castShadow />
+    <ThreeElement type="pointLight" position={[-3, 3, 3]} intensity={1.2} color={"#ffd700"} distance={20} />
+    <ThreeElement type="pointLight" position={[3, -1, 4]} intensity={0.8} color={"#ffffff"} distance={20} />
+    <ThreeElement type={Environment} preset="studio" />
     <Rings />
   </Canvas>
 );

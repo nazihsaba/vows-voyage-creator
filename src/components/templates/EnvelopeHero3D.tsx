@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { gsap } from "gsap";
+import { ThreeElement } from "./ThreeElement";
 
 /**
  * 3D wax-sealed envelope for the Envelope Ivory invitation.
@@ -53,25 +54,25 @@ const EnvelopeModel = ({ flapRef, sealRef, bodyRef, reduced }: {
   }, []);
 
   return (
-    <group ref={bodyRef}>
+    <ThreeElement type="group" ref={bodyRef}>
       {/* envelope body */}
-      <mesh>
-        <boxGeometry args={[2.4, 1.6, 0.04]} />
-        <meshPhysicalMaterial color="#f4ece0" roughness={0.9} metalness={0} clearcoat={0.1} />
-      </mesh>
+      <ThreeElement type="mesh">
+        <ThreeElement type="boxGeometry" args={[2.4, 1.6, 0.04]} />
+        <ThreeElement type="meshPhysicalMaterial" color="#f4ece0" roughness={0.9} metalness={0} clearcoat={0.1} />
+      </ThreeElement>
       {/* flap, hinged on the top edge */}
-      <group ref={flapRef} position={[0, 0.8, 0.021]}>
-        <mesh>
-          <extrudeGeometry args={[flapShape, { depth: 0.02, bevelEnabled: false }]} />
-          <meshPhysicalMaterial color="#efe6da" roughness={0.85} />
-        </mesh>
-      </group>
+      <ThreeElement type="group" ref={flapRef} position={[0, 0.8, 0.021]}>
+        <ThreeElement type="mesh">
+          <ThreeElement type="extrudeGeometry" args={[flapShape, { depth: 0.02, bevelEnabled: false }]} />
+          <ThreeElement type="meshPhysicalMaterial" color="#efe6da" roughness={0.85} />
+        </ThreeElement>
+      </ThreeElement>
       {/* gold wax seal */}
-      <mesh ref={sealRef} position={[0, 0.05, 0.07]} rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[0.22, 0.22, 0.06, 48]} />
-        <meshPhysicalMaterial color="#c4a274" metalness={0.7} roughness={0.25} clearcoat={1} clearcoatRoughness={0.1} />
-      </mesh>
-    </group>
+      <ThreeElement type="mesh" ref={sealRef} position={[0, 0.05, 0.07]} rotation={[Math.PI / 2, 0, 0]}>
+        <ThreeElement type="cylinderGeometry" args={[0.22, 0.22, 0.06, 48]} />
+        <ThreeElement type="meshPhysicalMaterial" color="#c4a274" metalness={0.7} roughness={0.25} clearcoat={1} clearcoatRoughness={0.1} />
+      </ThreeElement>
+    </ThreeElement>
   );
 };
 
@@ -103,9 +104,9 @@ const Scene = ({ openRequest }: { openRequest: number }) => {
 
   return (
     <>
-      <ambientLight intensity={0.6} />
-      <directionalLight position={[3, 4, 5]} intensity={1.2} />
-      <pointLight position={[-3, 2, -2]} color="#8fb3ff" intensity={2} />
+      <ThreeElement type="ambientLight" intensity={0.6} />
+      <ThreeElement type="directionalLight" position={[3, 4, 5]} intensity={1.2} />
+      <ThreeElement type="pointLight" position={[-3, 2, -2]} color="#8fb3ff" intensity={2} />
       <EnvelopeModel flapRef={flapRef} sealRef={sealRef} bodyRef={bodyRef} reduced={reduced} />
     </>
   );
