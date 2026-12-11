@@ -143,54 +143,132 @@ const Chandelier = () => (
   </svg>
 );
 
-/** A long dining table with a white runner, flowers and chairs on both sides. */
+/** A vintage dining scene: aged wood table, lace-edged linen runner, brass candles,
+ *  bentwood chairs and soft florals, with paper grain and a faded vignette. */
 const DiningTable = () => (
-  <svg viewBox="0 0 480 200" aria-hidden width="100%" style={{ display: "block", maxWidth: 480, margin: "0 auto" }}>
+  <svg viewBox="0 0 480 220" aria-hidden width="100%" style={{ display: "block", maxWidth: 480, margin: "0 auto" }}>
     <defs>
-      <linearGradient id="env-wood" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#c9a57c" />
-        <stop offset="1" stopColor="#8a6a4a" />
+      <linearGradient id="vt-wood" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#b38a62" />
+        <stop offset="0.55" stopColor="#8f6842" />
+        <stop offset="1" stopColor="#5e4029" />
       </linearGradient>
-      <linearGradient id="env-chair" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#b08a62" />
-        <stop offset="1" stopColor="#6f5238" />
+      <linearGradient id="vt-wood-edge" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#6e4c30" />
+        <stop offset="1" stopColor="#3f2a1a" />
       </linearGradient>
-      <linearGradient id="env-leaf2" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#b5c2a5" />
-        <stop offset="1" stopColor="#66785a" />
+      <linearGradient id="vt-bent" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stopColor="#7a5635" />
+        <stop offset="0.5" stopColor="#b58b60" />
+        <stop offset="1" stopColor="#6b4a2d" />
       </linearGradient>
+      <linearGradient id="vt-linen" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#f6efe2" />
+        <stop offset="1" stopColor="#e6dac5" />
+      </linearGradient>
+      <linearGradient id="vt-brass" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#f2dca6" />
+        <stop offset="0.5" stopColor="#b88f55" />
+        <stop offset="1" stopColor="#7a5a2e" />
+      </linearGradient>
+      <radialGradient id="vt-flame" cx="0.5" cy="0.6" r="0.6">
+        <stop offset="0" stopColor="#fff6d6" />
+        <stop offset="0.5" stopColor="#f6c35e" />
+        <stop offset="1" stopColor="#f6c35e" stopOpacity="0" />
+      </radialGradient>
+      <linearGradient id="vt-leaf" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#a9b7a0" />
+        <stop offset="1" stopColor="#5d6f57" />
+      </linearGradient>
+      <pattern id="vt-cane" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="6" height="6" fill="#c9a77c" />
+        <line x1="0" y1="0" x2="0" y2="6" stroke="#8f6842" strokeWidth="1" opacity="0.5" />
+      </pattern>
+      <filter id="vt-grain" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="noise" />
+        <feColorMatrix type="saturate" values="0" in="noise" result="mono" />
+        <feComponentTransfer in="mono"><feFuncA type="table" tableValues="0 0.18" /></feComponentTransfer>
+        <feBlend in2="SourceGraphic" mode="multiply" />
+      </filter>
+      <radialGradient id="vt-vignette" cx="0.5" cy="0.5" r="0.7">
+        <stop offset="0.6" stopColor="#8a6a4a" stopOpacity="0" />
+        <stop offset="1" stopColor="#5e4029" stopOpacity="0.28" />
+      </radialGradient>
     </defs>
-    {/* back chairs */}
-    {[40, 100, 160, 220, 280, 340, 400].map((x) => (
-      <path key={`bc${x}`} d={`M${x} 40 Q${x + 16} 20 ${x + 32} 40 L${x + 32} 80 L${x} 80 Z`} fill="url(#env-chair)" opacity="0.8" />
-    ))}
-    {/* table top */}
-    <rect x="30" y="80" width="420" height="22" rx="6" fill="url(#env-wood)" />
-    <rect x="30" y="100" width="420" height="6" fill="#6f5238" opacity="0.5" />
-    {/* white runner */}
-    <rect x="130" y="82" width="220" height="16" fill="#f7f2ea" stroke="#e2d8c8" strokeWidth="0.6" />
-    {/* flower arrangements */}
-    {[90, 240, 390].map((cx) => (
-      <g key={`f${cx}`}>
-        {[-26, -14, -2, 10, 22].map((dx, i) => (
-          <circle key={i} cx={cx + dx} cy={70 - (i % 2) * 4} r="6" fill={i % 2 ? "#fbf7f0" : "#f1ebe0"} stroke="#d8cdbd" strokeWidth="0.5" />
-        ))}
-        <ellipse cx={cx - 18} cy="74" rx="8" ry="3.5" fill="url(#env-leaf2)" transform={`rotate(-20 ${cx - 18} 74)`} />
-        <ellipse cx={cx + 14} cy="74" rx="8" ry="3.5" fill="url(#env-leaf2)" transform={`rotate(20 ${cx + 14} 74)`} />
-      </g>
-    ))}
-    {/* table legs */}
-    <rect x="60" y="106" width="8" height="70" fill="#6f5238" />
-    <rect x="412" y="106" width="8" height="70" fill="#6f5238" />
-    <rect x="236" y="106" width="8" height="70" fill="#6f5238" opacity="0.7" />
-    {/* front chairs */}
-    {[40, 100, 160, 220, 280, 340, 400].map((x) => (
-      <g key={`fc${x}`}>
-        <path d={`M${x} 118 Q${x + 16} 100 ${x + 32} 118 L${x + 32} 150 L${x} 150 Z`} fill="url(#env-chair)" />
-        <rect x={x + 2} y="150" width="5" height="40" fill="#6f5238" />
-        <rect x={x + 25} y="150" width="5" height="40" fill="#6f5238" />
-      </g>
-    ))}
+
+    <g filter="url(#vt-grain)">
+      {/* bentwood chairs behind the table */}
+      {[30, 110, 190, 270, 350, 430].map((x) => (
+        <g key={`bc${x}`} opacity="0.85">
+          <path d={`M${x} 92 Q${x + 26} 62 ${x + 52} 92`} fill="none" stroke="url(#vt-bent)" strokeWidth="5" strokeLinecap="round" />
+          <path d={`M${x + 4} 100 Q${x + 26} 80 ${x + 48} 100`} fill="none" stroke="url(#vt-bent)" strokeWidth="3" />
+          <line x1={x + 4} y1="100" x2={x + 4} y2="122" stroke="#6b4a2d" strokeWidth="3" />
+          <line x1={x + 48} y1="100" x2={x + 48} y2="122" stroke="#6b4a2d" strokeWidth="3" />
+        </g>
+      ))}
+
+      {/* table top with visible thickness */}
+      <path d="M22 96 L458 96 L470 110 L10 110 Z" fill="url(#vt-wood)" />
+      <rect x="10" y="110" width="460" height="10" fill="url(#vt-wood-edge)" />
+      {/* wood grain lines */}
+      {[100, 104, 108].map((y) => (
+        <path key={y} d={`M30 ${y} Q150 ${y - 2} 260 ${y} T450 ${y}`} fill="none" stroke="#4a3220" strokeOpacity="0.18" strokeWidth="0.8" />
+      ))}
+
+      {/* lace-edged linen runner */}
+      <path d="M120 97 L360 97 L366 108 L114 108 Z" fill="url(#vt-linen)" stroke="#d8cbb3" strokeWidth="0.6" />
+      {Array.from({ length: 12 }).map((_, i) => (
+        <path key={`lace${i}`} d={`M${118 + i * 20} 108 q5 5 10 0`} fill="none" stroke="#e9dfcc" strokeWidth="1" />
+      ))}
+
+      {/* brass candlesticks with cream candles and soft flames */}
+      {[150, 330].map((x) => (
+        <g key={`cd${x}`}>
+          <rect x={x - 1.5} y="58" width="3" height="32" fill="#f7f0e0" />
+          <path d={`M${x - 6} 90 Q${x} 84 ${x + 6} 90 L${x + 4} 96 L${x - 4} 96 Z`} fill="url(#vt-brass)" />
+          <rect x={x - 4} y="94" width="8" height="3" fill="url(#vt-brass)" />
+          <ellipse cx={x} cy="54" rx="11" ry="14" fill="url(#vt-flame)" opacity="0.85" />
+          <path d={`M${x} 46 Q${x + 2} 52 ${x} 58 Q${x - 2} 52 ${x} 46 Z`} fill="#fff3c4" />
+        </g>
+      ))}
+
+      {/* flower centrepieces: blush and cream blooms with sage foliage */}
+      {[90, 240, 390].map((cx) => (
+        <g key={`fl${cx}`}>
+          <path d={`M${cx - 30} 98 Q${cx - 10} 78 ${cx} 92`} fill="none" stroke="#6c7a5f" strokeWidth="1" />
+          <ellipse cx={cx - 22} cy="88" rx="9" ry="4" fill="url(#vt-leaf)" transform={`rotate(-30 ${cx - 22} 88)`} />
+          <ellipse cx={cx + 22} cy="86" rx="9" ry="4" fill="url(#vt-leaf)" transform={`rotate(28 ${cx + 22} 86)`} />
+          {[
+            [-18, 72, 7, "#e9c9bd"], [-4, 64, 8, "#f5ece0"], [12, 70, 7, "#e2b9a8"],
+            [-10, 80, 6, "#faf4ea"], [8, 82, 6, "#f0d6c8"], [22, 76, 5, "#f5ece0"],
+          ].map(([dx, dy, r, fill], i) => (
+            <g key={i}>
+              <circle cx={cx + Number(dx)} cy={Number(dy)} r={Number(r)} fill={fill as string} stroke="#b89a84" strokeOpacity="0.4" strokeWidth="0.6" />
+              <circle cx={cx + Number(dx)} cy={Number(dy)} r={Number(r) * 0.35} fill="#c9a77c" opacity="0.6" />
+            </g>
+          ))}
+        </g>
+      ))}
+
+      {/* front chairs with cane seats and bentwood backs */}
+      {[60, 170, 280, 390].map((x) => (
+        <g key={`fc${x}`}>
+          <path d={`M${x} 150 Q${x + 36} 118 ${x + 72} 150`} fill="none" stroke="url(#vt-bent)" strokeWidth="6" strokeLinecap="round" />
+          <path d={`M${x + 6} 138 Q${x + 36} 124 ${x + 66} 138`} fill="none" stroke="url(#vt-bent)" strokeWidth="3.5" />
+          <rect x={x + 4} y="148" width="64" height="12" rx="2" fill="url(#vt-cane)" stroke="#6b4a2d" strokeWidth="1" />
+          <line x1={x + 8} y1="160" x2={x + 4} y2="206" stroke="#5a3d24" strokeWidth="4" strokeLinecap="round" />
+          <line x1={x + 64} y1="160" x2={x + 68} y2="206" stroke="#5a3d24" strokeWidth="4" strokeLinecap="round" />
+          <path d={`M${x + 6} 170 L${x + 66} 170`} stroke="#5a3d24" strokeWidth="2" opacity="0.6" />
+        </g>
+      ))}
+
+      {/* table legs */}
+      <rect x="50" y="120" width="10" height="90" fill="url(#vt-wood-edge)" />
+      <rect x="420" y="120" width="10" height="90" fill="url(#vt-wood-edge)" />
+    </g>
+
+    {/* faded vintage vignette */}
+    <rect x="0" y="0" width="480" height="220" fill="url(#vt-vignette)" pointerEvents="none" />
   </svg>
 );
 
