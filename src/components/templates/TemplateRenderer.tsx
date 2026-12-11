@@ -14,6 +14,7 @@ import { EtoileTemplate } from './EtoileTemplate';
 import { TresorTemplate } from './TresorTemplate';
 import { TheatreTemplate } from './TheatreTemplate';
 import { ReverieTemplate } from './ReverieTemplate';
+import { EnvelopeTemplate } from './EnvelopeTemplate';
 import { ReactNode } from 'react';
 
 interface TemplateRendererProps {
@@ -238,6 +239,16 @@ export const TemplateRenderer = ({
         numberOfPersons={numberOfPersons}
         isRsvpDeadlinePassed={isRsvpDeadlinePassed}
         submittingRsvp={submittingRsvp}
+      />
+    );
+  }
+
+  if (template.component === 'EnvelopeTemplate') {
+    return (
+      <EnvelopeTemplate
+        wedding={wedding}
+        locations={locations}
+        isPreview={isPreview}
       />
     );
   }
