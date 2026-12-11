@@ -646,6 +646,39 @@ export const templates: Template[] = [
       animations: true,
     },
   },
+  {
+    id: 'envelope-ivory',
+    name: 'Envelope Ivory',
+    category: 'romantic',
+    description: 'Ivory invitation that opens from a wax-sealed envelope, with a countdown, venue and wedding-day schedule.',
+    thumbnail: '/placeholder.svg',
+    isPremium: true,
+    isPopular: false,
+    component: 'EnvelopeTemplate',
+    sections: [
+      { id: 'hero', enabled: true, order: 1, customizable: true },
+      { id: 'countdown', enabled: true, order: 2, customizable: true },
+      { id: 'location', enabled: true, order: 3, customizable: true },
+      { id: 'details', enabled: true, order: 4, customizable: true },
+    ],
+    style: {
+      layout: 'single-page',
+      spacing: 'spacious',
+      fontPrimary: 'Cormorant Garamond',
+      fontSecondary: 'Cormorant Garamond',
+      headingSize: 'xl',
+      colorScheme: {
+        primary: '#5b443b',
+        secondary: '#b79c78',
+        accent: '#efe6da',
+        background: '#faf6f1',
+        text: '#3a302c',
+      },
+      borderRadius: 'sm',
+      shadows: 'soft',
+      animations: true,
+    },
+  },
 ];
 
 export const templateConfig: TemplateConfig = {

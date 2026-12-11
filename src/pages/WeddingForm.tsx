@@ -1005,7 +1005,8 @@ const WeddingForm = () => {
     const isEtoileTemplate = template === "etoile-carousel";
     const isTresorTemplate = template === "tresor-swipe";
     const isReverieTemplate = template === "dentelle-lace";
-    if (!isVideoTemplate && !isEtoileTemplate && !isTresorTemplate && !isReverieTemplate && !isAuraTemplate && !imageFile && !formData.main_picture_url) {
+    const isEnvelopeTemplate = template === "envelope-ivory";
+    if (!isVideoTemplate && !isEtoileTemplate && !isTresorTemplate && !isReverieTemplate && !isEnvelopeTemplate && !isAuraTemplate && !imageFile && !formData.main_picture_url) {
       toast({
         title: "Main photo required",
         description: "Please upload a main wedding photo.",
