@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { parseLocalDate } from "@/lib/weddingDate";
 import { formatTimeTo12Hour } from "@/lib/formatTime";
 
@@ -66,6 +66,17 @@ interface EnvelopeTemplateProps {
   locations: LocationData[];
   isPreview?: boolean;
 }
+
+const EnvelopeHero3D = lazy(() => import("./EnvelopeHero3D"));
+
+const hasWebGL = () => {
+  try {
+    const canvas = document.createElement("canvas");
+    return !!(canvas.getContext("webgl2") || canvas.getContext("webgl"));
+  } catch {
+    return false;
+  }
+};
 
 /* ---------- Decorative art (original SVG drawings) ---------- */
 
@@ -186,6 +197,7 @@ const DiningTable = () => (
 export const EnvelopeTemplate = ({ wedding, locations = [] }: EnvelopeTemplateProps) => {
   const [opened, setOpened] = useState(false);
   const [now, setNow] = useState(() => Date.now());
+  const [webgl] = useState(hasWebGL);
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);
@@ -271,6 +283,14 @@ export const EnvelopeTemplate = ({ wedding, locations = [] }: EnvelopeTemplatePr
             padding: 24,
           }}
         >
+          {webgl && (
+            <Suspense fallback={null}>
+              <div style={{ width: "100%", maxWidth: 520 }}>
+                <EnvelopeHero3D onOpen={() => setOpened(true)} />
+              </div>
+            </Suspense>
+          )}
+          {!webgl && (
           <button
             type="button"
             onClick={() => setOpened(true)}
@@ -330,6 +350,7 @@ export const EnvelopeTemplate = ({ wedding, locations = [] }: EnvelopeTemplatePr
             </div>
             <span style={{ ...smallCaps, color: GOLD_LIGHT }}>Tap the seal to open</span>
           </button>
+          )}
         </section>
       )}
 
