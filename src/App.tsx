@@ -66,6 +66,7 @@ const ThemedRoutes = () => {
           <Route path="/dashboard/tresor-form" element={<WeddingForm />} />
           <Route path="/dashboard/theatre-form" element={<WeddingForm />} />
           <Route path="/dashboard/reverie-form" element={<WeddingForm />} />
+          <Route path="/dashboard/envelope-form" element={<WeddingForm />} />
           {/* old address, kept so saved links still work */}
           <Route path="/dashboard/dentelle-form" element={<WeddingForm />} />
           
