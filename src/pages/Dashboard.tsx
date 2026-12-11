@@ -49,6 +49,7 @@ import LumierePreview from "@/components/templates/LumierePreview";
 import EtoilePreview from "@/components/templates/EtoilePreview";
 import TresorPreview from "@/components/templates/TresorPreview";
 import ReveriePreview from "@/components/templates/ReveriePreview";
+import EnvelopePreview from "@/components/templates/EnvelopePreview";
 import BookingCalendar from "@/components/BookingCalendar";
 import PrintedCardsIllustration from "@/components/PrintedCardsIllustration";
 import { PHYSICAL_CARDS_CALENDLY_URL } from "@/config/booking";
@@ -238,6 +239,19 @@ const Dashboard = () => {
         { icon: GiftIcon, text: "Gift Registry" },
         { icon: Calendar, text: "RSVP" },
         { icon: Music, text: "Background Music" },
+      ],
+    },
+    {
+      id: "envelope-ivory",
+      name: "Envelope Ivory",
+      price: 110,
+      description: "Ivory invitation that opens from a wax-sealed envelope, with a countdown and venue",
+      image: "/placeholder.svg",
+      features: [
+        { icon: Sparkles, text: "Wax Seal Opening" },
+        { icon: MapPin, text: "Venue & Directions" },
+        { icon: Clock, text: "Day Schedule & Countdown" },
+        { icon: Calendar, text: "Add to Calendar" },
       ],
     },
   ];
@@ -597,6 +611,7 @@ const Dashboard = () => {
                           "etoile-carousel": "/dashboard/etoile-form",
                           "tresor-swipe": "/dashboard/tresor-form",
                           "dentelle-lace": "/dashboard/reverie-form",
+                          "envelope-ivory": "/dashboard/envelope-form",
                         };
                         const route = routeMap[template.id] || "/dashboard/create";
                         navigate(`${route}?eventType=weddings&template=${template.id}`);
@@ -641,6 +656,7 @@ const Dashboard = () => {
             {showPreview === "etoile-carousel" && <EtoilePreview />}
             {showPreview === "tresor-swipe" && <TresorPreview />}
             {showPreview === "dentelle-lace" && <ReveriePreview />}
+            {showPreview === "envelope-ivory" && <EnvelopePreview />}
             {engagementPreviewDesign && (
               <EngagementInvite
                 wedding={{
