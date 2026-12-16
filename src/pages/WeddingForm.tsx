@@ -2058,7 +2058,7 @@ const WeddingForm = () => {
                   </Label>
                   {template === "envelope-ivory" && (
                     <p className="text-xs text-muted-foreground">
-                      Printed as the photo stamp that rises out of the envelope and in &ldquo;Our Story&rdquo;. Without it, the first gallery photo is used.
+                      Shown in the oval frame that rises out of the envelope and in &ldquo;Our Story&rdquo;. Without it, the first gallery photo is used.
                     </p>
                   )}
                   <div className="flex flex-col gap-4">
