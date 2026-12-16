@@ -1,4 +1,3 @@
-import ThemeToggle from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import {
   Calendar,
@@ -53,7 +52,6 @@ const Index = () => {
             <img src={aureaLogo} alt="Auréa Invites" className="h-14" />
           </div>
           <div className="flex items-center gap-3">
-            <ThemeToggle />
             {isAuthenticated ? (
               <Button variant="brand" onClick={() => navigate("/dashboard/my-events")}>My Events</Button>
             ) : (

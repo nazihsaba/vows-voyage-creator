@@ -1,4 +1,3 @@
-import ThemeToggle from "@/components/ThemeToggle";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -98,7 +97,6 @@ const WeddingTemplates = () => {
               </h1>
             </div>
             <div className="flex items-center gap-2">
-              <ThemeToggle />
               <Button variant="outline" onClick={() => navigate("/dashboard/select-event-type")}>
                 <ArrowLeft className="w-4 h-4 mr-2" />
                 Back

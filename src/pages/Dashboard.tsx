@@ -1,4 +1,3 @@
-import ThemeToggle from "@/components/ThemeToggle";
 import { useEffect, useRef, useState } from "react";
 import aureaIcon from "@/assets/aureaLogoIcon.png";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -352,7 +351,6 @@ const Dashboard = () => {
               >
                 <UserCog className="w-5 h-5" />
               </Button>
-              <ThemeToggle />
             </div>
           </div>
         </div>

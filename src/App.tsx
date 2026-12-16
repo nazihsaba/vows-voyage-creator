@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
 import Index from "./pages/Index";
 import ResetPassword from "./pages/ResetPassword";
@@ -27,18 +27,14 @@ import ScrollToTop from "./components/ScrollToTop";
 
 const queryClient = new QueryClient();
 
-/** Pages guests open (invitations, seating) always keep their own light design. */
-const GUEST_PAGES = /^\/(invite|seating|preview)(\/|$)/;
-
 const ThemedRoutes = () => {
-  const { pathname } = useLocation();
   return (
     <ThemeProvider
       attribute="class"
       defaultTheme="light"
       enableSystem={false}
       storageKey="aurea-theme"
-      forcedTheme={GUEST_PAGES.test(pathname) ? "light" : undefined}
+      forcedTheme="light"
       disableTransitionOnChange
     >
       <TooltipProvider>

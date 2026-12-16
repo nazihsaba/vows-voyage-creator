@@ -1,4 +1,3 @@
-import ThemeToggle from "@/components/ThemeToggle";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowDown, ArrowLeft, ArrowUp, Check, ExternalLink, Image as ImageIcon, ImagePlus, Link2, Loader2, Lock, Music, RotateCcw, Trash2 } from "lucide-react";
@@ -748,7 +747,6 @@ const EngagementCustomizer = () => {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <ThemeToggle />
             <Button variant="outline" size="sm" className="rounded-full" onClick={resetDesign}>
               <RotateCcw className="mr-1.5 h-3.5 w-3.5" /> Reset look
             </Button>

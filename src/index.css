@@ -88,71 +88,7 @@ All colors MUST be HSL.
     --sidebar-ring: 36 57% 74%;
   }
 
-  .dark {
-    color-scheme: dark;
-    /* Warm charcoal */
-    --background: 30 10% 10%;
-    --foreground: 40 30% 92%;
 
-    --card: 30 9% 14%;
-    --card-foreground: 40 30% 92%;
-
-    --popover: 30 9% 14%;
-    --popover-foreground: 40 30% 92%;
-
-    /* Champagne Gold */
-    --primary: 36 57% 70%;
-    --primary-foreground: 30 10% 10%;
-    --primary-hover: 36 57% 64%;
-    /* text-primary: light bronze so it reads on dark */
-    --primary-text: 36 55% 70%;
-
-    --button: 30 9% 16%;
-    --button-foreground: 36 55% 72%;
-
-    /* Bronze headings and accents, lightened for dark backgrounds */
-    --bronze: 36 52% 64%;
-
-    --section-label: 35 55% 64%;
-    --section-description: 35 8% 64%;
-
-    --secondary: 358 35% 62%;
-    --secondary-foreground: 30 10% 10%;
-
-    --muted: 30 7% 19%;
-    --muted-foreground: 35 10% 68%;
-
-    --accent: 30 7% 22%;
-    --accent-foreground: 40 30% 92%;
-
-    --destructive: 0 62.8% 50%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 30 8% 24%;
-    --input: 30 8% 26%;
-    --ring: 36 57% 64%;
-
-    --ivory: 45 29% 96%;
-    --champagne: 36 57% 70%;
-    --blush: 358 44% 70%;
-    --slate: 30 10% 10%;
-    --olive: 30 7% 24%;
-
-    --gradient-romantic: linear-gradient(135deg, hsl(36, 57%, 55%), hsl(358, 44%, 60%));
-    --gradient-soft: linear-gradient(180deg, hsl(30, 10%, 10%), hsl(32, 14%, 15%));
-
-    --shadow-soft: 0 4px 20px -2px hsl(0 0% 0% / 0.35);
-    --shadow-elegant: 0 10px 40px -10px hsl(0 0% 0% / 0.55);
-
-    --sidebar-background: 30 10% 10%;
-    --sidebar-foreground: 40 30% 92%;
-    --sidebar-primary: 36 57% 70%;
-    --sidebar-primary-foreground: 30 10% 10%;
-    --sidebar-accent: 30 7% 22%;
-    --sidebar-accent-foreground: 40 30% 92%;
-    --sidebar-border: 30 8% 24%;
-    --sidebar-ring: 36 57% 64%;
-  }
 }
 
 
@@ -448,7 +384,7 @@ video::-webkit-media-controls-panel {
   }
 }
 
-/* An invitation shown inside a dark website page keeps its light design. */
+/* Keep invitation containers on their own light palette. */
 .theme-light {
   color: hsl(var(--foreground));
 }

@@ -1,4 +1,3 @@
-import ThemeToggle from "@/components/ThemeToggle";
 // @refresh reset
 import React, { useEffect, useState, useRef } from "react";
 import { getGenerationState, subscribeGeneration } from "@/lib/linkGenerationQueue";
@@ -1143,7 +1142,6 @@ const ManageLinks = () => {
               <ArrowLeft className="w-4 h-4 sm:mr-2" />
               <span className="hidden sm:inline">Back</span>
             </Button>
-            <ThemeToggle />
           </div>
         </div>
       </header>

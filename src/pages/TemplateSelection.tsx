@@ -1,4 +1,3 @@
-import ThemeToggle from "@/components/ThemeToggle";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -48,7 +47,6 @@ const TemplateSelection = () => {
               </div>
             </div>
             <div className="flex items-center gap-2">
-            <ThemeToggle />
             <Button variant="outline" onClick={() => navigate("/dashboard/select-event-type")}>
               Back
             </Button>
