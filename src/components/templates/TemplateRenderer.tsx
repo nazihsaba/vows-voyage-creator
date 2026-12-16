@@ -248,7 +248,20 @@ export const TemplateRenderer = ({
       <EnvelopeTemplate
         wedding={wedding}
         locations={locations}
+        gallery={gallery}
+        giftCards={giftCards}
+        isOwner={isOwner}
         isPreview={isPreview}
+        onFieldUpdate={onFieldUpdate}
+        getFieldValue={getFieldValue}
+        getFieldStyle={getFieldStyle}
+        invitees={invitees}
+        rsvpResponses={rsvpResponses}
+        handleRsvpToggle={handleRsvpToggle}
+        handleRsvpSubmit={handleRsvpSubmit}
+        numberOfPersons={numberOfPersons}
+        isRsvpDeadlinePassed={isRsvpDeadlinePassed}
+        submittingRsvp={submittingRsvp}
       />
     );
   }

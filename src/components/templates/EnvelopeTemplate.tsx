@@ -1,536 +1,1083 @@
-import { lazy, Suspense, useEffect, useState } from "react";
-import { parseLocalDate } from "@/lib/weddingDate";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Check, Copy, MapPin } from "lucide-react";
+import { EditableField } from "@/components/EditableField";
+import TemplatePreviewFooter from "@/components/templates/TemplatePreviewFooter";
+import LanguageToggle from "@/components/templates/LanguageToggle";
+import { RsvpSection } from "@/components/templates/RsvpSection";
+import { EventIcon } from "@/components/templates/EventIcon";
+import TapToPlayMusic from "@/components/templates/TapToPlayMusic";
+import TemplateLoader from "@/components/templates/TemplateLoader";
+import { buildTemplateFontStyle } from "@/components/templateFontDefaults";
+import { DrawOnView, EFFECTS_CSS, Reveal, RollingNumber, prefersReducedMotion, useInView } from "@/components/templates/reverie/ReverieEffects";
+import { useArabicContent } from "@/hooks/useArabicContent";
+import { useHeroLoader } from "@/hooks/useHeroLoader";
+import { useTemplateAudio } from "@/hooks/useTemplateAudio";
+import { applyFadeLoop } from "@/lib/audioFadeLoop";
+import { formatLocalizedDate } from "@/lib/formatDate";
 import { formatTimeTo12Hour } from "@/lib/formatTime";
+import { getCountdownTarget, parseLocalDate } from "@/lib/weddingDate";
+import bouquet from "@/assets/envelope/bouquet.webp";
+import lace from "@/assets/envelope/lace.webp";
+import { ChapelSketch, CurvedArrow, DinnerIcon, EnvelopeMark, Filigree, GiftMark, Heart, HeartIcon, LaceArch, LaceTrim, MusicIcon, OvalPhoto, RingsIcon, ToastIcon, TornEdge, VillaSketch } from "./envelope/EnvelopeArt";
+import { BLUSH, GOLD, GOLD_LIGHT, INK, IVORY, LINEN, MUTED, ON_WINE, ON_WINE_MUTED, PAPER, WINE, WINE_DEEP, WINE_SOFT, paperGrain, useBoxSize } from "./envelope/envelopeTheme";
+import { EnvelopeOpening, OPENING_DONE_MS } from "./envelope/EnvelopeOpening";
+import { EnvelopeGallery, type EnvelopeGalleryImage } from "./envelope/EnvelopeGallery";
 
 /**
- * Envelope Ivory — a wax-sealed envelope that opens onto an ivory invitation card.
- * Order of screens: sealed envelope -> invitation card (names, date, venue)
- * -> countdown band -> venue -> wedding-day schedule.
- * Date, times, names and venue all come from the couple's form (wedding + locations).
+ * Envelope Ivory — ivory stationery, wine accents and watercolour florals.
+ * Opens on ivory lace with a wax-sealed envelope; tapping lifts out the bouquet, the
+ * couple's photo, an invitation card and a heart date card. Then: the lace-edged arch
+ * invitation, a torn-paper letter on wine, the countdown between gold filigree, our story,
+ * a hand-drawn timeline, sketched venue cards, moments, gifts, RSVP and a closing note.
+ * Everything comes from the couple's form; event notes only show when the couple wrote one.
  */
 
-const IVORY = "#faf6f1";
-const IVORY_DARK = "#efe6da";
-const INK = "#3a302c";
-const MUTED = "#7b6c66";
-const GOLD = "#b79c78";
-const GOLD_LIGHT = "#e3cfa8";
-const MOCHA = "#5b443b";
-const MOCHA_DEEP = "#3c2c26";
-const BAND_TEXT = "#efe4d8";
-
-const SERIF = "var(--font-template-title, Georgia, 'Times New Roman', serif)";
-const BODY = "var(--font-template-body, Georgia, 'Times New Roman', serif)";
-
-const smallCaps: React.CSSProperties = {
-  textTransform: "uppercase",
-  letterSpacing: "0.24em",
-  fontSize: 11,
-  fontFamily: BODY,
-};
-
-const KEYFRAMES = `
-@keyframes envFadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-@keyframes envSealPulse { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.05); } }
-`;
-
-const pad = (n: number) => String(n).padStart(2, "0");
-
-/** Turns "16:30" or "16:30:00" into a Google Calendar stamp like 20270731T163000. */
-const calendarStamp = (date: Date, time?: string, addHours = 0) => {
-  const match = (time || "").match(/^(\d{1,2}):(\d{2})/);
-  const hours = match ? Number(match[1]) : 16;
-  const minutes = match ? Number(match[2]) : 0;
-  const start = new Date(date.getFullYear(), date.getMonth(), date.getDate(), hours, minutes);
-  const end = new Date(start.getTime() + addHours * 3600000);
-  const fmt = (d: Date) =>
-    `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
-  return `${fmt(start)}/${fmt(end)}`;
-};
-
-interface WeddingData {
+/** The wedding fields this template reads (the record has more). */
+interface EnvelopeWedding {
   groom_name?: string | null;
   bride_name?: string | null;
+  groom_family?: string | null;
+  bride_family?: string | null;
   wedding_date?: string | null;
+  main_picture_url?: string | null;
+  main_picture_position_y?: number | null;
+  main_description?: string | null;
+  rsvp_deadline?: string | null;
+  audio_url?: string | null;
+  audio_start_time?: number | null;
+  audio_end_time?: number | null;
+  template_fonts?: Record<string, string> | null;
+  field_customizations?: Record<string, unknown> | null;
+  [key: string]: unknown;
 }
 
-interface LocationData {
+interface EnvelopeLocation {
   type: string;
   location_name?: string | null;
   location_link?: string | null;
   time?: string | null;
+  note?: string | null;
+  icon?: string;
+  custom_title?: string | null;
+  display_order?: number | null;
 }
+
+interface EnvelopeGift {
+  id: string;
+  card_name: string;
+  card_number: string;
+}
+
+type FieldStyle = Record<string, unknown>;
 
 interface EnvelopeTemplateProps {
-  wedding: WeddingData;
-  locations: LocationData[];
+  wedding: EnvelopeWedding;
+  locations: EnvelopeLocation[];
+  gallery?: EnvelopeGalleryImage[];
+  giftCards?: EnvelopeGift[];
+  isOwner?: boolean;
   isPreview?: boolean;
+  onFieldUpdate?: (fieldId: string, text: string, style: FieldStyle) => void;
+  getFieldValue?: (fieldId: string, defaultValue: string) => string;
+  getFieldStyle?: (fieldId: string) => FieldStyle;
+  invitees?: Array<{ id: string; name: string }>;
+  rsvpResponses?: Record<string, boolean | null>;
+  handleRsvpToggle?: (inviteeId: string, isAttending: boolean | null) => void;
+  handleRsvpSubmit?: (wishesMessage?: string) => void;
+  numberOfPersons?: number;
+  isRsvpDeadlinePassed?: boolean;
+  submittingRsvp?: boolean;
 }
 
-const EnvelopeHero3D = lazy(() => import("./EnvelopeHero3D"));
+const FONT_TITLE = "var(--font-template-title)";
+const FONT_SUBTITLE = "var(--font-template-subtitle)";
+const FONT_HEADING = "var(--font-template-heading)";
+const FONT_BODY = "var(--font-template-body)";
+const FONT_COUNTDOWN = "var(--font-template-countdown)";
+const LABEL_FONT = '"Cinzel", "Cormorant Garamond", serif';
 
-const hasWebGL = () => {
-  try {
-    const canvas = document.createElement("canvas");
-    return !!(canvas.getContext("webgl2") || canvas.getContext("webgl"));
-  } catch {
-    return false;
-  }
+const LABEL: React.CSSProperties = {
+  fontFamily: LABEL_FONT,
+  fontSize: 10.5,
+  letterSpacing: "0.3em",
+  textTransform: "uppercase",
 };
 
-/* ---------- Decorative art (original SVG drawings) ---------- */
+const KEYFRAMES = `
+@keyframes ev-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes ev-rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+@keyframes ev-bloom { from { opacity: 0; transform: var(--ev-from); } to { opacity: 1; transform: var(--ev-to); } }
+@keyframes ev-cue { 0%, 100% { transform: scaleY(.3); transform-origin: top; opacity: .4; } 50% { transform: scaleY(1); transform-origin: top; opacity: 1; } }
+@keyframes ev-sway { from { transform: var(--ev-to) rotate(-1.2deg); } to { transform: var(--ev-to) rotate(1.2deg); } }
+`;
 
-/** Sage greenery hanging from the top edge of the card. */
-const GreeneryGarland = () => (
-  <svg viewBox="0 0 360 110" aria-hidden width="100%" style={{ display: "block", maxWidth: 360, margin: "0 auto" }}>
-    <defs>
-      <linearGradient id="env-leaf" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#a9b89a" />
-        <stop offset="1" stopColor="#5f7352" />
-      </linearGradient>
-    </defs>
-    <path d="M10 6 C 90 40, 150 10, 200 34 S 320 30, 352 8" fill="none" stroke="#7f8f6c" strokeWidth="1.6" />
-    {[
-      [28, 22, -35], [52, 34, 30], [78, 26, -20], [104, 40, 40], [130, 24, -30],
-      [160, 36, 25], [188, 28, -40], [214, 40, 30], [242, 26, -25], [270, 38, 35],
-      [298, 24, -30], [326, 34, 28], [346, 14, -15],
-    ].map(([x, y, rot], i) => (
-      <ellipse key={i} cx={x} cy={y} rx="13" ry="6" fill="url(#env-leaf)" transform={`rotate(${rot} ${x} ${y})`} />
-    ))}
-    {[[70, 58], [150, 66], [236, 60], [312, 66]].map(([x, y], i) => (
-      <g key={`b${i}`}>
-        <circle cx={x} cy={y} r="5" fill="#f7f2ea" stroke="#d8cdbd" strokeWidth="0.6" />
-        <circle cx={x + 6} cy={y + 8} r="4" fill="#f7f2ea" stroke="#d8cdbd" strokeWidth="0.6" />
-      </g>
-    ))}
-  </svg>
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/** A script section title with a small label above it. */
+const SectionTitle = ({ kicker, title, color = WINE, kickerColor = GOLD }: { kicker?: string; title: string; color?: string; kickerColor?: string }) => (
+  <div className="text-center">
+    {kicker && <p style={{ ...LABEL, color: kickerColor }}>{kicker}</p>}
+    <h2 style={{ fontFamily: FONT_HEADING, fontWeight: 400, fontSize: "clamp(50px, 13.5vw, 68px)", lineHeight: 1.02, color, marginTop: kicker ? 8 : 0 }}>
+      {title}
+    </h2>
+  </div>
 );
 
-/** Gold chandelier with candle lights and crystal drops, hanging from the garland. */
-const Chandelier = () => (
-  <svg viewBox="0 0 120 130" aria-hidden width={84} style={{ display: "block", margin: "0 auto" }}>
-    <defs>
-      <linearGradient id="env-gold" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#f1dfb8" />
-        <stop offset="0.5" stopColor="#c4a274" />
-        <stop offset="1" stopColor="#8a6d48" />
-      </linearGradient>
-      <radialGradient id="env-crystal" cx="0.35" cy="0.3" r="0.7">
-        <stop offset="0" stopColor="#ffffff" />
-        <stop offset="1" stopColor="#d9e4ea" />
-      </radialGradient>
-    </defs>
-    <line x1="60" y1="0" x2="60" y2="28" stroke="#b79c78" strokeWidth="1.2" />
-    <circle cx="60" cy="32" r="5" fill="url(#env-gold)" />
-    <path d="M24 56 Q60 40 96 56" fill="none" stroke="url(#env-gold)" strokeWidth="2.5" />
-    <line x1="60" y1="36" x2="60" y2="50" stroke="#b79c78" strokeWidth="1.2" />
-    {[24, 42, 78, 96].map((x, i) => (
-      <g key={i}>
-        <line x1={x} y1={56} x2={x} y2={68} stroke="#b79c78" strokeWidth="1.4" />
-        <rect x={x - 4} y={68} width="8" height="14" rx="2" fill="#faf3e4" stroke="#c4a274" strokeWidth="0.6" />
-        <path d={`M${x} 64 q-2 -3 0 -6 q2 3 0 6`} fill="#e9b85c" />
-        <path d={`M${x - 2} 84 l2 10 l2 -10 z`} fill="url(#env-crystal)" stroke="#b9c9d2" strokeWidth="0.4" />
-      </g>
-    ))}
-    <ellipse cx="60" cy="58" rx="36" ry="6" fill="none" stroke="url(#env-gold)" strokeWidth="2" />
-    {[36, 60, 84].map((x, i) => (
-      <g key={`c${i}`}>
-        <rect x={x - 3} y="82" width="6" height="16" rx="1.5" fill="url(#env-gold)" />
-        <path d={`M${x} 98 l-5 14 h10 z`} fill="url(#env-crystal)" stroke="#b9c9d2" strokeWidth="0.5" />
-      </g>
-    ))}
-    <circle cx="60" cy="124" r="3.5" fill="url(#env-crystal)" stroke="#b9c9d2" strokeWidth="0.5" />
-  </svg>
+/** A rounded pill link (map, calendar). */
+const Pill = ({ href, children, solid = false, onWine = false }: { href: string; children: React.ReactNode; solid?: boolean; onWine?: boolean }) => (
+  <a
+    href={href}
+    target="_blank"
+    rel="noopener noreferrer"
+    className="inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b8976a]"
+    style={{
+      ...LABEL,
+      fontSize: 10,
+      letterSpacing: "0.26em",
+      gap: 9,
+      padding: "13px 26px",
+      borderRadius: 999,
+      textDecoration: "none",
+      border: `1px solid ${onWine ? GOLD_LIGHT : WINE}`,
+      background: solid ? WINE : "transparent",
+      color: solid ? ON_WINE : onWine ? GOLD_LIGHT : WINE,
+      boxShadow: solid ? "0 12px 22px -12px rgba(74,19,32,.6)" : undefined,
+    }}
+  >
+    {children}
+  </a>
 );
 
-/** A vintage dining scene: aged wood table, lace-edged linen runner, brass candles,
- *  bentwood chairs and soft florals, with paper grain and a faded vignette. */
-const DiningTable = () => (
-  <svg viewBox="0 0 480 220" aria-hidden width="100%" style={{ display: "block", maxWidth: 480, margin: "0 auto" }}>
-    <defs>
-      <linearGradient id="vt-wood" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#b38a62" />
-        <stop offset="0.55" stopColor="#8f6842" />
-        <stop offset="1" stopColor="#5e4029" />
-      </linearGradient>
-      <linearGradient id="vt-wood-edge" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#6e4c30" />
-        <stop offset="1" stopColor="#3f2a1a" />
-      </linearGradient>
-      <linearGradient id="vt-bent" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stopColor="#7a5635" />
-        <stop offset="0.5" stopColor="#b58b60" />
-        <stop offset="1" stopColor="#6b4a2d" />
-      </linearGradient>
-      <linearGradient id="vt-linen" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#f6efe2" />
-        <stop offset="1" stopColor="#e6dac5" />
-      </linearGradient>
-      <linearGradient id="vt-brass" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#f2dca6" />
-        <stop offset="0.5" stopColor="#b88f55" />
-        <stop offset="1" stopColor="#7a5a2e" />
-      </linearGradient>
-      <radialGradient id="vt-flame" cx="0.5" cy="0.6" r="0.6">
-        <stop offset="0" stopColor="#fff6d6" />
-        <stop offset="0.5" stopColor="#f6c35e" />
-        <stop offset="1" stopColor="#f6c35e" stopOpacity="0" />
-      </radialGradient>
-      <linearGradient id="vt-leaf" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#a9b7a0" />
-        <stop offset="1" stopColor="#5d6f57" />
-      </linearGradient>
-      <pattern id="vt-cane" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-        <rect width="6" height="6" fill="#c9a77c" />
-        <line x1="0" y1="0" x2="0" y2="6" stroke="#8f6842" strokeWidth="1" opacity="0.5" />
-      </pattern>
-      <filter id="vt-grain" x="0" y="0" width="100%" height="100%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="noise" />
-        <feColorMatrix type="saturate" values="0" in="noise" result="mono" />
-        <feComponentTransfer in="mono"><feFuncA type="table" tableValues="0 0.18" /></feComponentTransfer>
-        <feBlend in2="SourceGraphic" mode="multiply" />
-      </filter>
-      <radialGradient id="vt-vignette" cx="0.5" cy="0.5" r="0.7">
-        <stop offset="0.6" stopColor="#8a6a4a" stopOpacity="0" />
-        <stop offset="1" stopColor="#5e4029" stopOpacity="0.28" />
-      </radialGradient>
-    </defs>
+/** Gift cards with a copy button each. */
+const GiftList = ({ giftCards }: { giftCards: Array<{ id: string; card_name: string; card_number: string }> }) => {
+  const { t } = useTranslation();
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const timer = useRef<number>();
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const copy = (id: string, value: string) => {
+    navigator.clipboard
+      ?.writeText(value)
+      .then(() => {
+        setCopiedId(id);
+        window.clearTimeout(timer.current);
+        timer.current = window.setTimeout(() => setCopiedId(null), 1800);
+      })
+      .catch(() => {});
+  };
+  return (
+    <ul className="flex flex-col items-center" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+      {giftCards.map((card, i) => {
+        const copied = copiedId === card.id;
+        return (
+          <li key={card.id} className="flex w-full flex-col items-center text-center">
+            {i > 0 && <Heart size={10} color={GOLD} style={{ margin: "22px 0" }} />}
+            <p style={{ ...LABEL, fontSize: 10, color: GOLD }}>{card.card_name}</p>
+            <p
+              dir="ltr"
+              style={{
+                fontFamily: FONT_SUBTITLE,
+                fontSize: "clamp(24px, 7vw, 30px)",
+                lineHeight: 1.2,
+                letterSpacing: "0.08em",
+                color: INK,
+                marginTop: 6,
+                whiteSpace: "pre-line",
+                overflowWrap: "anywhere",
+              }}
+            >
+              {card.card_number}
+            </p>
+            <button
+              type="button"
+              onClick={() => copy(card.id, card.card_number)}
+              aria-label={`${t("envelope.copy", "Copy")} ${card.card_name}`}
+              className="inline-flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b8976a]"
+              style={{
+                ...LABEL,
+                fontSize: 9.5,
+                letterSpacing: "0.24em",
+                gap: 8,
+                marginTop: 14,
+                padding: "9px 18px",
+                borderRadius: 999,
+                border: `1px solid ${WINE}`,
+                background: copied ? WINE : "transparent",
+                color: copied ? ON_WINE : WINE,
+                transition: "background .25s ease, color .25s ease",
+                cursor: "pointer",
+              }}
+            >
+              {copied ? <Check aria-hidden className="h-3.5 w-3.5" /> : <Copy aria-hidden className="h-3.5 w-3.5" />}
+              <span aria-live="polite">{copied ? t("envelope.copied", "Copied") : t("envelope.copy", "Copy")}</span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+};
 
-    <g filter="url(#vt-grain)">
-      {/* bentwood chairs behind the table */}
-      {[30, 110, 190, 270, 350, 430].map((x) => (
-        <g key={`bc${x}`} opacity="0.85">
-          <path d={`M${x} 92 Q${x + 26} 62 ${x + 52} 92`} fill="none" stroke="url(#vt-bent)" strokeWidth="5" strokeLinecap="round" />
-          <path d={`M${x + 4} 100 Q${x + 26} 80 ${x + 48} 100`} fill="none" stroke="url(#vt-bent)" strokeWidth="3" />
-          <line x1={x + 4} y1="100" x2={x + 4} y2="122" stroke="#6b4a2d" strokeWidth="3" />
-          <line x1={x + 48} y1="100" x2={x + 48} y2="122" stroke="#6b4a2d" strokeWidth="3" />
-        </g>
-      ))}
+type DayEntry = {
+  key: string;
+  order: number;
+  time: string;
+  title: string;
+  place: string;
+  note: string;
+  icon?: string;
+  drawn: () => JSX.Element;
+};
 
-      {/* table top with visible thickness */}
-      <path d="M22 96 L458 96 L470 110 L10 110 Z" fill="url(#vt-wood)" />
-      <rect x="10" y="110" width="460" height="10" fill="url(#vt-wood-edge)" />
-      {/* wood grain lines */}
-      {[100, 104, 108].map((y) => (
-        <path key={y} d={`M30 ${y} Q150 ${y - 2} 260 ${y} T450 ${y}`} fill="none" stroke="#4a3220" strokeOpacity="0.18" strokeWidth="0.8" />
-      ))}
+/** One stop on the timeline: text on one side, the event's icon on the other, a heart on the line. */
+const TimelineStop = ({
+  entry,
+  index,
+  last,
+  note,
+}: {
+  entry: DayEntry;
+  index: number;
+  last: boolean;
+  note: React.ReactNode;
+}) => {
+  const { ref, inView } = useInView<HTMLDivElement>({ rootMargin: "0px 0px -18% 0px", threshold: 0 });
+  const lit = inView || prefersReducedMotion();
+  const textFirst = index % 2 === 0;
+  const Drawn = entry.drawn;
+  const slide = (fromStart: boolean): React.CSSProperties => ({
+    opacity: lit ? 1 : 0,
+    transform: lit ? "none" : `translateX(${fromStart ? -18 : 18}px)`,
+    transition: "opacity .9s ease, transform 1s cubic-bezier(.2,.7,.2,1)",
+  });
 
-      {/* lace-edged linen runner */}
-      <path d="M120 97 L360 97 L366 108 L114 108 Z" fill="url(#vt-linen)" stroke="#d8cbb3" strokeWidth="0.6" />
-      {Array.from({ length: 12 }).map((_, i) => (
-        <path key={`lace${i}`} d={`M${118 + i * 20} 108 q5 5 10 0`} fill="none" stroke="#e9dfcc" strokeWidth="1" />
-      ))}
+  const text = (
+    <div style={{ textAlign: textFirst ? "end" : "start", paddingTop: 4, ...slide(textFirst) }}>
+      <p dir="ltr" style={{ fontFamily: FONT_SUBTITLE, fontSize: "clamp(24px, 6.6vw, 30px)", lineHeight: 1, color: WINE, unicodeBidi: "plaintext" }}>
+        {entry.time}
+      </p>
+      <p style={{ ...LABEL, fontSize: 10.5, letterSpacing: "0.2em", color: INK, marginTop: 8, lineHeight: 1.6 }}>{entry.title}</p>
+      {entry.place && <p style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 16, color: MUTED, marginTop: 3, lineHeight: 1.35 }}>{entry.place}</p>}
+      {note}
+    </div>
+  );
+  const icon = (
+    <div className="flex flex-col" style={{ alignItems: textFirst ? "flex-start" : "flex-end", ...slide(!textFirst) }}>
+      <span
+        className="flex items-center justify-center rounded-full"
+        style={{ width: 58, height: 58, border: `1px solid ${GOLD}`, background: PAPER, color: WINE, boxShadow: "0 8px 16px -10px rgba(74,19,32,.4)" }}
+      >
+        {entry.icon ? <EventIcon icon={entry.icon} className="w-7 h-7" /> : <Drawn />}
+      </span>
+      {!last && (
+        <span style={{ marginTop: 10, marginInline: 6 }}>
+          <CurvedArrow mirror={!textFirst} />
+        </span>
+      )}
+    </div>
+  );
 
-      {/* brass candlesticks with cream candles and soft flames */}
-      {[150, 330].map((x) => (
-        <g key={`cd${x}`}>
-          <rect x={x - 1.5} y="58" width="3" height="32" fill="#f7f0e0" />
-          <path d={`M${x - 6} 90 Q${x} 84 ${x + 6} 90 L${x + 4} 96 L${x - 4} 96 Z`} fill="url(#vt-brass)" />
-          <rect x={x - 4} y="94" width="8" height="3" fill="url(#vt-brass)" />
-          <ellipse cx={x} cy="54" rx="11" ry="14" fill="url(#vt-flame)" opacity="0.85" />
-          <path d={`M${x} 46 Q${x + 2} 52 ${x} 58 Q${x - 2} 52 ${x} 46 Z`} fill="#fff3c4" />
-        </g>
-      ))}
+  return (
+    <div ref={ref} className="relative grid" style={{ gridTemplateColumns: "1fr 46px 1fr", alignItems: "start", paddingBottom: last ? 0 : 12 }}>
+      {textFirst ? text : icon}
+      <span className="flex justify-center" style={{ paddingTop: 10 }}>
+        <span
+          className="flex items-center justify-center rounded-full"
+          style={{
+            width: 26,
+            height: 26,
+            background: IVORY,
+            transform: lit ? "scale(1)" : "scale(.4)",
+            opacity: lit ? 1 : 0.3,
+            transition: "transform .6s cubic-bezier(.3,1.6,.5,1), opacity .6s ease",
+          }}
+        >
+          <Heart size={15} color={WINE} />
+        </span>
+      </span>
+      {textFirst ? icon : text}
+    </div>
+  );
+};
 
-      {/* flower centrepieces: blush and cream blooms with sage foliage */}
-      {[90, 240, 390].map((cx) => (
-        <g key={`fl${cx}`}>
-          <path d={`M${cx - 30} 98 Q${cx - 10} 78 ${cx} 92`} fill="none" stroke="#6c7a5f" strokeWidth="1" />
-          <ellipse cx={cx - 22} cy="88" rx="9" ry="4" fill="url(#vt-leaf)" transform={`rotate(-30 ${cx - 22} 88)`} />
-          <ellipse cx={cx + 22} cy="86" rx="9" ry="4" fill="url(#vt-leaf)" transform={`rotate(28 ${cx + 22} 86)`} />
-          {[
-            [-18, 72, 7, "#e9c9bd"], [-4, 64, 8, "#f5ece0"], [12, 70, 7, "#e2b9a8"],
-            [-10, 80, 6, "#faf4ea"], [8, 82, 6, "#f0d6c8"], [22, 76, 5, "#f5ece0"],
-          ].map(([dx, dy, r, fill], i) => (
-            <g key={i}>
-              <circle cx={cx + Number(dx)} cy={Number(dy)} r={Number(r)} fill={fill as string} stroke="#b89a84" strokeOpacity="0.4" strokeWidth="0.6" />
-              <circle cx={cx + Number(dx)} cy={Number(dy)} r={Number(r) * 0.35} fill="#c9a77c" opacity="0.6" />
-            </g>
-          ))}
-        </g>
-      ))}
+export const EnvelopeTemplate = ({
+  wedding,
+  locations = [],
+  gallery = [],
+  giftCards = [],
+  isPreview = false,
+  onFieldUpdate = () => {},
+  getFieldValue = (_id: string, def: string) => def,
+  getFieldStyle = () => ({}),
+  invitees = [],
+  rsvpResponses = {},
+  handleRsvpToggle = () => {},
+  handleRsvpSubmit = () => {},
+  numberOfPersons = 0,
+  isRsvpDeadlinePassed = false,
+  submittingRsvp = false,
+}: EnvelopeTemplateProps) => {
+  const { t } = useTranslation();
+  const { isArabic, hasArabic, arabicOnly, getLocalizedValue, formatFamily, giftMessage } = useArabicContent(wedding);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const reducedMotion = prefersReducedMotion();
 
-      {/* front chairs with cane seats and bentwood backs */}
-      {[60, 170, 280, 390].map((x) => (
-        <g key={`fc${x}`}>
-          <path d={`M${x} 150 Q${x + 36} 118 ${x + 72} 150`} fill="none" stroke="url(#vt-bent)" strokeWidth="6" strokeLinecap="round" />
-          <path d={`M${x + 6} 138 Q${x + 36} 124 ${x + 66} 138`} fill="none" stroke="url(#vt-bent)" strokeWidth="3.5" />
-          <rect x={x + 4} y="148" width="64" height="12" rx="2" fill="url(#vt-cane)" stroke="#6b4a2d" strokeWidth="1" />
-          <line x1={x + 8} y1="160" x2={x + 4} y2="206" stroke="#5a3d24" strokeWidth="4" strokeLinecap="round" />
-          <line x1={x + 64} y1="160" x2={x + 68} y2="206" stroke="#5a3d24" strokeWidth="4" strokeLinecap="round" />
-          <path d={`M${x + 6} 170 L${x + 66} 170`} stroke="#5a3d24" strokeWidth="2" opacity="0.6" />
-        </g>
-      ))}
+  const ceremony = locations.find((l) => l.type === "ceremony");
+  const venue = locations.find((l) => l.type === "venue");
+  const welcomeDrink = locations.find((l) => l.type === "welcome_drink");
+  const mainPlace = venue || ceremony;
 
-      {/* table legs */}
-      <rect x="50" y="120" width="10" height="90" fill="url(#vt-wood-edge)" />
-      <rect x="420" y="120" width="10" height="90" fill="url(#vt-wood-edge)" />
-    </g>
+  const groomName = getLocalizedValue("groom_name", wedding.groom_name || "");
+  const brideName = getLocalizedValue("bride_name", wedding.bride_name || "");
+  const firstLetter = (s: string) => (s || "").trim().charAt(0).toUpperCase() || "A";
+  const initials: [string, string] = [firstLetter(wedding.groom_name), firstLetter(wedding.bride_name)];
 
-    {/* faded vintage vignette */}
-    <rect x="0" y="0" width="480" height="220" fill="url(#vt-vignette)" pointerEvents="none" />
-  </svg>
-);
+  const weddingDate = parseLocalDate(wedding.wedding_date);
+  const validDate = !Number.isNaN(weddingDate.getTime());
+  const dayNumber = validDate ? weddingDate.getDate() : "";
+  const year = validDate ? weddingDate.getFullYear() : "";
+  const weekday = validDate ? formatLocalizedDate(weddingDate, { weekday: "long" }, isArabic) : "";
+  const monthName = validDate ? formatLocalizedDate(weddingDate, { month: "long" }, isArabic) : "";
+  const longDate = validDate ? formatLocalizedDate(weddingDate, { weekday: "long", day: "numeric", month: "long", year: "numeric" }, isArabic) : "";
+  const dottedDate = validDate ? `${pad(weddingDate.getDate())} · ${pad(weddingDate.getMonth() + 1)} · ${weddingDate.getFullYear()}` : "";
+  const heartDate = validDate ? `${pad(weddingDate.getDate())}.${pad(weddingDate.getMonth() + 1)}.${String(weddingDate.getFullYear()).slice(2)}` : "";
 
-export const EnvelopeTemplate = ({ wedding, locations = [] }: EnvelopeTemplateProps) => {
+  // The couple's photo: the main picture, or else the first gallery photo.
+  const galleryImages = (gallery || []).filter((img) => img?.image_url);
+  const storyPhoto = wedding.main_picture_url
+    ? { src: wedding.main_picture_url, position: `50% ${Math.min(100, Math.max(0, wedding.main_picture_position_y ?? 50))}%` }
+    : galleryImages[0]
+      ? { src: galleryImages[0].image_url, position: `50% ${Math.min(100, Math.max(0, galleryImages[0].position_y ?? 50))}%` }
+      : null;
+
+  const { showLoader, fadingOut } = useHeroLoader({ imageUrl: wedding.main_picture_url });
+  const { showTapToPlay, handleTapToPlay, isMusicUnlocked, setAudioElement } = useTemplateAudio(audioRef, wedding.audio_url, wedding.audio_start_time);
+  const handleTimeUpdate = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    applyFadeLoop(audio, wedding.audio_start_time || 0, wedding.audio_end_time, 0.5);
+  };
+
+  // ---------- Opening ----------
+  const [opening, setOpening] = useState(false);
+  const [revealed, setRevealed] = useState(false);
   const [opened, setOpened] = useState(false);
-  const [now, setNow] = useState(() => Date.now());
-  const [webgl] = useState(hasWebGL);
+  const openTimer = useRef<number>();
+  useEffect(() => () => window.clearTimeout(openTimer.current), []);
+  const openInvitation = () => {
+    if (opening) return;
+    setOpening(true);
+    audioRef.current?.play().catch(() => {});
+    openTimer.current = window.setTimeout(() => setOpened(true), reducedMotion ? 500 : OPENING_DONE_MS);
+  };
+  const reveal = useCallback(() => setRevealed(true), []);
+  const heroIn = (i: number, extra?: React.CSSProperties): React.CSSProperties =>
+    reducedMotion
+      ? { ...extra }
+      : { opacity: 0, ...extra, animation: revealed || opened ? `ev-rise 1.1s cubic-bezier(.2,.7,.2,1) ${(0.15 + i * 0.13).toFixed(2)}s both` : undefined };
 
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [archRef, arch] = useBoxSize<HTMLDivElement>();
+
+  // No scrolling until the envelope has been opened. Locks the page and, inside a
+  // scrolling box (the dashboard preview), that box too.
+  useEffect(() => {
+    if (opened) return;
+    const root = rootRef.current;
+    let box: HTMLElement | null = root?.parentElement ?? null;
+    while (box && box !== document.body) {
+      const oy = getComputedStyle(box).overflowY;
+      if (oy === "auto" || oy === "scroll") break;
+      box = box.parentElement;
+    }
+    if (box === document.body) box = null;
+    const html = document.documentElement;
+    const body = document.body;
+    const prev = { html: html.style.overflow, body: body.style.overflow, touch: body.style.touchAction, box: box?.style.overflowY ?? "" };
+    window.scrollTo(0, 0);
+    if (box) box.scrollTop = 0;
+    html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    body.style.touchAction = "none";
+    if (box) box.style.overflowY = "hidden";
+    const block = (e: Event) => e.preventDefault();
+    const scrollKeys = new Set([" ", "PageDown", "PageUp", "ArrowDown", "ArrowUp", "Home", "End"]);
+    const blockKeys = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+      if (el?.getAttribute("role") === "button") return;
+      if (scrollKeys.has(e.key)) e.preventDefault();
+    };
+    window.addEventListener("wheel", block, { passive: false });
+    window.addEventListener("touchmove", block, { passive: false });
+    window.addEventListener("keydown", blockKeys);
+    return () => {
+      html.style.overflow = prev.html;
+      body.style.overflow = prev.body;
+      body.style.touchAction = prev.touch;
+      if (box) box.style.overflowY = prev.box;
+      window.removeEventListener("wheel", block);
+      window.removeEventListener("touchmove", block);
+      window.removeEventListener("keydown", blockKeys);
+    };
+  }, [opened]);
+
+  // ---------- The day (from the couple's events) ----------
+  const orderOf = (loc?: EnvelopeLocation) => (typeof loc?.display_order === "number" ? loc.display_order : 999);
+  const dayEntries: DayEntry[] = [];
+  if (ceremony)
+    dayEntries.push({
+      key: "ceremony",
+      order: orderOf(ceremony),
+      time: formatTimeTo12Hour(ceremony.time) || "",
+      title: t("events.ceremony"),
+      place: getLocalizedValue("ceremony_location", ceremony.location_name || ""),
+      note: ceremony.note ? getLocalizedValue("ceremony_note", ceremony.note) : "",
+      icon: ceremony.icon,
+      drawn: RingsIcon,
+    });
+  if (welcomeDrink)
+    dayEntries.push({
+      key: "welcome_drink",
+      order: orderOf(welcomeDrink),
+      time: formatTimeTo12Hour(welcomeDrink.time) || "",
+      title: t("events.welcomeDrink"),
+      place: getLocalizedValue("venue_location", welcomeDrink.location_name || venue?.location_name || ""),
+      note: welcomeDrink.note ? getLocalizedValue("welcome_drink_note", welcomeDrink.note) : "",
+      icon: welcomeDrink.icon,
+      drawn: ToastIcon,
+    });
+  if (venue)
+    dayEntries.push({
+      key: "venue",
+      order: orderOf(venue),
+      time: formatTimeTo12Hour(venue.time) || "",
+      title: t("events.dinnerParty"),
+      place: getLocalizedValue("venue_location", venue.location_name || ""),
+      note: venue.note ? getLocalizedValue("venue_note", venue.note) : "",
+      icon: venue.icon,
+      drawn: DinnerIcon,
+    });
+  locations
+    .filter((l) => typeof l.type === "string" && l.type.startsWith("custom_"))
+    .forEach((l, i) =>
+      dayEntries.push({
+        key: l.type,
+        order: orderOf(l),
+        time: formatTimeTo12Hour(l.time) || "",
+        title: getLocalizedValue(`custom_title_${l.type}`, l.custom_title || "Event"),
+        place: getLocalizedValue(`custom_location_${l.type}`, l.location_name || ""),
+        note: l.note ? getLocalizedValue(`custom_note_${l.type}`, l.note) : "",
+        icon: l.icon,
+        drawn: i % 2 ? HeartIcon : MusicIcon,
+      }),
+    );
+  dayEntries.sort((a, b) => a.order - b.order);
+  const firstEventLoc = locations.find((l) => l.type === dayEntries[0]?.key) || ceremony || venue;
+
+  // ---------- Countdown ----------
+  const target = getCountdownTarget(wedding.wedding_date, firstEventLoc?.time);
+  const [now, setNow] = useState(Date.now());
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, []);
-
-  const groom = (wedding?.groom_name || "").trim();
-  const bride = (wedding?.bride_name || "").trim();
-  const names = [groom, bride].filter(Boolean).join(" & ");
-  const initials = [groom, bride]
-    .filter(Boolean)
-    .map((n) => n.charAt(0).toUpperCase())
-    .join("&");
-
-  const weddingDate = wedding?.wedding_date ? parseLocalDate(wedding.wedding_date) : null;
-  const dateLabel = weddingDate
-    ? weddingDate.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })
-    : "";
-
-  const ceremony = locations.find((l) => l.type === "ceremony");
-  const venue = locations.find((l) => l.type === "venue");
-  const welcome = locations.find((l) => l.type === "welcome_drink");
-  const mainPlace = venue || ceremony;
-  const mainPlaceName = mainPlace?.location_name || "";
-  const directionsHref =
-    mainPlace?.location_link ||
-    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mainPlaceName)}`;
-
-  const calendarHref = weddingDate
-    ? `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
-        `${names} Wedding`,
-      )}&dates=${calendarStamp(weddingDate, ceremony?.time || mainPlace?.time, 4)}&location=${encodeURIComponent(
-        mainPlaceName,
-      )}`
-    : "";
-
-  const remaining = weddingDate ? Math.max(0, weddingDate.getTime() - now) : 0;
-  const countdown = [
-    { label: "Days", value: Math.floor(remaining / 86400000) },
-    { label: "Hours", value: Math.floor((remaining % 86400000) / 3600000) },
-    { label: "Minutes", value: Math.floor((remaining % 3600000) / 60000) },
-    { label: "Seconds", value: Math.floor((remaining % 60000) / 1000) },
+  let diff = Number.isNaN(target.getTime()) ? 0 : Math.max(0, target.getTime() - now);
+  const days = Math.floor(diff / 864e5);
+  diff -= days * 864e5;
+  const hrs = Math.floor(diff / 36e5);
+  diff -= hrs * 36e5;
+  const mins = Math.floor(diff / 6e4);
+  diff -= mins * 6e4;
+  const secs = Math.floor(diff / 1e3);
+  const countdownUnits = [
+    { value: String(days), label: t("countdown.days", "Days") },
+    { value: pad(hrs), label: t("countdown.hours", "Hours") },
+    { value: pad(mins), label: t("countdown.minutes", "Minutes") },
+    { value: pad(secs), label: t("countdown.seconds", "Seconds") },
   ];
 
-  const schedule = [
-    welcome && {
-      key: "welcome",
-      time: welcome.time,
-      title: "Guest Arrival & Welcome Drinks",
-      text: "Guests arrive and enjoy light refreshments before the ceremony begins.",
-      place: welcome.location_name,
-    },
-    ceremony && {
-      key: "ceremony",
-      time: ceremony.time,
-      title: "Ceremony",
-      text: "The wedding ceremony with vows, ring exchange and official signing.",
-      place: ceremony.location_name,
-    },
-    venue && {
-      key: "venue",
-      time: venue.time,
-      title: "Celebration",
-      text: "Dinner, toasts and dancing until late.",
-      place: venue.location_name,
-    },
-  ].filter(Boolean) as Array<{ key: string; time: string; title: string; text: string; place: string }>;
+  // Google Calendar link for the day (Beirut time, from the first event).
+  const calendarUrl = (() => {
+    if (!validDate) return "";
+    const [hh, mm] = String(firstEventLoc?.time || "18:00").split(":").map(Number);
+    const start = new Date(weddingDate.getFullYear(), weddingDate.getMonth(), weddingDate.getDate(), hh || 18, mm || 0);
+    const end = new Date(start.getTime() + 6 * 3600e3);
+    const fmt = (dt: Date) => `${dt.getFullYear()}${pad(dt.getMonth() + 1)}${pad(dt.getDate())}T${pad(dt.getHours())}${pad(dt.getMinutes())}00`;
+    const title = `${wedding.groom_name || ""} & ${wedding.bride_name || ""}`.trim();
+    const where = mainPlace?.location_name || "";
+    return (
+      "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+      `&text=${encodeURIComponent(`${title} — Wedding`)}` +
+      `&dates=${fmt(start)}/${fmt(end)}&ctz=Asia/Beirut` +
+      (where ? `&location=${encodeURIComponent(where)}` : "")
+    );
+  })();
+
+  const places = [
+    ceremony && { key: "ceremony", loc: ceremony, label: t("events.ceremony"), name: getLocalizedValue("ceremony_location", ceremony.location_name || ""), Sketch: ChapelSketch },
+    venue && { key: "venue", loc: venue, label: t("events.dinnerParty"), name: getLocalizedValue("venue_location", venue.location_name || ""), Sketch: VillaSketch },
+  ].filter(Boolean) as Array<{ key: string; loc: EnvelopeLocation; label: string; name: string; Sketch: () => JSX.Element }>;
+  const mapsHref = (loc: EnvelopeLocation) =>
+    loc?.location_link || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc?.location_name || "")}`;
+
+  const groomFamily = getFieldValue("groom-family", wedding.groom_family || "");
+  const brideFamily = getFieldValue("bride-family", wedding.bride_family || "");
+  const heroTime = formatTimeTo12Hour(firstEventLoc?.time) || "";
+  const heroPlace = mainPlace ? getLocalizedValue(mainPlace.type === "venue" ? "venue_location" : "ceremony_location", mainPlace.location_name || "") : "";
+
+  const editable = (fieldId: string, text: string, opts: { multiline?: boolean; tag?: keyof JSX.IntrinsicElements; className?: string } = {}) => (
+    <EditableField
+      fieldId={fieldId}
+      text={getFieldValue(fieldId, text)}
+      style={getFieldStyle(fieldId)}
+      onUpdate={onFieldUpdate}
+      isPreview={isPreview}
+      multiline={opts.multiline}
+      tag={opts.tag || "p"}
+      className={opts.className ?? "whitespace-pre-line"}
+    />
+  );
 
   return (
-    <div style={{ background: IVORY, color: INK, fontFamily: BODY, overflow: "hidden" }}>
-      <style>{KEYFRAMES}</style>
+    <div
+      ref={rootRef}
+      className="w-full min-h-screen overflow-x-clip"
+      style={{ backgroundColor: IVORY, color: INK, fontFamily: FONT_BODY, ...buildTemplateFontStyle("envelope-ivory", wedding.template_fonts) }}
+      dir="ltr"
+    >
+      <style>{KEYFRAMES + EFFECTS_CSS}</style>
+      {showLoader && <TemplateLoader groomName={wedding.groom_name} brideName={wedding.bride_name} fadingOut={fadingOut} />}
+      {hasArabic && !arabicOnly && <LanguageToggle />}
+      {wedding.audio_url && (
+        <>
+          <audio ref={setAudioElement} src={wedding.audio_url} preload="auto" onTimeUpdate={handleTimeUpdate} />
+          <TapToPlayMusic visible={showTapToPlay && opened} isUnlocked={isMusicUnlocked} onTap={handleTapToPlay} />
+        </>
+      )}
 
-      {/* 1. Sealed envelope */}
-      {!opened && (
+      <div dir={isArabic ? "rtl" : "ltr"}>
+        {/* ==================== HERO: the lace-edged arch invitation ==================== */}
         <section
+          className="relative overflow-hidden"
           style={{
             minHeight: "100svh",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            background: `radial-gradient(120% 90% at 50% 20%, #7c5f53 0%, ${MOCHA} 50%, ${MOCHA_DEEP} 100%)`,
-            padding: 24,
+            backgroundColor: IVORY,
+            backgroundImage: `linear-gradient(180deg, rgba(251,247,241,.5) 0%, rgba(251,247,241,.78) 45%, ${IVORY} 96%), url(${lace})`,
+            backgroundSize: "100% 100%, cover",
+            backgroundPosition: "center, center top",
           }}
         >
-          {webgl && (
-            <Suspense fallback={null}>
-              <div style={{ width: "100%", maxWidth: 520 }}>
-                <EnvelopeHero3D onOpen={() => setOpened(true)} />
+          <div className="relative mx-auto flex flex-col items-center justify-center" style={{ minHeight: "100svh", padding: "64px 0 60px" }}>
+            <div ref={archRef} className="relative" style={{ width: "min(84vw, 390px)" }}>
+              <LaceArch w={arch.w} h={arch.h} shown={reducedMotion || revealed || opened} />
+              <div className="relative flex flex-col items-center text-center" style={{ padding: "clamp(70px, 11vh, 92px) 30px clamp(104px, 14vh, 128px)" }}>
+                <div style={heroIn(0)}>
+                  <Filigree width={130} />
+                </div>
+                <p style={{ ...LABEL, fontSize: 10, letterSpacing: "0.32em", lineHeight: 1.9, color: WINE, maxWidth: 220, marginTop: 14, ...heroIn(1) }}>
+                  {t("envelope.together", "Together with their families")}
+                </p>
+                <div style={{ fontFamily: FONT_TITLE, fontSize: "clamp(60px, 17.5vw, 88px)", lineHeight: 1.02, color: WINE, marginTop: 18, ...heroIn(2) }}>
+                  {editable("groom-name", groomName, { tag: "span", className: "" })}
+                </div>
+                <div style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 21, color: GOLD, margin: "2px 0", ...heroIn(3) }}>
+                  {t("envelope.and", "and")}
+                </div>
+                <div style={{ fontFamily: FONT_TITLE, fontSize: "clamp(60px, 17.5vw, 88px)", lineHeight: 1.02, color: WINE, ...heroIn(4) }}>
+                  {editable("bride-name", brideName, { tag: "span", className: "" })}
+                </div>
+                <p style={{ ...LABEL, fontSize: 9.5, letterSpacing: "0.28em", lineHeight: 1.9, color: INK, maxWidth: 240, marginTop: 20, ...heroIn(5) }}>
+                  {t("envelope.inviteYou", "Invite you to celebrate their wedding")}
+                </p>
+                {validDate && (
+                  <div style={{ marginTop: 22, ...heroIn(6) }}>
+                    <div className="flex items-center justify-center" style={{ gap: 14 }}>
+                      <span style={{ ...LABEL, fontSize: 10.5, letterSpacing: "0.22em", color: INK, minWidth: 76, textAlign: "end" }}>{weekday}</span>
+                      <span aria-hidden style={{ width: 1, height: 40, background: GOLD }} />
+                      <span dir="ltr" style={{ fontFamily: FONT_SUBTITLE, fontSize: 50, lineHeight: 1, color: WINE, fontWeight: 400 }}>
+                        {dayNumber}
+                      </span>
+                      <span aria-hidden style={{ width: 1, height: 40, background: GOLD }} />
+                      <span style={{ ...LABEL, fontSize: 10.5, letterSpacing: "0.22em", color: INK, minWidth: 76, textAlign: "start" }}>{monthName}</span>
+                    </div>
+                    <p dir="ltr" style={{ ...LABEL, fontSize: 11, letterSpacing: "0.5em", color: GOLD, marginTop: 8 }}>
+                      {year}
+                    </p>
+                  </div>
+                )}
+                {(heroTime || heroPlace) && (
+                  <div style={{ marginTop: 16, ...heroIn(7) }}>
+                    {heroTime && (
+                      <p dir="ltr" style={{ ...LABEL, fontSize: 10, letterSpacing: "0.26em", color: MUTED }}>
+                        {heroTime}
+                      </p>
+                    )}
+                    {heroPlace && <p style={{ ...LABEL, fontSize: 11, letterSpacing: "0.2em", lineHeight: 1.7, color: INK, marginTop: 6 }}>{heroPlace}</p>}
+                  </div>
+                )}
+                <div style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 17, color: MUTED, marginTop: 10, ...heroIn(8) }}>
+                  {editable("envelope-hero-note", t("envelope.toFollow", "Dinner and dancing to follow"))}
+                </div>
               </div>
-            </Suspense>
-          )}
-          {!webgl && (
-          <button
-            type="button"
-            onClick={() => setOpened(true)}
-            aria-label="Open the invitation"
-            style={{
-              background: "none",
-              border: "none",
-              cursor: "pointer",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              gap: 28,
-            }}
-          >
-            <div
-              style={{
-                position: "relative",
-                width: "min(300px, 78vw)",
-                height: "min(200px, 52vw)",
-                background: IVORY,
-                boxShadow: "0 24px 50px rgba(0,0,0,0.35)",
-                borderRadius: 3,
-              }}
-            >
-              {/* envelope flap */}
-              <div
-                style={{
-                  position: "absolute",
-                  inset: 0,
-                  background: IVORY_DARK,
-                  clipPath: "polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%)",
-                }}
-              />
-              {/* wax seal */}
-              <div
-                style={{
-                  position: "absolute",
-                  left: "50%",
-                  top: "52%",
-                  width: 74,
-                  height: 74,
-                  borderRadius: "50%",
-                  transform: "translate(-50%, -50%)",
-                  background: `radial-gradient(circle at 35% 30%, ${GOLD_LIGHT}, ${GOLD} 60%, #8a6d48)`,
-                  boxShadow: "0 4px 10px rgba(0,0,0,0.3)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  color: "#fffaf3",
-                  fontFamily: SERIF,
-                  fontSize: 18,
-                  animation: "envSealPulse 2.8s ease-in-out infinite",
-                }}
-              >
-                {initials || "&"}
-              </div>
-            </div>
-            <span style={{ ...smallCaps, color: GOLD_LIGHT }}>Tap the seal to open</span>
-          </button>
-          )}
-        </section>
-      )}
 
-      {opened && (
-        <div style={{ animation: "envFadeUp 1.1s ease both" }}>
-          {/* 2. Invitation card */}
-          <section style={{ textAlign: "center", padding: "0 24px 88px", maxWidth: 600, margin: "0 auto" }}>
-            <GreeneryGarland />
-            <div style={{ marginTop: -10 }}>
-              <Chandelier />
+              {/* watercolour florals tucked into the lower corners of the card */}
+              {[false, true].map((mirror) => (
+                <img
+                  key={String(mirror)}
+                  src={bouquet}
+                  alt=""
+                  aria-hidden
+                  draggable={false}
+                  className="pointer-events-none absolute"
+                  style={
+                    {
+                      width: "35%",
+                      bottom: "-8%",
+                      [mirror ? "right" : "left"]: "-15%",
+                      ["--ev-to" as string]: `${mirror ? "scaleX(-1) " : ""}rotate(28deg)`,
+                      ["--ev-from" as string]: `${mirror ? "scaleX(-1) " : ""}rotate(36deg) translateY(30px) scale(.92)`,
+                      transform: "var(--ev-to)",
+                      transformOrigin: "50% 90%",
+                      opacity: reducedMotion ? 1 : 0,
+                      animation:
+                        reducedMotion
+                          ? undefined
+                          : revealed || opened
+                            ? `ev-bloom 1.6s cubic-bezier(.2,.7,.2,1) ${mirror ? 0.55 : 0.35}s both, ev-sway 5s ease-in-out ${mirror ? 2.6 : 2.2}s infinite alternate`
+                            : undefined,
+                    } as React.CSSProperties
+                  }
+                />
+              ))}
             </div>
-            <p style={{ ...smallCaps, color: MUTED, marginTop: 18 }}>Joyfully invite you to their wedding</p>
-            <h1 style={{ margin: "26px 0 0", fontFamily: SERIF, fontWeight: 400, fontSize: 44, lineHeight: 1.15 }}>
-              {names}
-            </h1>
-            <div aria-hidden style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 10, margin: "34px 0" }}>
-              <span style={{ width: 54, height: 1, background: GOLD }} />
-              <span style={{ width: 5, height: 5, borderRadius: 999, background: GOLD }} />
-              <span style={{ width: 54, height: 1, background: GOLD }} />
-            </div>
-            <p style={{ margin: 0, fontFamily: SERIF, fontSize: 24 }}>{dateLabel}</p>
-            {mainPlaceName && (
-              <p style={{ margin: "14px 0 0", ...smallCaps, color: MUTED }}>{mainPlaceName}</p>
-            )}
-          </section>
 
-          <div style={{ padding: "0 24px 56px", maxWidth: 560, margin: "0 auto" }}>
-            <DiningTable />
+            <div className="flex flex-col items-center" style={{ marginTop: 34, ...heroIn(9) }}>
+              <span style={{ ...LABEL, fontSize: 9, letterSpacing: "0.42em", color: MUTED }}>{t("envelope.scroll", "Scroll")}</span>
+              <span className="block" style={{ width: 1, height: 34, marginTop: 10, background: GOLD, animation: reducedMotion ? undefined : "ev-cue 2.2s ease-in-out infinite" }} />
+            </div>
           </div>
 
-          {/* 3. Countdown band */}
-          <section style={{ background: MOCHA, color: BAND_TEXT }}>
-            <div style={{ textAlign: "center", padding: "72px 20px 78px" }}>
-              <p style={{ ...smallCaps, color: GOLD_LIGHT }}>To the most special day of our lives</p>
-              <h2 style={{ margin: "18px 0 0", fontFamily: SERIF, fontWeight: 400, fontSize: 30, color: "#fffaf3" }}>
-                Countdown
-              </h2>
-              <div
-                dir="ltr"
-                style={{ display: "flex", justifyContent: "center", gap: "clamp(14px, 6vw, 40px)", marginTop: 30 }}
-              >
-                {countdown.map((u) => (
-                  <div key={u.label} style={{ minWidth: 56 }}>
-                    <div style={{ fontFamily: SERIF, fontSize: "clamp(34px, 9vw, 50px)", lineHeight: 1, color: "#fffaf3" }}>
-                      {u.label === "Days" ? String(u.value).padStart(3, "0") : pad(u.value)}
-                    </div>
-                    <div style={{ ...smallCaps, fontSize: 9, color: GOLD_LIGHT, marginTop: 10 }}>{u.label}</div>
+          {!opened && (
+            <EnvelopeOpening
+              opening={opening}
+              onOpen={openInvitation}
+              onReveal={reveal}
+              kicker={t("envelope.noteFromHeart", "A note from the heart")}
+              names={`${groomName} & ${brideName}`}
+              dateText={dottedDate}
+              tapLabel={t("envelope.tapToOpen", "Tap to open")}
+              openLabel={t("envelope.openInvitation", "Open the invitation")}
+              invitedLabel={t("envelope.youAreInvited", "You are invited")}
+              saveDateLabel={t("envelope.saveTheDate", "Save the date")}
+              heartDate={heartDate}
+              initials={initials}
+              photo={storyPhoto}
+            />
+          )}
+        </section>
+
+        {/* ==================== LETTER: on wine, with torn-paper edges ==================== */}
+        <section style={{ background: WINE }}>
+          <TornEdge paper={IVORY} band={WINE} seed={3} />
+          <div
+            className="text-center"
+            style={{
+              padding: "64px 26px 70px",
+              backgroundImage: `radial-gradient(90% 60% at 50% 0%, rgba(255,255,255,.06), rgba(255,255,255,0) 70%), ${paperGrain(0.25)}`,
+            }}
+          >
+            <Reveal>
+              <DrawOnView className="flex justify-center" duration={1600} style={{ ["--dt-step" as string]: "90ms" }}>
+                <EnvelopeMark />
+              </DrawOnView>
+              <div style={{ marginTop: 18 }}>
+                <SectionTitle title={t("envelope.dearTitle", "Dear Family & Friends")} color={ON_WINE} />
+              </div>
+              <div style={{ fontFamily: FONT_SUBTITLE, fontSize: 19, lineHeight: 1.75, color: ON_WINE_MUTED, maxWidth: 440, margin: "20px auto 0" }}>
+                {editable(
+                  "envelope-letter",
+                  t(
+                    "envelope.letter",
+                    "With hearts full of love, we would be honoured to have you by our side as we say “I do”. Your love and friendship have shaped who we are, and our day would not be complete without you.",
+                  ),
+                  { multiline: true },
+                )}
+              </div>
+            </Reveal>
+            <Reveal delay={150}>
+              <div className="flex justify-center" style={{ margin: "34px 0 26px" }}>
+                <Filigree color={GOLD_LIGHT} width={210} />
+              </div>
+              {(groomFamily.trim() || brideFamily.trim()) && (
+                <>
+                  <p style={{ ...LABEL, color: GOLD_LIGHT }}>{t("envelope.together", "Together with their families")}</p>
+                  <div style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 22, lineHeight: 1.5, color: ON_WINE, marginTop: 12 }}>
+                    <EditableField
+                      fieldId="groom-family"
+                      text={formatFamily("groom_family", groomFamily)}
+                      style={getFieldStyle("groom-family")}
+                      onUpdate={onFieldUpdate}
+                      isPreview={isPreview}
+                      tag="p"
+                      className="whitespace-pre-line"
+                    />
+                    {groomFamily.trim() && brideFamily.trim() ? (
+                      <p aria-hidden style={{ fontSize: 20, lineHeight: 1.2, color: GOLD_LIGHT, margin: "2px 0" }}>
+                        &amp;
+                      </p>
+                    ) : null}
+                    <EditableField
+                      fieldId="bride-family"
+                      text={formatFamily("bride_family", brideFamily)}
+                      style={getFieldStyle("bride-family")}
+                      onUpdate={onFieldUpdate}
+                      isPreview={isPreview}
+                      tag="p"
+                      className="whitespace-pre-line"
+                    />
                   </div>
+                </>
+              )}
+              <div style={{ fontFamily: FONT_SUBTITLE, fontSize: 17.5, lineHeight: 1.7, color: ON_WINE_MUTED, maxWidth: 420, margin: "16px auto 0" }}>
+                {editable(
+                  "envelope-invitation-body",
+                  getLocalizedValue("main_description", wedding.main_description || t("family.defaultInvitation")),
+                  { multiline: true },
+                )}
+              </div>
+              <p style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 16, color: ON_WINE_MUTED, marginTop: 30 }}>{t("envelope.withLove", "With love,")}</p>
+              <p style={{ fontFamily: FONT_TITLE, fontSize: "clamp(44px, 12vw, 58px)", lineHeight: 1.1, color: GOLD_LIGHT, marginTop: 2 }}>
+                {groomName} <span style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: "0.4em" }}>&amp;</span> {brideName}
+              </p>
+            </Reveal>
+          </div>
+          <TornEdge paper={IVORY} band={WINE} flip seed={11} />
+        </section>
+
+        {/* ==================== COUNTDOWN: between gold filigree ==================== */}
+        {validDate && (
+          <section className="text-center" style={{ padding: "84px 18px 90px" }}>
+            <Reveal>
+              <div className="flex justify-center">
+                <Filigree width={250} />
+              </div>
+              <div style={{ marginTop: 26 }}>
+                <SectionTitle kicker={t("envelope.countdownKicker", "Until we say I do")} title={t("envelope.countdownTitle", "Counting the Days")} />
+              </div>
+              <div dir="ltr" className="flex items-start justify-center" style={{ marginTop: 30, gap: "clamp(6px, 2.6vw, 16px)" }}>
+                {countdownUnits.map((u, i) => (
+                  <div key={u.label} className="flex items-start">
+                    {i > 0 && (
+                      <span aria-hidden style={{ fontFamily: FONT_COUNTDOWN, fontSize: "clamp(30px, 8vw, 44px)", lineHeight: 1.1, color: GOLD, marginInlineEnd: "clamp(6px, 2.6vw, 16px)" }}>
+                        :
+                      </span>
+                    )}
+                    <div style={{ minWidth: "clamp(50px, 15vw, 74px)" }}>
+                      <div style={{ fontFamily: FONT_COUNTDOWN, fontSize: "clamp(40px, 11vw, 58px)", lineHeight: 1, color: WINE, fontWeight: 400 }}>
+                        {i === 3 ? <RollingNumber value={u.value} /> : u.value}
+                      </div>
+                      <div style={{ ...LABEL, fontSize: 8.5, letterSpacing: "0.26em", color: MUTED, marginTop: 10 }}>{u.label}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="flex justify-center" style={{ marginTop: 30 }}>
+                <Filigree width={250} />
+              </div>
+              {longDate && <p style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 18, color: MUTED, marginTop: 22 }}>{longDate}</p>}
+              {calendarUrl && (
+                <div style={{ marginTop: 22 }}>
+                  <Pill href={calendarUrl}>
+                    <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                      <rect x="3" y="5" width="18" height="16" rx="2" />
+                      <path d="M3 10h18M8 3v4M16 3v4" />
+                    </svg>
+                    {t("envelope.addToCalendar", "Add to calendar")}
+                  </Pill>
+                </div>
+              )}
+            </Reveal>
+          </section>
+        )}
+
+        {/* ==================== OUR STORY: an oval portrait in a pearl mount ==================== */}
+        {storyPhoto && (
+          <section style={{ background: LINEN }}>
+            <LaceTrim lace={IVORY} band={LINEN} />
+            <div className="text-center" style={{ padding: "70px 24px 80px", backgroundImage: paperGrain(0.12) }}>
+              <Reveal>
+                <SectionTitle kicker={t("envelope.storyKicker", "Two hearts, one journey")} title={t("envelope.storyTitle", "Our Story")} />
+              </Reveal>
+              <Reveal delay={120}>
+                <div className="relative mx-auto" style={{ width: "min(64vw, 268px)", marginTop: 34 }}>
+                  <img
+                    src={bouquet}
+                    alt=""
+                    aria-hidden
+                    draggable={false}
+                    className="pointer-events-none absolute"
+                    style={{ width: "62%", left: "-30%", bottom: "-16%", transform: "rotate(-16deg)", transformOrigin: "50% 90%" }}
+                  />
+                  <img
+                    src={bouquet}
+                    alt=""
+                    aria-hidden
+                    draggable={false}
+                    className="pointer-events-none absolute"
+                    style={{ width: "46%", right: "-24%", bottom: "-10%", transform: "scaleX(-1) rotate(-22deg)", transformOrigin: "50% 90%" }}
+                  />
+                  <div className="relative">
+                    <OvalPhoto src={storyPhoto.src} position={storyPhoto.position} width="100%" height="min(83vw, 348px)" alt={`${groomName} & ${brideName}`} />
+                  </div>
+                </div>
+              </Reveal>
+              <Reveal delay={200}>
+                <div style={{ fontFamily: FONT_SUBTITLE, fontSize: 18.5, lineHeight: 1.75, color: INK, maxWidth: 420, margin: "54px auto 0" }}>
+                  {editable(
+                    "envelope-story",
+                    t(
+                      "envelope.storyText",
+                      "Two paths, one beautiful meeting. What began with a simple hello grew into laughter, adventures and a love we can't wait to celebrate with the people who mean the most to us.",
+                    ),
+                    { multiline: true },
+                  )}
+                </div>
+                <div className="flex items-center justify-center" style={{ gap: 12, marginTop: 22 }}>
+                  <span style={{ fontFamily: FONT_HEADING, fontSize: 40, lineHeight: 1, color: WINE }}>{t("envelope.betterTogether", "Better together")}</span>
+                  <Heart size={16} color={WINE_SOFT} />
+                </div>
+              </Reveal>
+            </div>
+            <LaceTrim lace={IVORY} band={LINEN} flip />
+          </section>
+        )}
+
+        {/* ==================== THE DETAILS: a hand-drawn timeline ==================== */}
+        {dayEntries.length > 0 && (
+          <section style={{ padding: "84px 16px 70px" }}>
+            <Reveal>
+              <SectionTitle kicker={t("envelope.detailsKicker", "The order of the day")} title={t("envelope.detailsTitle", "The Details")} />
+              {longDate && <p className="text-center" style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 17, color: MUTED, marginTop: 8 }}>{longDate}</p>}
+            </Reveal>
+            <div className="relative mx-auto" style={{ maxWidth: 460, marginTop: 44 }}>
+              <span
+                aria-hidden
+                className="absolute"
+                style={{ left: "50%", top: 10, bottom: 46, width: 1, marginLeft: -0.5, background: `linear-gradient(180deg, ${GOLD} 0%, ${GOLD} 85%, rgba(184,151,106,0) 100%)` }}
+              />
+              <div className="flex flex-col" style={{ gap: 14 }}>
+                {dayEntries.map((e, i) => (
+                  <TimelineStop
+                    key={e.key}
+                    entry={e}
+                    index={i}
+                    last={i === dayEntries.length - 1}
+                    note={
+                      // only the note the couple wrote for this event in the form
+                      getFieldValue(`envelope-day-${e.key}-note`, e.note).trim() ? (
+                        <div style={{ fontFamily: FONT_BODY, fontSize: 14.5, lineHeight: 1.55, color: MUTED, marginTop: 5 }}>
+                          {editable(`envelope-day-${e.key}-note`, e.note, { multiline: true })}
+                        </div>
+                      ) : null
+                    }
+                  />
                 ))}
               </div>
             </div>
           </section>
+        )}
 
-          {/* 4. Venue */}
-          {mainPlaceName && (
-            <section style={{ textAlign: "center", padding: "88px 24px 40px", maxWidth: 600, margin: "0 auto" }}>
-              <p style={{ ...smallCaps, color: GOLD }}>The Venue</p>
-              <h2 style={{ margin: "18px 0 0", fontFamily: SERIF, fontWeight: 400, fontSize: 30 }}>{mainPlaceName}</h2>
-              <div style={{ display: "flex", flexDirection: "column", gap: 14, maxWidth: 320, margin: "34px auto 0" }}>
-                <a
-                  href={directionsHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ ...smallCaps, color: INK, border: `1px solid ${GOLD}`, padding: "14px 0", textDecoration: "none" }}
-                >
-                  Get directions
-                </a>
-                {calendarHref && (
-                  <a
-                    href={calendarHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{ ...smallCaps, color: INK, border: `1px solid ${GOLD}`, padding: "14px 0", textDecoration: "none" }}
+        {/* ==================== THE VENUE: sketched cards with a map link ==================== */}
+        {places.length > 0 && (
+          <section style={{ padding: "20px 18px 92px" }}>
+            <Reveal>
+              <div className="flex justify-center" style={{ marginBottom: 40 }}>
+                <Filigree width={210} />
+              </div>
+              <SectionTitle kicker={t("envelope.venueKicker", "Where to find us")} title={t("envelope.venueTitle", "The Venue")} />
+            </Reveal>
+            <div className="mx-auto flex flex-col" style={{ maxWidth: 420, gap: 26, marginTop: 34 }}>
+              {places.map(({ key, loc, label, name, Sketch }, i) => (
+                <Reveal key={key} delay={i * 120}>
+                  <div
+                    className="text-center"
+                    style={{
+                      background: `${paperGrain(0.14)}, ${PAPER}`,
+                      border: `1px solid ${GOLD}`,
+                      outline: `1px solid rgba(107,30,43,.28)`,
+                      outlineOffset: -9,
+                      borderRadius: 4,
+                      padding: "34px 24px 32px",
+                      boxShadow: "0 24px 40px -28px rgba(74,19,32,.45)",
+                    }}
                   >
-                    Add to calendar
-                  </a>
-                )}
-              </div>
-            </section>
-          )}
-
-          {/* 5. Wedding-day schedule */}
-          {schedule.length > 0 && (
-            <section style={{ textAlign: "center", padding: "72px 24px 96px", maxWidth: 560, margin: "0 auto" }}>
-              <p style={{ ...smallCaps, color: GOLD }}>Wedding day</p>
-              {dateLabel && <h2 style={{ margin: "16px 0 0", fontFamily: SERIF, fontWeight: 400, fontSize: 30 }}>{dateLabel}</h2>}
-              <div style={{ marginTop: 44, display: "flex", flexDirection: "column", gap: 40 }}>
-                {schedule.map((item) => (
-                  <div key={item.key}>
-                    <p style={{ margin: 0, fontFamily: SERIF, fontSize: 26 }}>{formatTimeTo12Hour(item.time) || "TBA"}</p>
-                    <p style={{ margin: "10px 0 0", ...smallCaps, fontSize: 12, color: INK }}>{item.title}</p>
-                    <p style={{ margin: "10px auto 0", maxWidth: 380, fontSize: 16, lineHeight: 1.7, color: MUTED }}>
-                      {item.text}
-                    </p>
-                    {item.place && <p style={{ margin: "8px 0 0", fontSize: 14, color: GOLD }}>{item.place}</p>}
+                    <DrawOnView className="flex justify-center" duration={2200} style={{ color: WINE_SOFT, ["--dt-step" as string]: "60ms" }}>
+                      <Sketch />
+                    </DrawOnView>
+                    <p style={{ ...LABEL, fontSize: 10, color: GOLD, marginTop: 16 }}>{label}</p>
+                    <p style={{ fontFamily: FONT_SUBTITLE, fontSize: 27, lineHeight: 1.2, color: INK, marginTop: 6 }}>{name}</p>
+                    {(loc.time || longDate) && (
+                      <p style={{ ...LABEL, fontSize: 9.5, letterSpacing: "0.2em", color: MUTED, marginTop: 10, lineHeight: 1.7 }}>
+                        <span dir="ltr">{formatTimeTo12Hour(loc.time) || ""}</span>
+                        {loc.time && longDate ? " · " : ""}
+                        {longDate}
+                      </p>
+                    )}
+                    <div style={{ marginTop: 22 }}>
+                      <Pill href={mapsHref(loc)} solid>
+                        <MapPin aria-hidden className="h-3.5 w-3.5" />
+                        {t("envelope.viewOnMap", "View on map")}
+                      </Pill>
+                    </div>
                   </div>
-                ))}
+                </Reveal>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* ==================== OUR MOMENTS ==================== */}
+        {galleryImages.length > 0 && (
+          <section style={{ background: LINEN }}>
+            <LaceTrim lace={IVORY} band={LINEN} />
+            <div style={{ padding: "70px 18px 84px", backgroundImage: paperGrain(0.12) }}>
+              <Reveal>
+                <SectionTitle kicker={t("envelope.momentsKicker", "Captured with love")} title={t("envelope.moments", "Our Moments")} />
+              </Reveal>
+              <div style={{ marginTop: 40 }}>
+                <EnvelopeGallery
+                  images={galleryImages}
+                  labels={{
+                    open: (n) => t("envelope.openPhoto", { n, defaultValue: `Open photo ${n}` }),
+                    close: t("envelope.closePhoto", "Close"),
+                    previous: t("envelope.previousPhoto", "Previous photo"),
+                    next: t("envelope.nextPhoto", "Next photo"),
+                  }}
+                />
               </div>
-            </section>
-          )}
-        </div>
-      )}
+            </div>
+            <LaceTrim lace={IVORY} band={LINEN} flip />
+          </section>
+        )}
+
+        {/* ==================== WEDDING GIFT ==================== */}
+        {giftCards.length > 0 && (
+          <section style={{ padding: "84px 20px 96px" }}>
+            <Reveal>
+              <div
+                className="mx-auto text-center"
+                style={{
+                  maxWidth: 500,
+                  background: `${paperGrain(0.14)}, ${PAPER}`,
+                  border: `1px solid ${GOLD}`,
+                  borderRadius: 16,
+                  padding: "46px 22px 36px",
+                  boxShadow: "0 26px 44px -30px rgba(74,19,32,.45)",
+                }}
+              >
+                <DrawOnView className="flex justify-center" duration={1500} style={{ ["--dt-step" as string]: "70ms", marginBottom: 14 }}>
+                  <GiftMark />
+                </DrawOnView>
+                <SectionTitle title={t("envelope.giftTitle", "Wedding Gift")} />
+                {giftMessage ? (
+                  // the couple's own sentence, set in the form
+                  <p className="whitespace-pre-line" style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 21, lineHeight: 1.45, color: WINE, marginTop: 14, maxWidth: 420, marginInline: "auto" }}>
+                    {giftMessage}
+                  </p>
+                ) : (
+                  <>
+                    <p style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 23, lineHeight: 1.35, color: WINE, marginTop: 14 }}>
+                      {t("envelope.giftLead", "Your presence is our greatest gift.")}
+                    </p>
+                    <div style={{ marginTop: 10, fontSize: 16, lineHeight: 1.7, color: INK, maxWidth: 400, marginInline: "auto" }}>
+                      {editable("envelope-gift-text", t("envelope.giftText", "Should you wish to give a gift, you can use the details below."), { multiline: true })}
+                    </div>
+                  </>
+                )}
+                <div style={{ marginTop: 26 }}>
+                  <GiftList giftCards={giftCards} />
+                </div>
+              </div>
+            </Reveal>
+          </section>
+        )}
+
+        {/* ==================== RSVP: on wine ==================== */}
+        {(wedding.rsvp_deadline || invitees.length > 0) && (
+          <section style={{ background: WINE }}>
+            <TornEdge paper={IVORY} band={WINE} seed={21} />
+            <div style={{ padding: "60px 16px 66px", backgroundImage: paperGrain(0.25) }}>
+              <Reveal>
+                <div className="flex justify-center" style={{ marginBottom: 14 }}>
+                  <Heart size={20} color={BLUSH} />
+                </div>
+                <SectionTitle kicker={t("envelope.rsvpKicker", "Kindly reply")} title={t("envelope.rsvpTitle", "Will You Join Us?")} color={ON_WINE} kickerColor={GOLD_LIGHT} />
+              </Reveal>
+              <div
+                className="mx-auto"
+                style={{
+                  maxWidth: 720,
+                  marginTop: 30,
+                  background: IVORY,
+                  borderRadius: 14,
+                  overflow: "hidden",
+                  border: `1px solid ${GOLD_LIGHT}`,
+                  boxShadow: "0 30px 60px -30px rgba(0,0,0,.5)",
+                }}
+              >
+                <RsvpSection
+                  wedding={wedding}
+                  isPreview={isPreview}
+                  invitees={invitees}
+                  rsvpResponses={rsvpResponses}
+                  handleRsvpToggle={handleRsvpToggle}
+                  handleRsvpSubmit={handleRsvpSubmit}
+                  numberOfPersons={numberOfPersons}
+                  isRsvpDeadlinePassed={isRsvpDeadlinePassed}
+                  submittingRsvp={submittingRsvp}
+                  bgClassName="bg-transparent"
+                  cardBgClassName="bg-white"
+                  accentColorClass="text-[#6b1e2b]"
+                  buttonClassName="border-[#6b1e2b] bg-[#6b1e2b] hover:bg-[#4a1320] text-[#fbf7f1]"
+                />
+              </div>
+            </div>
+            <TornEdge paper={IVORY} band={WINE} flip seed={29} />
+          </section>
+        )}
+
+        {/* ==================== CLOSING ==================== */}
+        <section className="text-center" style={{ padding: "76px 24px 92px" }}>
+          <Reveal>
+            <img src={bouquet} alt="" aria-hidden draggable={false} className="mx-auto pointer-events-none" style={{ width: "min(46vw, 190px)", display: "block" }} />
+          </Reveal>
+          <Reveal delay={150}>
+            <div style={{ marginTop: 18, fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 23, lineHeight: 1.45, color: INK }}>
+              {editable("envelope-closing", t("envelope.closing", "We hope to see you there."), { multiline: true })}
+            </div>
+            <p style={{ marginTop: 24, fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 16, color: MUTED }}>{t("envelope.withLove", "With love,")}</p>
+            <p style={{ fontFamily: FONT_TITLE, fontSize: "clamp(52px, 14.5vw, 74px)", lineHeight: 1.1, color: WINE, marginTop: 2 }}>
+              {groomName} <span style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: "0.38em", color: GOLD }}>&amp;</span> {brideName}
+            </p>
+            {dottedDate && (
+              <p dir="ltr" style={{ ...LABEL, fontSize: 11, letterSpacing: "0.32em", color: GOLD, marginTop: 8 }}>
+                {dottedDate}
+              </p>
+            )}
+          </Reveal>
+        </section>
+
+        <footer style={{ background: WINE_DEEP }}>
+          <TornEdge paper={IVORY} band={WINE_DEEP} seed={37} />
+          <div style={{ padding: "26px 20px 34px", textAlign: "center", color: ON_WINE_MUTED, ...LABEL, fontSize: 9 }}>Auréa Invites</div>
+          <div style={{ background: "#fff" }}>
+            <TemplatePreviewFooter />
+          </div>
+        </footer>
+      </div>
     </div>
   );
 };
+
+export default EnvelopeTemplate;

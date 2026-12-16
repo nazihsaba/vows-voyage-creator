@@ -456,9 +456,10 @@ const WeddingForm = () => {
     template === "lumiere-editorial" ||
     template === "etoile-carousel" ||
     template === "tresor-swipe" ||
-    template === "dentelle-lace";
-  // Rêverie's "Our Moments" gallery is optional: the section only appears when photos are added.
-  const galleryRequired = template !== "dentelle-lace";
+    template === "dentelle-lace" ||
+    template === "envelope-ivory";
+  // Rêverie's and Envelope Ivory's "Our Moments" galleries are optional: the section only appears when photos are added.
+  const galleryRequired = template !== "dentelle-lace" && template !== "envelope-ivory";
 
   useEffect(() => {
     if (id) {
@@ -1313,6 +1314,7 @@ const WeddingForm = () => {
         "etoile-carousel",
         "tresor-swipe",
         "dentelle-lace",
+        "envelope-ivory",
       ];
       if (galleryTemplates.includes(formData.template_type) && galleryFiles.length > 0) {
         // Get the highest image_order to append new images
@@ -2047,8 +2049,18 @@ const WeddingForm = () => {
               ) : template !== "etoile-carousel" && template !== "tresor-swipe" && template !== "dentelle-lace" ? (
                 <div className="space-y-2">
                   <Label htmlFor="main_picture">
-                    Main Wedding Photo{!isAuraTemplate && <span className="text-foreground"> *</span>}
+                    Main Wedding Photo
+                    {template === "envelope-ivory" ? (
+                      <span className="text-muted-foreground font-normal"> (optional)</span>
+                    ) : (
+                      !isAuraTemplate && <span className="text-foreground"> *</span>
+                    )}
                   </Label>
+                  {template === "envelope-ivory" && (
+                    <p className="text-xs text-muted-foreground">
+                      Shown in the oval frame that rises out of the envelope and in &ldquo;Our Story&rdquo;. Without it, the first gallery photo is used.
+                    </p>
+                  )}
                   <div className="flex flex-col gap-4">
                     {imagePreview ? (
                       <>

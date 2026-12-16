@@ -81,6 +81,15 @@ export const TEMPLATE_FONT_DEFAULTS: Record<string, Required<TemplateFonts>> = {
     monogram: '"Great Vibes", cursive',
     countdown: '"Cormorant Garamond", serif',
   },
+  // Envelope Ivory — ivory stationery with wine accents
+  "envelope-ivory": {
+    title: '"Italianno", "Great Vibes", cursive',
+    subtitle: '"Cormorant Garamond", serif',
+    heading: '"Italianno", "Great Vibes", cursive',
+    body: '"Cormorant Garamond", serif',
+    monogram: '"Cinzel", serif',
+    countdown: '"Cormorant Garamond", serif',
+  },
   // Théâtre — cinematic burgundy opera
   "theatre-opera": {
     title: '"Cormorant Garamond", serif',
