@@ -17,20 +17,59 @@ import { applyFadeLoop } from "@/lib/audioFadeLoop";
 import { formatLocalizedDate } from "@/lib/formatDate";
 import { formatTimeTo12Hour } from "@/lib/formatTime";
 import { getCountdownTarget, parseLocalDate } from "@/lib/weddingDate";
-import bouquet from "@/assets/envelope/bouquet.webp";
-import lace from "@/assets/envelope/lace.webp";
-import { ChapelSketch, CurvedArrow, DinnerIcon, EnvelopeMark, Filigree, GiftMark, Heart, HeartIcon, LaceArch, LaceTrim, MusicIcon, OvalPhoto, RingsIcon, ToastIcon, TornEdge, VillaSketch } from "./envelope/EnvelopeArt";
-import { BLUSH, GOLD, GOLD_LIGHT, INK, IVORY, LINEN, MUTED, ON_WINE, ON_WINE_MUTED, PAPER, WINE, WINE_DEEP, WINE_SOFT, paperGrain, useBoxSize } from "./envelope/envelopeTheme";
-import { EnvelopeOpening, OPENING_DONE_MS } from "./envelope/EnvelopeOpening";
+import bouquet from "@/assets/envelope/bouquet-olive.webp";
+import sprig from "@/assets/envelope/olive-sprig.webp";
+import {
+  ChapelSketch,
+  DeckleCard,
+  DinnerIcon,
+  EnvelopeMark,
+  GiftMark,
+  Leaf,
+  MusicIcon,
+  NotchedFrame,
+  OliveRule,
+  PhotoStamp,
+  Postmark,
+  RingsIcon,
+  SpineLeaves,
+  SprigIcon,
+  StampEdge,
+  StampFrame,
+  StitchEdge,
+  ToastIcon,
+  VillaSketch,
+} from "./envelope/EnvelopeArt";
+import {
+  GOLD,
+  GOLD_INK,
+  GOLD_LIGHT,
+  INK,
+  IVORY,
+  LINEN,
+  MUTED,
+  OLIVE,
+  OLIVE_DEEP,
+  OLIVE_SOFT,
+  ON_OLIVE,
+  ON_OLIVE_MUTED,
+  PAPER,
+  paperGrain,
+  spelledDate,
+  useBoxSize,
+} from "./envelope/envelopeTheme";
+import { EnvelopeOpening } from "./envelope/EnvelopeOpening";
 import { EnvelopeGallery, type EnvelopeGalleryImage } from "./envelope/EnvelopeGallery";
 
 /**
- * Envelope Ivory — ivory stationery, wine accents and watercolour florals.
- * Opens on ivory lace with a wax-sealed envelope; tapping lifts out the bouquet, the
- * couple's photo, an invitation card and a heart date card. Then: the lace-edged arch
- * invitation, a torn-paper letter on wine, the countdown between gold filigree, our story,
- * a hand-drawn timeline, sketched venue cards, moments, gifts, RSVP and a closing note.
- * Everything comes from the couple's form; event notes only show when the couple wrote one.
+ * Envelope Ivory — Auréa's olive-grove stationery: handmade ivory paper, olive and gold.
+ * Opens on olive linen with an envelope addressed to the guest (stamp and Auréa postmark);
+ * tapping turns it onto its olive wax seal and lifts out the bouquet, the couple's photo
+ * stamp, a vellum save-the-date and an olive sprig. Then: a deckle-edged card with an olive
+ * wreath and the date in words, a letter on olive with perforated edges, a countdown in
+ * stamps, our story, an olive-vine timeline, sketched venue cards, moments as a stamp
+ * series, gifts, RSVP and a closing note. Everything comes from the couple's form; event
+ * notes only show when the couple wrote one.
  */
 
 /** The wedding fields this template reads (the record has more). */
@@ -95,6 +134,7 @@ const FONT_SUBTITLE = "var(--font-template-subtitle)";
 const FONT_HEADING = "var(--font-template-heading)";
 const FONT_BODY = "var(--font-template-body)";
 const FONT_COUNTDOWN = "var(--font-template-countdown)";
+const FONT_MONOGRAM = "var(--font-template-monogram)";
 const LABEL_FONT = '"Cinzel", "Cormorant Garamond", serif';
 
 const LABEL: React.CSSProperties = {
@@ -115,7 +155,7 @@ const KEYFRAMES = `
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /** A script section title with a small label above it. */
-const SectionTitle = ({ kicker, title, color = WINE, kickerColor = GOLD }: { kicker?: string; title: string; color?: string; kickerColor?: string }) => (
+const SectionTitle = ({ kicker, title, color = OLIVE, kickerColor = GOLD_INK }: { kicker?: string; title: string; color?: string; kickerColor?: string }) => (
   <div className="text-center">
     {kicker && <p style={{ ...LABEL, color: kickerColor }}>{kicker}</p>}
     <h2 style={{ fontFamily: FONT_HEADING, fontWeight: 400, fontSize: "clamp(50px, 13.5vw, 68px)", lineHeight: 1.02, color, marginTop: kicker ? 8 : 0 }}>
@@ -125,7 +165,7 @@ const SectionTitle = ({ kicker, title, color = WINE, kickerColor = GOLD }: { kic
 );
 
 /** A rounded pill link (map, calendar). */
-const Pill = ({ href, children, solid = false, onWine = false }: { href: string; children: React.ReactNode; solid?: boolean; onWine?: boolean }) => (
+const Pill = ({ href, children, solid = false }: { href: string; children: React.ReactNode; solid?: boolean }) => (
   <a
     href={href}
     target="_blank"
@@ -139,10 +179,10 @@ const Pill = ({ href, children, solid = false, onWine = false }: { href: string;
       padding: "13px 26px",
       borderRadius: 999,
       textDecoration: "none",
-      border: `1px solid ${onWine ? GOLD_LIGHT : WINE}`,
-      background: solid ? WINE : "transparent",
-      color: solid ? ON_WINE : onWine ? GOLD_LIGHT : WINE,
-      boxShadow: solid ? "0 12px 22px -12px rgba(74,19,32,.6)" : undefined,
+      border: `1px solid ${OLIVE}`,
+      background: solid ? OLIVE : "transparent",
+      color: solid ? ON_OLIVE : OLIVE,
+      boxShadow: solid ? "0 12px 22px -12px rgba(44,50,24,.6)" : undefined,
     }}
   >
     {children}
@@ -171,8 +211,8 @@ const GiftList = ({ giftCards }: { giftCards: Array<{ id: string; card_name: str
         const copied = copiedId === card.id;
         return (
           <li key={card.id} className="flex w-full flex-col items-center text-center">
-            {i > 0 && <Heart size={10} color={GOLD} style={{ margin: "22px 0" }} />}
-            <p style={{ ...LABEL, fontSize: 10, color: GOLD }}>{card.card_name}</p>
+            {i > 0 && <Leaf size={14} color={GOLD} style={{ margin: "20px 0" }} />}
+            <p style={{ ...LABEL, fontSize: 10, color: GOLD_INK }}>{card.card_name}</p>
             <p
               dir="ltr"
               style={{
@@ -201,9 +241,9 @@ const GiftList = ({ giftCards }: { giftCards: Array<{ id: string; card_name: str
                 marginTop: 14,
                 padding: "9px 18px",
                 borderRadius: 999,
-                border: `1px solid ${WINE}`,
-                background: copied ? WINE : "transparent",
-                color: copied ? ON_WINE : WINE,
+                border: `1px solid ${OLIVE}`,
+                background: copied ? OLIVE : "transparent",
+                color: copied ? ON_OLIVE : OLIVE,
                 transition: "background .25s ease, color .25s ease",
                 cursor: "pointer",
               }}
@@ -253,7 +293,7 @@ const TimelineStop = ({
 
   const text = (
     <div style={{ textAlign: textFirst ? "end" : "start", paddingTop: 4, ...slide(textFirst) }}>
-      <p dir="ltr" style={{ fontFamily: FONT_SUBTITLE, fontSize: "clamp(24px, 6.6vw, 30px)", lineHeight: 1, color: WINE, unicodeBidi: "plaintext" }}>
+      <p dir="ltr" style={{ fontFamily: FONT_SUBTITLE, fontSize: "clamp(24px, 6.6vw, 30px)", lineHeight: 1, color: OLIVE, unicodeBidi: "plaintext" }}>
         {entry.time}
       </p>
       <p style={{ ...LABEL, fontSize: 10.5, letterSpacing: "0.2em", color: INK, marginTop: 8, lineHeight: 1.6 }}>{entry.title}</p>
@@ -265,35 +305,37 @@ const TimelineStop = ({
     <div className="flex flex-col" style={{ alignItems: textFirst ? "flex-start" : "flex-end", ...slide(!textFirst) }}>
       <span
         className="flex items-center justify-center rounded-full"
-        style={{ width: 58, height: 58, border: `1px solid ${GOLD}`, background: PAPER, color: WINE, boxShadow: "0 8px 16px -10px rgba(74,19,32,.4)" }}
+        style={{ width: 58, height: 58, border: `1px solid ${GOLD}`, background: PAPER, color: OLIVE, boxShadow: "0 8px 16px -10px rgba(44,50,24,.4)" }}
       >
         {entry.icon ? <EventIcon icon={entry.icon} className="w-7 h-7" /> : <Drawn />}
       </span>
-      {!last && (
-        <span style={{ marginTop: 10, marginInline: 6 }}>
-          <CurvedArrow mirror={!textFirst} />
-        </span>
-      )}
     </div>
   );
 
   return (
-    <div ref={ref} className="relative grid" style={{ gridTemplateColumns: "1fr 46px 1fr", alignItems: "start", paddingBottom: last ? 0 : 12 }}>
+    <div ref={ref} className="relative grid" style={{ gridTemplateColumns: "1fr 46px 1fr", alignItems: "start", paddingBottom: last ? 0 : 8 }}>
       {textFirst ? text : icon}
-      <span className="flex justify-center" style={{ paddingTop: 10 }}>
+      {/* the stop on the olive vine: an olive in a gold ring, then two leaves on the stem */}
+      <span className="flex flex-col items-center" style={{ paddingTop: 14, alignSelf: "stretch" }}>
         <span
           className="flex items-center justify-center rounded-full"
           style={{
-            width: 26,
-            height: 26,
+            width: 20,
+            height: 20,
             background: IVORY,
+            border: `1px solid ${GOLD}`,
             transform: lit ? "scale(1)" : "scale(.4)",
             opacity: lit ? 1 : 0.3,
             transition: "transform .6s cubic-bezier(.3,1.6,.5,1), opacity .6s ease",
           }}
         >
-          <Heart size={15} color={WINE} />
+          <span style={{ width: 9, height: 7, borderRadius: "50%", background: OLIVE }} />
         </span>
+        {!last && (
+          <span style={{ marginTop: "auto", paddingTop: 12, opacity: lit ? 1 : 0, transition: "opacity 1s ease .3s" }}>
+            <SpineLeaves mirror={!textFirst} />
+          </span>
+        )}
       </span>
       {textFirst ? icon : text}
     </div>
@@ -340,7 +382,21 @@ export const EnvelopeTemplate = ({
   const monthName = validDate ? formatLocalizedDate(weddingDate, { month: "long" }, isArabic) : "";
   const longDate = validDate ? formatLocalizedDate(weddingDate, { weekday: "long", day: "numeric", month: "long", year: "numeric" }, isArabic) : "";
   const dottedDate = validDate ? `${pad(weddingDate.getDate())} · ${pad(weddingDate.getMonth() + 1)} · ${weddingDate.getFullYear()}` : "";
-  const heartDate = validDate ? `${pad(weddingDate.getDate())}.${pad(weddingDate.getMonth() + 1)}.${String(weddingDate.getFullYear()).slice(2)}` : "";
+  const stampDate = validDate ? `${pad(weddingDate.getDate())}.${pad(weddingDate.getMonth() + 1)}.${String(weddingDate.getFullYear()).slice(2)}` : "";
+  // the postmark is Auréa's mark, always set in Latin capitals
+  const postmarkTop = validDate ? `${weddingDate.getDate()} ${["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"][weddingDate.getMonth()]}` : "";
+  const postmarkBottom = validDate ? String(weddingDate.getFullYear()) : "";
+
+  // Who the envelope is addressed to: the guests of this invitation link.
+  const guestNames = invitees.map((i) => (i?.name || "").trim()).filter(Boolean);
+  const guestName =
+    guestNames.length === 0
+      ? t("envelope.dearestGuest", "Our dearest guest")
+      : guestNames.length === 1
+        ? guestNames[0]
+        : guestNames.length === 2
+          ? `${guestNames[0]} & ${guestNames[1]}`
+          : t("envelope.andFamily", { name: guestNames[0], defaultValue: "{{name}} & family" });
 
   // The couple's photo: the main picture, or else the first gallery photo.
   const galleryImages = (gallery || []).filter((img) => img?.image_url);
@@ -362,22 +418,20 @@ export const EnvelopeTemplate = ({
   const [opening, setOpening] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [opened, setOpened] = useState(false);
-  const openTimer = useRef<number>();
-  useEffect(() => () => window.clearTimeout(openTimer.current), []);
   const openInvitation = () => {
     if (opening) return;
     setOpening(true);
     audioRef.current?.play().catch(() => {});
-    openTimer.current = window.setTimeout(() => setOpened(true), reducedMotion ? 500 : OPENING_DONE_MS);
   };
   const reveal = useCallback(() => setRevealed(true), []);
+  const finishOpening = useCallback(() => setOpened(true), []);
   const heroIn = (i: number, extra?: React.CSSProperties): React.CSSProperties =>
     reducedMotion
       ? { ...extra }
       : { opacity: 0, ...extra, animation: revealed || opened ? `ev-rise 1.1s cubic-bezier(.2,.7,.2,1) ${(0.15 + i * 0.13).toFixed(2)}s both` : undefined };
 
   const rootRef = useRef<HTMLDivElement>(null);
-  const [archRef, arch] = useBoxSize<HTMLDivElement>();
+  const [cardRef, card] = useBoxSize<HTMLDivElement>();
 
   // No scrolling until the envelope has been opened. Locks the page and, inside a
   // scrolling box (the dashboard preview), that box too.
@@ -469,7 +523,7 @@ export const EnvelopeTemplate = ({
         place: getLocalizedValue(`custom_location_${l.type}`, l.location_name || ""),
         note: l.note ? getLocalizedValue(`custom_note_${l.type}`, l.note) : "",
         icon: l.icon,
-        drawn: i % 2 ? HeartIcon : MusicIcon,
+        drawn: i % 2 ? SprigIcon : MusicIcon,
       }),
     );
   dayEntries.sort((a, b) => a.order - b.order);
@@ -524,6 +578,8 @@ export const EnvelopeTemplate = ({
   const groomFamily = getFieldValue("groom-family", wedding.groom_family || "");
   const brideFamily = getFieldValue("bride-family", wedding.bride_family || "");
   const heroTime = formatTimeTo12Hour(firstEventLoc?.time) || "";
+  // English invitations write the date out in words, as on engraved stationery
+  const spelled = validDate && !isArabic ? spelledDate(weddingDate, firstEventLoc?.time) : null;
   const heroPlace = mainPlace ? getLocalizedValue(mainPlace.type === "venue" ? "venue_location" : "ceremony_location", mainPlace.location_name || "") : "";
 
   const editable = (fieldId: string, text: string, opts: { multiline?: boolean; tag?: keyof JSX.IntrinsicElements; className?: string } = {}) => (
@@ -557,71 +613,97 @@ export const EnvelopeTemplate = ({
       )}
 
       <div dir={isArabic ? "rtl" : "ltr"}>
-        {/* ==================== HERO: the lace-edged arch invitation ==================== */}
+        {/* ==================== HERO: a deckle-edged card on handmade paper ==================== */}
         <section
           className="relative overflow-hidden"
           style={{
             minHeight: "100svh",
             backgroundColor: IVORY,
-            backgroundImage: `linear-gradient(180deg, rgba(251,247,241,.5) 0%, rgba(251,247,241,.78) 45%, ${IVORY} 96%), url(${lace})`,
-            backgroundSize: "100% 100%, cover",
-            backgroundPosition: "center, center top",
+            backgroundImage: `radial-gradient(60% 45% at 50% 40%, rgba(255,253,247,.9), rgba(255,253,247,0) 75%), radial-gradient(130% 85% at 50% 38%, rgba(250,247,239,0) 45%, rgba(203,204,176,.55) 100%), ${paperGrain(0.26)}`,
           }}
         >
-          <div className="relative mx-auto flex flex-col items-center justify-center" style={{ minHeight: "100svh", padding: "64px 0 60px" }}>
-            <div ref={archRef} className="relative" style={{ width: "min(84vw, 390px)" }}>
-              <LaceArch w={arch.w} h={arch.h} shown={reducedMotion || revealed || opened} />
-              <div className="relative flex flex-col items-center text-center" style={{ padding: "clamp(70px, 11vh, 92px) 30px clamp(104px, 14vh, 128px)" }}>
-                <div style={heroIn(0)}>
-                  <Filigree width={130} />
+          <div className="relative mx-auto flex flex-col items-center justify-center" style={{ minHeight: "100svh", padding: "70px 0 60px" }}>
+            <div ref={cardRef} className="relative" style={{ width: "min(84vw, 390px)" }}>
+              <DeckleCard w={card.w} h={card.h} shown={reducedMotion || revealed || opened} />
+              <div className="relative flex flex-col items-center text-center" style={{ padding: "clamp(40px, 6vh, 54px) 30px clamp(112px, 15vh, 136px)" }}>
+                {/* the couple's initials between two olive branches */}
+                <div className="relative" dir="ltr" style={{ width: 250, height: 70, ...heroIn(0) }}>
+                  {[false, true].map((mirror) => (
+                    <div key={String(mirror)} aria-hidden className="pointer-events-none absolute inset-0" style={{ transform: mirror ? "scaleX(-1)" : undefined }}>
+                      <img
+                        src={sprig}
+                        alt=""
+                        draggable={false}
+                        className="absolute"
+                        style={{ width: 92, left: 162, bottom: 8, transform: "rotate(9deg)", transformOrigin: "0% 100%" }}
+                      />
+                    </div>
+                  ))}
+                  <span
+                    className="absolute flex items-center justify-center"
+                    style={{ left: 0, right: 0, bottom: 14, fontFamily: FONT_MONOGRAM, fontSize: 26, letterSpacing: "0.08em", color: OLIVE }}
+                  >
+                    {initials[0]}
+                    <span aria-hidden style={{ width: 5, height: 5, background: GOLD, transform: "rotate(45deg)", margin: "0 10px" }} />
+                    {initials[1]}
+                  </span>
                 </div>
-                <p style={{ ...LABEL, fontSize: 10, letterSpacing: "0.32em", lineHeight: 1.9, color: WINE, maxWidth: 220, marginTop: 14, ...heroIn(1) }}>
+                <p style={{ ...LABEL, fontSize: 10, letterSpacing: "0.32em", lineHeight: 1.9, color: OLIVE, maxWidth: 220, marginTop: 18, ...heroIn(1) }}>
                   {t("envelope.together", "Together with their families")}
                 </p>
-                <div style={{ fontFamily: FONT_TITLE, fontSize: "clamp(60px, 17.5vw, 88px)", lineHeight: 1.02, color: WINE, marginTop: 18, ...heroIn(2) }}>
+                <div style={{ fontFamily: FONT_TITLE, fontSize: "clamp(60px, 17.5vw, 88px)", lineHeight: 1.02, color: OLIVE, marginTop: 14, ...heroIn(2) }}>
                   {editable("groom-name", groomName, { tag: "span", className: "" })}
                 </div>
-                <div style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 21, color: GOLD, margin: "2px 0", ...heroIn(3) }}>
+                <div style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 21, color: GOLD_INK, margin: "2px 0", ...heroIn(3) }}>
                   {t("envelope.and", "and")}
                 </div>
-                <div style={{ fontFamily: FONT_TITLE, fontSize: "clamp(60px, 17.5vw, 88px)", lineHeight: 1.02, color: WINE, ...heroIn(4) }}>
+                <div style={{ fontFamily: FONT_TITLE, fontSize: "clamp(60px, 17.5vw, 88px)", lineHeight: 1.02, color: OLIVE, ...heroIn(4) }}>
                   {editable("bride-name", brideName, { tag: "span", className: "" })}
                 </div>
                 <p style={{ ...LABEL, fontSize: 9.5, letterSpacing: "0.28em", lineHeight: 1.9, color: INK, maxWidth: 240, marginTop: 20, ...heroIn(5) }}>
                   {t("envelope.inviteYou", "Invite you to celebrate their wedding")}
                 </p>
-                {validDate && (
-                  <div style={{ marginTop: 22, ...heroIn(6) }}>
-                    <div className="flex items-center justify-center" style={{ gap: 14 }}>
-                      <span style={{ ...LABEL, fontSize: 10.5, letterSpacing: "0.22em", color: INK, minWidth: 76, textAlign: "end" }}>{weekday}</span>
-                      <span aria-hidden style={{ width: 1, height: 40, background: GOLD }} />
-                      <span dir="ltr" style={{ fontFamily: FONT_SUBTITLE, fontSize: 50, lineHeight: 1, color: WINE, fontWeight: 400 }}>
-                        {dayNumber}
-                      </span>
-                      <span aria-hidden style={{ width: 1, height: 40, background: GOLD }} />
-                      <span style={{ ...LABEL, fontSize: 10.5, letterSpacing: "0.22em", color: INK, minWidth: 76, textAlign: "start" }}>{monthName}</span>
-                    </div>
-                    <p dir="ltr" style={{ ...LABEL, fontSize: 11, letterSpacing: "0.5em", color: GOLD, marginTop: 8 }}>
-                      {year}
-                    </p>
+                {spelled ? (
+                  <div style={{ marginTop: 18, fontFamily: FONT_SUBTITLE, fontStyle: "italic", lineHeight: 1.45, ...heroIn(6) }}>
+                    <p style={{ fontSize: 20, color: INK }}>{spelled.day}</p>
+                    <p style={{ fontSize: 17, color: MUTED }}>{spelled.year}</p>
+                    {spelled.at && <p style={{ fontSize: 17, color: MUTED }}>{spelled.at}</p>}
                   </div>
-                )}
-                {(heroTime || heroPlace) && (
-                  <div style={{ marginTop: 16, ...heroIn(7) }}>
-                    {heroTime && (
-                      <p dir="ltr" style={{ ...LABEL, fontSize: 10, letterSpacing: "0.26em", color: MUTED }}>
-                        {heroTime}
+                ) : (
+                  validDate && (
+                    <div style={{ marginTop: 22, ...heroIn(6) }}>
+                      <div className="flex items-center justify-center" style={{ gap: 14 }}>
+                        <span style={{ ...LABEL, fontSize: 10.5, letterSpacing: "0.22em", color: INK, minWidth: 76, textAlign: "end" }}>{weekday}</span>
+                        <span aria-hidden style={{ width: 1, height: 40, background: GOLD }} />
+                        <span dir="ltr" style={{ fontFamily: FONT_SUBTITLE, fontSize: 50, lineHeight: 1, color: OLIVE, fontWeight: 400 }}>
+                          {dayNumber}
+                        </span>
+                        <span aria-hidden style={{ width: 1, height: 40, background: GOLD }} />
+                        <span style={{ ...LABEL, fontSize: 10.5, letterSpacing: "0.22em", color: INK, minWidth: 76, textAlign: "start" }}>{monthName}</span>
+                      </div>
+                      <p dir="ltr" style={{ ...LABEL, fontSize: 11, letterSpacing: "0.5em", color: GOLD_INK, marginTop: 8 }}>
+                        {year}
                       </p>
-                    )}
-                    {heroPlace && <p style={{ ...LABEL, fontSize: 11, letterSpacing: "0.2em", lineHeight: 1.7, color: INK, marginTop: 6 }}>{heroPlace}</p>}
+                      {heroTime && (
+                        <p dir="ltr" style={{ ...LABEL, fontSize: 10, letterSpacing: "0.26em", color: MUTED, marginTop: 10 }}>
+                          {heroTime}
+                        </p>
+                      )}
+                    </div>
+                  )
+                )}
+                {heroPlace && (
+                  <div className="flex flex-col items-center" style={{ marginTop: 16, ...heroIn(7) }}>
+                    <Leaf size={13} color={GOLD} />
+                    <p style={{ ...LABEL, fontSize: 11, letterSpacing: "0.2em", lineHeight: 1.7, color: INK, marginTop: 8 }}>{heroPlace}</p>
                   </div>
                 )}
-                <div style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 17, color: MUTED, marginTop: 10, ...heroIn(8) }}>
+                <div style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 17, color: MUTED, marginTop: 8, ...heroIn(8) }}>
                   {editable("envelope-hero-note", t("envelope.toFollow", "Dinner and dancing to follow"))}
                 </div>
               </div>
 
-              {/* watercolour florals tucked into the lower corners of the card */}
+              {/* watercolour bouquets tucked into the lower corners of the card */}
               {[false, true].map((mirror) => (
                 <img
                   key={String(mirror)}
@@ -632,27 +714,26 @@ export const EnvelopeTemplate = ({
                   className="pointer-events-none absolute"
                   style={
                     {
-                      width: "35%",
-                      bottom: "-8%",
-                      [mirror ? "right" : "left"]: "-15%",
-                      ["--ev-to" as string]: `${mirror ? "scaleX(-1) " : ""}rotate(28deg)`,
-                      ["--ev-from" as string]: `${mirror ? "scaleX(-1) " : ""}rotate(36deg) translateY(30px) scale(.92)`,
+                      width: "34%",
+                      bottom: "-9%",
+                      [mirror ? "right" : "left"]: "-14%",
+                      ["--ev-to" as string]: `${mirror ? "scaleX(-1) " : ""}rotate(30deg)`,
+                      ["--ev-from" as string]: `${mirror ? "scaleX(-1) " : ""}rotate(38deg) translateY(30px) scale(.92)`,
                       transform: "var(--ev-to)",
                       transformOrigin: "50% 90%",
                       opacity: reducedMotion ? 1 : 0,
-                      animation:
-                        reducedMotion
-                          ? undefined
-                          : revealed || opened
-                            ? `ev-bloom 1.6s cubic-bezier(.2,.7,.2,1) ${mirror ? 0.55 : 0.35}s both, ev-sway 5s ease-in-out ${mirror ? 2.6 : 2.2}s infinite alternate`
-                            : undefined,
+                      animation: reducedMotion
+                        ? undefined
+                        : revealed || opened
+                          ? `ev-bloom 1.6s cubic-bezier(.2,.7,.2,1) ${mirror ? 0.55 : 0.35}s both, ev-sway 5s ease-in-out ${mirror ? 2.6 : 2.2}s infinite alternate`
+                          : undefined,
                     } as React.CSSProperties
                   }
                 />
               ))}
             </div>
 
-            <div className="flex flex-col items-center" style={{ marginTop: 34, ...heroIn(9) }}>
+            <div className="flex flex-col items-center" style={{ marginTop: 38, ...heroIn(9) }}>
               <span style={{ ...LABEL, fontSize: 9, letterSpacing: "0.42em", color: MUTED }}>{t("envelope.scroll", "Scroll")}</span>
               <span className="block" style={{ width: 1, height: 34, marginTop: 10, background: GOLD, animation: reducedMotion ? undefined : "ev-cue 2.2s ease-in-out infinite" }} />
             </div>
@@ -663,28 +744,34 @@ export const EnvelopeTemplate = ({
               opening={opening}
               onOpen={openInvitation}
               onReveal={reveal}
-              kicker={t("envelope.noteFromHeart", "A note from the heart")}
+              onDone={finishOpening}
+              kicker={t("envelope.letterFrom", "A letter from")}
               names={`${groomName} & ${brideName}`}
               dateText={dottedDate}
               tapLabel={t("envelope.tapToOpen", "Tap to open")}
+              skipLabel={t("envelope.tapToSkip", "Tap to skip")}
               openLabel={t("envelope.openInvitation", "Open the invitation")}
-              invitedLabel={t("envelope.youAreInvited", "You are invited")}
+              forLabel={t("envelope.forGuest", "For")}
+              fromLabel={t("envelope.fromLabel", "From")}
+              guestName={guestName}
               saveDateLabel={t("envelope.saveTheDate", "Save the date")}
-              heartDate={heartDate}
+              stampDate={stampDate}
+              postmarkTop={postmarkTop}
+              postmarkBottom={postmarkBottom}
               initials={initials}
               photo={storyPhoto}
             />
           )}
         </section>
 
-        {/* ==================== LETTER: on wine, with torn-paper edges ==================== */}
-        <section style={{ background: WINE }}>
-          <TornEdge paper={IVORY} band={WINE} seed={3} />
+        {/* ==================== LETTER: on olive, with stamp-perforated edges ==================== */}
+        <section style={{ background: OLIVE }}>
+          <StampEdge paper={IVORY} band={OLIVE} />
           <div
             className="text-center"
             style={{
               padding: "64px 26px 70px",
-              backgroundImage: `radial-gradient(90% 60% at 50% 0%, rgba(255,255,255,.06), rgba(255,255,255,0) 70%), ${paperGrain(0.25)}`,
+              backgroundImage: `radial-gradient(90% 60% at 50% 0%, rgba(255,255,255,.07), rgba(255,255,255,0) 70%), ${paperGrain(0.25)}`,
             }}
           >
             <Reveal>
@@ -692,9 +779,9 @@ export const EnvelopeTemplate = ({
                 <EnvelopeMark />
               </DrawOnView>
               <div style={{ marginTop: 18 }}>
-                <SectionTitle title={t("envelope.dearTitle", "Dear Family & Friends")} color={ON_WINE} />
+                <SectionTitle title={t("envelope.dearTitle", "To Everyone We Love")} color={ON_OLIVE} />
               </div>
-              <div style={{ fontFamily: FONT_SUBTITLE, fontSize: 19, lineHeight: 1.75, color: ON_WINE_MUTED, maxWidth: 440, margin: "20px auto 0" }}>
+              <div style={{ fontFamily: FONT_SUBTITLE, fontSize: 19, lineHeight: 1.75, color: ON_OLIVE_MUTED, maxWidth: 440, margin: "20px auto 0" }}>
                 {editable(
                   "envelope-letter",
                   t(
@@ -707,12 +794,12 @@ export const EnvelopeTemplate = ({
             </Reveal>
             <Reveal delay={150}>
               <div className="flex justify-center" style={{ margin: "34px 0 26px" }}>
-                <Filigree color={GOLD_LIGHT} width={210} />
+                <OliveRule color={GOLD_LIGHT} width={220} />
               </div>
               {(groomFamily.trim() || brideFamily.trim()) && (
                 <>
                   <p style={{ ...LABEL, color: GOLD_LIGHT }}>{t("envelope.together", "Together with their families")}</p>
-                  <div style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 22, lineHeight: 1.5, color: ON_WINE, marginTop: 12 }}>
+                  <div style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 22, lineHeight: 1.5, color: ON_OLIVE, marginTop: 12 }}>
                     <EditableField
                       fieldId="groom-family"
                       text={formatFamily("groom_family", groomFamily)}
@@ -739,55 +826,58 @@ export const EnvelopeTemplate = ({
                   </div>
                 </>
               )}
-              <div style={{ fontFamily: FONT_SUBTITLE, fontSize: 17.5, lineHeight: 1.7, color: ON_WINE_MUTED, maxWidth: 420, margin: "16px auto 0" }}>
+              <div style={{ fontFamily: FONT_SUBTITLE, fontSize: 17.5, lineHeight: 1.7, color: ON_OLIVE_MUTED, maxWidth: 420, margin: "16px auto 0" }}>
                 {editable(
                   "envelope-invitation-body",
                   getLocalizedValue("main_description", wedding.main_description || t("family.defaultInvitation")),
                   { multiline: true },
                 )}
               </div>
-              <p style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 16, color: ON_WINE_MUTED, marginTop: 30 }}>{t("envelope.withLove", "With love,")}</p>
+              <p style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 16, color: ON_OLIVE_MUTED, marginTop: 30 }}>{t("envelope.withLove", "With love,")}</p>
               <p style={{ fontFamily: FONT_TITLE, fontSize: "clamp(44px, 12vw, 58px)", lineHeight: 1.1, color: GOLD_LIGHT, marginTop: 2 }}>
                 {groomName} <span style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: "0.4em" }}>&amp;</span> {brideName}
               </p>
             </Reveal>
           </div>
-          <TornEdge paper={IVORY} band={WINE} flip seed={11} />
+          <StampEdge paper={IVORY} band={OLIVE} flip />
         </section>
 
-        {/* ==================== COUNTDOWN: between gold filigree ==================== */}
+        {/* ==================== COUNTDOWN: four little stamps ==================== */}
         {validDate && (
-          <section className="text-center" style={{ padding: "84px 18px 90px" }}>
+          <section className="text-center" style={{ padding: "84px 14px 90px" }}>
             <Reveal>
               <div className="flex justify-center">
-                <Filigree width={250} />
+                <OliveRule width={250} />
               </div>
-              <div style={{ marginTop: 26 }}>
-                <SectionTitle kicker={t("envelope.countdownKicker", "Until we say I do")} title={t("envelope.countdownTitle", "Counting the Days")} />
+              <div style={{ marginTop: 24 }}>
+                <SectionTitle kicker={t("envelope.countdownKicker", "Every day brings us closer")} title={t("envelope.countdownTitle", "Until We Meet")} />
               </div>
-              <div dir="ltr" className="flex items-start justify-center" style={{ marginTop: 30, gap: "clamp(6px, 2.6vw, 16px)" }}>
+              <div dir="ltr" className="flex items-start justify-center" style={{ marginTop: 32, gap: "clamp(8px, 2.8vw, 16px)" }}>
                 {countdownUnits.map((u, i) => (
-                  <div key={u.label} className="flex items-start">
-                    {i > 0 && (
-                      <span aria-hidden style={{ fontFamily: FONT_COUNTDOWN, fontSize: "clamp(30px, 8vw, 44px)", lineHeight: 1.1, color: GOLD, marginInlineEnd: "clamp(6px, 2.6vw, 16px)" }}>
-                        :
-                      </span>
-                    )}
-                    <div style={{ minWidth: "clamp(50px, 15vw, 74px)" }}>
-                      <div style={{ fontFamily: FONT_COUNTDOWN, fontSize: "clamp(40px, 11vw, 58px)", lineHeight: 1, color: WINE, fontWeight: 400 }}>
+                  <StampFrame
+                    key={u.label}
+                    width="clamp(68px, 19.5vw, 86px)"
+                    ratio={1.2}
+                    holes={7}
+                    inset={9}
+                    shadow={false}
+                    style={{ transform: `rotate(${[-2, 1.5, -1, 2][i]}deg)`, filter: "drop-shadow(0 6px 7px rgba(44,50,24,.16)) drop-shadow(0 1px 1px rgba(44,50,24,.14))" }}
+                  >
+                    <div
+                      className="flex flex-col items-center justify-center"
+                      style={{ position: "absolute", inset: 0, border: `1px solid ${GOLD}`, background: "linear-gradient(170deg, #fbf9f0 0%, #efeedf 100%)" }}
+                    >
+                      <div style={{ fontFamily: FONT_COUNTDOWN, fontSize: "clamp(28px, 8vw, 38px)", lineHeight: 1, color: OLIVE, fontWeight: 400 }}>
                         {i === 3 ? <RollingNumber value={u.value} /> : u.value}
                       </div>
-                      <div style={{ ...LABEL, fontSize: 8.5, letterSpacing: "0.26em", color: MUTED, marginTop: 10 }}>{u.label}</div>
+                      <div style={{ ...LABEL, fontSize: 7.5, letterSpacing: "0.18em", color: MUTED, marginTop: 7 }}>{u.label}</div>
                     </div>
-                  </div>
+                  </StampFrame>
                 ))}
               </div>
-              <div className="flex justify-center" style={{ marginTop: 30 }}>
-                <Filigree width={250} />
-              </div>
-              {longDate && <p style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 18, color: MUTED, marginTop: 22 }}>{longDate}</p>}
+              {longDate && <p style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 18, color: MUTED, marginTop: 30 }}>{longDate}</p>}
               {calendarUrl && (
-                <div style={{ marginTop: 22 }}>
+                <div style={{ marginTop: 20 }}>
                   <Pill href={calendarUrl}>
                     <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
                       <rect x="3" y="5" width="18" height="16" rx="2" />
@@ -801,23 +891,23 @@ export const EnvelopeTemplate = ({
           </section>
         )}
 
-        {/* ==================== OUR STORY: an oval portrait in a pearl mount ==================== */}
+        {/* ==================== OUR STORY: the couple's photo as a stamp ==================== */}
         {storyPhoto && (
           <section style={{ background: LINEN }}>
-            <LaceTrim lace={IVORY} band={LINEN} />
-            <div className="text-center" style={{ padding: "70px 24px 80px", backgroundImage: paperGrain(0.12) }}>
+            <StitchEdge band={LINEN} />
+            <div className="text-center" style={{ padding: "64px 24px 80px", backgroundImage: paperGrain(0.12) }}>
               <Reveal>
-                <SectionTitle kicker={t("envelope.storyKicker", "Two hearts, one journey")} title={t("envelope.storyTitle", "Our Story")} />
+                <SectionTitle kicker={t("envelope.storyKicker", "How it began")} title={t("envelope.storyTitle", "Our Story")} />
               </Reveal>
               <Reveal delay={120}>
-                <div className="relative mx-auto" style={{ width: "min(64vw, 268px)", marginTop: 34 }}>
+                <div className="relative mx-auto" style={{ width: "min(64vw, 262px)", marginTop: 40 }}>
                   <img
-                    src={bouquet}
+                    src={sprig}
                     alt=""
                     aria-hidden
                     draggable={false}
                     className="pointer-events-none absolute"
-                    style={{ width: "62%", left: "-30%", bottom: "-16%", transform: "rotate(-16deg)", transformOrigin: "50% 90%" }}
+                    style={{ width: "72%", right: "-40%", top: "-9%", transform: "rotate(-18deg)" }}
                   />
                   <img
                     src={bouquet}
@@ -825,15 +915,29 @@ export const EnvelopeTemplate = ({
                     aria-hidden
                     draggable={false}
                     className="pointer-events-none absolute"
-                    style={{ width: "46%", right: "-24%", bottom: "-10%", transform: "scaleX(-1) rotate(-22deg)", transformOrigin: "50% 90%" }}
+                    style={{ width: "52%", left: "-30%", bottom: "-18%", transform: "rotate(-16deg)", transformOrigin: "50% 90%" }}
                   />
-                  <div className="relative">
-                    <OvalPhoto src={storyPhoto.src} position={storyPhoto.position} width="100%" height="min(83vw, 348px)" alt={`${groomName} & ${brideName}`} />
+                  <div className="relative" style={{ transform: "rotate(-2deg)", fontSize: 15 }}>
+                    <PhotoStamp
+                      src={storyPhoto.src}
+                      position={storyPhoto.position}
+                      width="100%"
+                      alt={`${groomName} & ${brideName}`}
+                      value={stampDate}
+                      caption={
+                        <span dir="ltr" style={{ ...LABEL, fontSize: 10, letterSpacing: "0.26em", color: OLIVE_DEEP }}>
+                          {initials[0]} &amp; {initials[1]} · AURÉA
+                        </span>
+                      }
+                    />
+                  </div>
+                  <div className="pointer-events-none absolute" style={{ right: "-14%", bottom: "6%", transform: "rotate(-14deg)", opacity: 0.78, mixBlendMode: "multiply" }}>
+                    <Postmark size={86} waves={false} top={postmarkTop} bottom={postmarkBottom} />
                   </div>
                 </div>
               </Reveal>
               <Reveal delay={200}>
-                <div style={{ fontFamily: FONT_SUBTITLE, fontSize: 18.5, lineHeight: 1.75, color: INK, maxWidth: 420, margin: "54px auto 0" }}>
+                <div style={{ fontFamily: FONT_SUBTITLE, fontSize: 18.5, lineHeight: 1.75, color: INK, maxWidth: 420, margin: "56px auto 0" }}>
                   {editable(
                     "envelope-story",
                     t(
@@ -843,30 +947,30 @@ export const EnvelopeTemplate = ({
                     { multiline: true },
                   )}
                 </div>
-                <div className="flex items-center justify-center" style={{ gap: 12, marginTop: 22 }}>
-                  <span style={{ fontFamily: FONT_HEADING, fontSize: 40, lineHeight: 1, color: WINE }}>{t("envelope.betterTogether", "Better together")}</span>
-                  <Heart size={16} color={WINE_SOFT} />
+                <div className="flex items-center justify-center" style={{ gap: 10, marginTop: 20 }}>
+                  <span style={{ fontFamily: FONT_HEADING, fontSize: 38, lineHeight: 1.1, color: OLIVE }}>{t("envelope.foreverBegins", "And so, our forever begins")}</span>
+                  <Leaf size={16} color={OLIVE_SOFT} />
                 </div>
               </Reveal>
             </div>
-            <LaceTrim lace={IVORY} band={LINEN} flip />
+            <StitchEdge band={LINEN} flip />
           </section>
         )}
 
-        {/* ==================== THE DETAILS: a hand-drawn timeline ==================== */}
+        {/* ==================== OUR WEDDING DAY: an olive-vine timeline ==================== */}
         {dayEntries.length > 0 && (
           <section style={{ padding: "84px 16px 70px" }}>
             <Reveal>
-              <SectionTitle kicker={t("envelope.detailsKicker", "The order of the day")} title={t("envelope.detailsTitle", "The Details")} />
+              <SectionTitle kicker={t("envelope.detailsKicker", "Order of events")} title={t("envelope.detailsTitle", "Our Wedding Day")} />
               {longDate && <p className="text-center" style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 17, color: MUTED, marginTop: 8 }}>{longDate}</p>}
             </Reveal>
             <div className="relative mx-auto" style={{ maxWidth: 460, marginTop: 44 }}>
               <span
                 aria-hidden
                 className="absolute"
-                style={{ left: "50%", top: 10, bottom: 46, width: 1, marginLeft: -0.5, background: `linear-gradient(180deg, ${GOLD} 0%, ${GOLD} 85%, rgba(184,151,106,0) 100%)` }}
+                style={{ left: "50%", top: 14, bottom: 30, width: 1, marginLeft: -0.5, background: `linear-gradient(180deg, ${GOLD} 0%, ${GOLD} 85%, rgba(179,148,97,0) 100%)` }}
               />
-              <div className="flex flex-col" style={{ gap: 14 }}>
+              <div className="flex flex-col" style={{ gap: 10 }}>
                 {dayEntries.map((e, i) => (
                   <TimelineStop
                     key={e.key}
@@ -888,34 +992,32 @@ export const EnvelopeTemplate = ({
           </section>
         )}
 
-        {/* ==================== THE VENUE: sketched cards with a map link ==================== */}
+        {/* ==================== WHERE WE GATHER: sketched cards with directions ==================== */}
         {places.length > 0 && (
           <section style={{ padding: "20px 18px 92px" }}>
             <Reveal>
               <div className="flex justify-center" style={{ marginBottom: 40 }}>
-                <Filigree width={210} />
+                <OliveRule width={210} />
               </div>
-              <SectionTitle kicker={t("envelope.venueKicker", "Where to find us")} title={t("envelope.venueTitle", "The Venue")} />
+              <SectionTitle kicker={t("envelope.venueKicker", "Find your way")} title={t("envelope.venueTitle", "Where We Gather")} />
             </Reveal>
             <div className="mx-auto flex flex-col" style={{ maxWidth: 420, gap: 26, marginTop: 34 }}>
               {places.map(({ key, loc, label, name, Sketch }, i) => (
                 <Reveal key={key} delay={i * 120}>
                   <div
-                    className="text-center"
+                    className="relative text-center"
                     style={{
                       background: `${paperGrain(0.14)}, ${PAPER}`,
-                      border: `1px solid ${GOLD}`,
-                      outline: `1px solid rgba(107,30,43,.28)`,
-                      outlineOffset: -9,
-                      borderRadius: 4,
-                      padding: "34px 24px 32px",
-                      boxShadow: "0 24px 40px -28px rgba(74,19,32,.45)",
+                      borderRadius: 2,
+                      padding: "38px 26px 36px",
+                      boxShadow: "0 24px 40px -28px rgba(44,50,24,.5), 0 1px 3px rgba(44,50,24,.08)",
                     }}
                   >
-                    <DrawOnView className="flex justify-center" duration={2200} style={{ color: WINE_SOFT, ["--dt-step" as string]: "60ms" }}>
+                    <NotchedFrame inset={10} notch={14} />
+                    <DrawOnView className="flex justify-center" duration={2200} style={{ color: OLIVE_SOFT, ["--dt-step" as string]: "60ms" }}>
                       <Sketch />
                     </DrawOnView>
-                    <p style={{ ...LABEL, fontSize: 10, color: GOLD, marginTop: 16 }}>{label}</p>
+                    <p style={{ ...LABEL, fontSize: 10, color: GOLD_INK, marginTop: 16 }}>{label}</p>
                     <p style={{ fontFamily: FONT_SUBTITLE, fontSize: 27, lineHeight: 1.2, color: INK, marginTop: 6 }}>{name}</p>
                     {(loc.time || longDate) && (
                       <p style={{ ...LABEL, fontSize: 9.5, letterSpacing: "0.2em", color: MUTED, marginTop: 10, lineHeight: 1.7 }}>
@@ -924,10 +1026,10 @@ export const EnvelopeTemplate = ({
                         {longDate}
                       </p>
                     )}
-                    <div style={{ marginTop: 22 }}>
+                    <div className="relative" style={{ marginTop: 22 }}>
                       <Pill href={mapsHref(loc)} solid>
                         <MapPin aria-hidden className="h-3.5 w-3.5" />
-                        {t("envelope.viewOnMap", "View on map")}
+                        {t("envelope.directions", "Directions")}
                       </Pill>
                     </div>
                   </div>
@@ -937,13 +1039,13 @@ export const EnvelopeTemplate = ({
           </section>
         )}
 
-        {/* ==================== OUR MOMENTS ==================== */}
+        {/* ==================== MOMENTS WE KEEP: a numbered stamp series ==================== */}
         {galleryImages.length > 0 && (
           <section style={{ background: LINEN }}>
-            <LaceTrim lace={IVORY} band={LINEN} />
-            <div style={{ padding: "70px 18px 84px", backgroundImage: paperGrain(0.12) }}>
+            <StitchEdge band={LINEN} />
+            <div style={{ padding: "64px 18px 84px", backgroundImage: paperGrain(0.12) }}>
               <Reveal>
-                <SectionTitle kicker={t("envelope.momentsKicker", "Captured with love")} title={t("envelope.moments", "Our Moments")} />
+                <SectionTitle kicker={t("envelope.momentsKicker", "Captured along the way")} title={t("envelope.moments", "Moments We Keep")} />
               </Reveal>
               <div style={{ marginTop: 40 }}>
                 <EnvelopeGallery
@@ -957,7 +1059,7 @@ export const EnvelopeTemplate = ({
                 />
               </div>
             </div>
-            <LaceTrim lace={IVORY} band={LINEN} flip />
+            <StitchEdge band={LINEN} flip />
           </section>
         )}
 
@@ -966,53 +1068,55 @@ export const EnvelopeTemplate = ({
           <section style={{ padding: "84px 20px 96px" }}>
             <Reveal>
               <div
-                className="mx-auto text-center"
+                className="relative mx-auto text-center"
                 style={{
                   maxWidth: 500,
                   background: `${paperGrain(0.14)}, ${PAPER}`,
-                  border: `1px solid ${GOLD}`,
-                  borderRadius: 16,
-                  padding: "46px 22px 36px",
-                  boxShadow: "0 26px 44px -30px rgba(74,19,32,.45)",
+                  borderRadius: 2,
+                  padding: "48px 24px 40px",
+                  boxShadow: "0 26px 44px -30px rgba(44,50,24,.5), 0 1px 3px rgba(44,50,24,.08)",
                 }}
               >
-                <DrawOnView className="flex justify-center" duration={1500} style={{ ["--dt-step" as string]: "70ms", marginBottom: 14 }}>
-                  <GiftMark />
-                </DrawOnView>
-                <SectionTitle title={t("envelope.giftTitle", "Wedding Gift")} />
-                {giftMessage ? (
-                  // the couple's own sentence, set in the form
-                  <p className="whitespace-pre-line" style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 21, lineHeight: 1.45, color: WINE, marginTop: 14, maxWidth: 420, marginInline: "auto" }}>
-                    {giftMessage}
-                  </p>
-                ) : (
-                  <>
-                    <p style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 23, lineHeight: 1.35, color: WINE, marginTop: 14 }}>
-                      {t("envelope.giftLead", "Your presence is our greatest gift.")}
+                <NotchedFrame inset={10} notch={16} />
+                <div className="relative">
+                  <DrawOnView className="flex justify-center" duration={1500} style={{ ["--dt-step" as string]: "70ms", marginBottom: 14 }}>
+                    <GiftMark />
+                  </DrawOnView>
+                  <SectionTitle title={t("envelope.giftTitle", "Wedding Gift")} />
+                  {giftMessage ? (
+                    // the couple's own sentence, set in the form
+                    <p className="whitespace-pre-line" style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 21, lineHeight: 1.45, color: OLIVE, marginTop: 14, maxWidth: 420, marginInline: "auto" }}>
+                      {giftMessage}
                     </p>
-                    <div style={{ marginTop: 10, fontSize: 16, lineHeight: 1.7, color: INK, maxWidth: 400, marginInline: "auto" }}>
-                      {editable("envelope-gift-text", t("envelope.giftText", "Should you wish to give a gift, you can use the details below."), { multiline: true })}
-                    </div>
-                  </>
-                )}
-                <div style={{ marginTop: 26 }}>
-                  <GiftList giftCards={giftCards} />
+                  ) : (
+                    <>
+                      <p style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 23, lineHeight: 1.35, color: OLIVE, marginTop: 14 }}>
+                        {t("envelope.giftLead", "Your presence is our greatest gift.")}
+                      </p>
+                      <div style={{ marginTop: 10, fontSize: 16, lineHeight: 1.7, color: INK, maxWidth: 400, marginInline: "auto" }}>
+                        {editable("envelope-gift-text", t("envelope.giftText", "Should you wish to give a gift, you can use the details below."), { multiline: true })}
+                      </div>
+                    </>
+                  )}
+                  <div style={{ marginTop: 26 }}>
+                    <GiftList giftCards={giftCards} />
+                  </div>
                 </div>
               </div>
             </Reveal>
           </section>
         )}
 
-        {/* ==================== RSVP: on wine ==================== */}
+        {/* ==================== KINDLY REPLY: on olive ==================== */}
         {(wedding.rsvp_deadline || invitees.length > 0) && (
-          <section style={{ background: WINE }}>
-            <TornEdge paper={IVORY} band={WINE} seed={21} />
+          <section style={{ background: OLIVE }}>
+            <StampEdge paper={IVORY} band={OLIVE} />
             <div style={{ padding: "60px 16px 66px", backgroundImage: paperGrain(0.25) }}>
               <Reveal>
-                <div className="flex justify-center" style={{ marginBottom: 14 }}>
-                  <Heart size={20} color={BLUSH} />
+                <div className="flex justify-center" style={{ marginBottom: 12 }}>
+                  <Leaf size={22} color={GOLD_LIGHT} />
                 </div>
-                <SectionTitle kicker={t("envelope.rsvpKicker", "Kindly reply")} title={t("envelope.rsvpTitle", "Will You Join Us?")} color={ON_WINE} kickerColor={GOLD_LIGHT} />
+                <SectionTitle kicker={t("envelope.rsvpKicker", "We would love to know")} title={t("envelope.rsvpTitle", "Kindly Reply")} color={ON_OLIVE} kickerColor={GOLD_LIGHT} />
               </Reveal>
               <div
                 className="mx-auto"
@@ -1020,7 +1124,7 @@ export const EnvelopeTemplate = ({
                   maxWidth: 720,
                   marginTop: 30,
                   background: IVORY,
-                  borderRadius: 14,
+                  borderRadius: 4,
                   overflow: "hidden",
                   border: `1px solid ${GOLD_LIGHT}`,
                   boxShadow: "0 30px 60px -30px rgba(0,0,0,.5)",
@@ -1038,39 +1142,41 @@ export const EnvelopeTemplate = ({
                   submittingRsvp={submittingRsvp}
                   bgClassName="bg-transparent"
                   cardBgClassName="bg-white"
-                  accentColorClass="text-[#6b1e2b]"
-                  buttonClassName="border-[#6b1e2b] bg-[#6b1e2b] hover:bg-[#4a1320] text-[#fbf7f1]"
+                  accentColorClass="text-[#566033]"
+                  buttonClassName="border-[#566033] bg-[#566033] hover:bg-[#3f4626] text-[#faf7ef]"
                 />
               </div>
             </div>
-            <TornEdge paper={IVORY} band={WINE} flip seed={29} />
+            <StampEdge paper={IVORY} band={OLIVE} flip />
           </section>
         )}
 
         {/* ==================== CLOSING ==================== */}
         <section className="text-center" style={{ padding: "76px 24px 92px" }}>
           <Reveal>
-            <img src={bouquet} alt="" aria-hidden draggable={false} className="mx-auto pointer-events-none" style={{ width: "min(46vw, 190px)", display: "block" }} />
+            <img src={bouquet} alt="" aria-hidden draggable={false} className="mx-auto pointer-events-none" style={{ width: "min(44vw, 180px)", display: "block" }} />
           </Reveal>
           <Reveal delay={150}>
             <div style={{ marginTop: 18, fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 23, lineHeight: 1.45, color: INK }}>
-              {editable("envelope-closing", t("envelope.closing", "We hope to see you there."), { multiline: true })}
+              {editable("envelope-closing", t("envelope.closing", "Until our day, with all our love."), { multiline: true })}
             </div>
-            <p style={{ marginTop: 24, fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 16, color: MUTED }}>{t("envelope.withLove", "With love,")}</p>
-            <p style={{ fontFamily: FONT_TITLE, fontSize: "clamp(52px, 14.5vw, 74px)", lineHeight: 1.1, color: WINE, marginTop: 2 }}>
-              {groomName} <span style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: "0.38em", color: GOLD }}>&amp;</span> {brideName}
+            <p style={{ fontFamily: FONT_TITLE, fontSize: "clamp(52px, 14.5vw, 74px)", lineHeight: 1.1, color: OLIVE, marginTop: 14 }}>
+              {groomName} <span style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: "0.38em", color: GOLD_INK }}>&amp;</span> {brideName}
             </p>
             {dottedDate && (
-              <p dir="ltr" style={{ ...LABEL, fontSize: 11, letterSpacing: "0.32em", color: GOLD, marginTop: 8 }}>
+              <p dir="ltr" style={{ ...LABEL, fontSize: 11, letterSpacing: "0.32em", color: GOLD_INK, marginTop: 8 }}>
                 {dottedDate}
               </p>
             )}
           </Reveal>
         </section>
 
-        <footer style={{ background: WINE_DEEP }}>
-          <TornEdge paper={IVORY} band={WINE_DEEP} seed={37} />
-          <div style={{ padding: "26px 20px 34px", textAlign: "center", color: ON_WINE_MUTED, ...LABEL, fontSize: 9 }}>Auréa Invites</div>
+        <footer style={{ background: OLIVE_DEEP }}>
+          <StampEdge paper={IVORY} band={OLIVE_DEEP} />
+          <div className="flex items-center justify-center" style={{ padding: "26px 20px 34px", gap: 10, color: ON_OLIVE_MUTED, ...LABEL, fontSize: 9 }}>
+            <Leaf size={12} color={GOLD_LIGHT} />
+            Auréa Invites
+          </div>
           <div style={{ background: "#fff" }}>
             <TemplatePreviewFooter />
           </div>

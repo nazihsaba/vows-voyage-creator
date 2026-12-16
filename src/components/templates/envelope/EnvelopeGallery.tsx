@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { prefersReducedMotion, useInView } from "@/components/templates/reverie/ReverieEffects";
-import { Heart } from "./EnvelopeArt";
-import { ON_WINE, PAPER, WINE, paperGrain } from "./envelopeTheme";
+import { StampFrame } from "./EnvelopeArt";
+import { OLIVE_DEEP, ON_OLIVE, PAPER } from "./envelopeTheme";
 
 /**
  * Envelope Ivory gallery: the couple's photos as ivory instant prints, scattered at
@@ -32,10 +32,9 @@ const Print = ({ image, index, label, onOpen }: { image: EnvelopeGalleryImage; i
       aria-label={label}
       className="block w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b8976a]"
       style={{
-        padding: "9px 9px 34px",
-        background: `${paperGrain(0.16)}, ${PAPER}`,
-        borderRadius: 2,
-        boxShadow: "0 18px 30px -18px rgba(74,19,32,.45), 0 2px 5px rgba(74,19,32,.1)",
+        padding: 0,
+        background: "transparent",
+        border: 0,
         transform: shown ? `rotate(${tilt}deg)` : `translateY(26px) rotate(${tilt * 2.2}deg)`,
         opacity: shown ? 1 : 0,
         transition: `opacity .8s ease ${(index % 2) * 140}ms, transform 1.1s cubic-bezier(.2,.75,.2,1) ${(index % 2) * 140}ms`,
@@ -44,7 +43,19 @@ const Print = ({ image, index, label, onOpen }: { image: EnvelopeGalleryImage; i
         position: "relative",
       }}
     >
-      <span className="block overflow-hidden" style={{ aspectRatio: "4 / 5", background: "#efe5d8" }}>
+      {/* each photo printed as a stamp in a numbered series */}
+      <StampFrame
+        width="100%"
+        ratio={1.38}
+        holes={11}
+        inset={7}
+        bottomInset={19}
+        caption={
+          <span dir="ltr" style={{ fontFamily: '"Cinzel", serif', fontSize: 10, letterSpacing: "0.26em", color: OLIVE_DEEP }}>
+            N° {String(index + 1).padStart(2, "0")}
+          </span>
+        }
+      >
         <img
           src={image.image_url}
           alt={image.alt_text || ""}
@@ -52,8 +63,7 @@ const Print = ({ image, index, label, onOpen }: { image: EnvelopeGalleryImage; i
           draggable={false}
           style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: objectPosition(image), display: "block" }}
         />
-      </span>
-      <Heart size={11} color={WINE} style={{ position: "absolute", left: "50%", bottom: 12, transform: "translateX(-50%)", opacity: 0.75 }} />
+      </StampFrame>
     </button>
   );
 };
@@ -100,7 +110,7 @@ export const EnvelopeGallery = ({
           role="dialog"
           aria-modal="true"
           className="fixed inset-0 flex items-center justify-center"
-          style={{ zIndex: 80, background: "rgba(42,10,18,.95)", animation: "ev-in .35s ease both" }}
+          style={{ zIndex: 80, background: "rgba(26,30,14,.95)", animation: "ev-in .35s ease both" }}
           onClick={() => setActive(null)}
           onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
           onTouchEnd={(e) => {
@@ -130,7 +140,7 @@ export const EnvelopeGallery = ({
             aria-label={labels.close}
             onClick={() => setActive(null)}
             className="absolute flex items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e6d2ab]"
-            style={{ top: 16, right: 16, width: 42, height: 42, color: ON_WINE, border: "1px solid rgba(246,235,227,.4)" }}
+            style={{ top: 16, right: 16, width: 42, height: 42, color: ON_OLIVE, border: "1px solid rgba(244,241,228,.4)" }}
           >
             <X className="h-5 w-5" />
           </button>
@@ -144,7 +154,7 @@ export const EnvelopeGallery = ({
                   go(-1);
                 }}
                 className="absolute flex items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e6d2ab]"
-                style={{ left: 12, top: "50%", width: 42, height: 42, marginTop: -21, color: ON_WINE, border: "1px solid rgba(246,235,227,.4)" }}
+                style={{ left: 12, top: "50%", width: 42, height: 42, marginTop: -21, color: ON_OLIVE, border: "1px solid rgba(244,241,228,.4)" }}
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
@@ -156,11 +166,11 @@ export const EnvelopeGallery = ({
                   go(1);
                 }}
                 className="absolute flex items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e6d2ab]"
-                style={{ right: 12, top: "50%", width: 42, height: 42, marginTop: -21, color: ON_WINE, border: "1px solid rgba(246,235,227,.4)" }}
+                style={{ right: 12, top: "50%", width: 42, height: 42, marginTop: -21, color: ON_OLIVE, border: "1px solid rgba(244,241,228,.4)" }}
               >
                 <ChevronRight className="h-5 w-5" />
               </button>
-              <p dir="ltr" className="absolute" style={{ bottom: 18, left: 0, right: 0, textAlign: "center", color: ON_WINE, fontSize: 12, letterSpacing: "0.3em" }}>
+              <p dir="ltr" className="absolute" style={{ bottom: 18, left: 0, right: 0, textAlign: "center", color: ON_OLIVE, fontSize: 12, letterSpacing: "0.3em" }}>
                 {active + 1} / {count}
               </p>
             </>
