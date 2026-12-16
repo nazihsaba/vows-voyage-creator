@@ -1007,7 +1007,7 @@ export const ReverieTemplate = ({
                   {t("reverie.together", "Together with their families")}
                 </p>
                 <HeartTap color="#b98a7e">
-                  <div style={{ fontFamily: FONT_TITLE, fontSize: "clamp(56px, 16vw, 92px)", lineHeight: 1.04, color: HERO_INK, marginTop: 28, ...heroIn(2) }}>
+                  <div style={{ fontFamily: FONT_TITLE, fontSize: "clamp(62px, 18vw, 100px)", lineHeight: 1.04, color: HERO_INK, marginTop: 28, ...heroIn(2) }}>
                     <EditableField
                       fieldId="groom-name"
                       text={getFieldValue("groom-name", groomName)}
@@ -1019,7 +1019,7 @@ export const ReverieTemplate = ({
                     />
                   </div>
                   <div style={{ fontFamily: FONT_HEADING, fontStyle: "italic", fontSize: 22, color: GOLD, margin: "2px 0", ...heroIn(3) }}>&amp;</div>
-                  <div style={{ fontFamily: FONT_TITLE, fontSize: "clamp(56px, 16vw, 92px)", lineHeight: 1.04, color: HERO_INK, ...heroIn(4) }}>
+                  <div style={{ fontFamily: FONT_TITLE, fontSize: "clamp(62px, 18vw, 100px)", lineHeight: 1.04, color: HERO_INK, ...heroIn(4) }}>
                     <EditableField
                       fieldId="bride-name"
                       text={getFieldValue("bride-name", brideName)}
@@ -1466,7 +1466,7 @@ export const ReverieTemplate = ({
             />
           </div>
           <p style={{ marginTop: 26, fontSize: 14, color: MUTED }}>{t("reverie.withLove", "With love,")}</p>
-          <p style={{ fontFamily: FONT_TITLE, fontSize: "clamp(44px, 12vw, 64px)", lineHeight: 1.15, color: INK, marginTop: 6 }}>
+          <p style={{ fontFamily: FONT_TITLE, fontSize: "clamp(48px, 13.5vw, 70px)", lineHeight: 1.15, color: INK, marginTop: 6 }}>
             {groomName} <span style={{ fontFamily: FONT_HEADING, fontStyle: "italic", fontSize: "0.42em", color: CHAMPAGNE }}>&amp;</span> {brideName}
           </p>
           <p style={{ marginTop: 10, fontSize: 14, letterSpacing: "0.08em", color: MUTED }}>{longDate}</p>

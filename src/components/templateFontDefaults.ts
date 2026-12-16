@@ -74,7 +74,7 @@ export const TEMPLATE_FONT_DEFAULTS: Record<string, Required<TemplateFonts>> = {
   },
   // Rêverie (formerly Dentelle) — romantic lace
   "dentelle-lace": {
-    title: '"Parisienne", "Great Vibes", cursive',
+    title: '"Italianno", "Great Vibes", cursive',
     subtitle: '"Cormorant Garamond", serif',
     heading: '"Cormorant Garamond", serif',
     body: '"Jost", sans-serif',
