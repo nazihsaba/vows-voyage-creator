@@ -39,7 +39,7 @@ const sampleLocations = [
     type: "venue",
     location_name: "Villa Lumière",
     location_link: "https://maps.google.com/?q=Beirut",
-    note: "Set among old stone arches and jasmine gardens. We recommend arriving a little early to settle in before the celebration begins.",
+    note: "Dinner, toasts and dancing until late.",
     time: "20:00",
     display_order: 3,
   },

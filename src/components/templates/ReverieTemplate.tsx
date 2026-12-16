@@ -873,7 +873,7 @@ export const ReverieTemplate = ({
       time: formatTimeTo12Hour(ceremony.time) || "",
       title: t("events.ceremony"),
       place: getLocalizedValue("ceremony_location", ceremony.location_name || ""),
-      note: t("reverie.ceremonyNote", "We say “I do” surrounded by the people we love."),
+      note: ceremony.note ? getLocalizedValue("ceremony_note", ceremony.note) : "",
       icon: ceremony.icon,
       fallbackIcon: "material-symbols:church-rounded",
     });
@@ -884,7 +884,7 @@ export const ReverieTemplate = ({
       time: formatTimeTo12Hour(welcomeDrink.time) || "",
       title: t("events.welcomeDrink"),
       place: getLocalizedValue("venue_location", welcomeDrink.location_name || venue?.location_name || ""),
-      note: t("reverie.welcomeNote", "Drinks and warm hugs as the evening begins."),
+      note: welcomeDrink.note ? getLocalizedValue("welcome_drink_note", welcomeDrink.note) : "",
       icon: welcomeDrink.icon,
       fallbackIcon: "asset:cheers",
     });
@@ -895,7 +895,7 @@ export const ReverieTemplate = ({
       time: formatTimeTo12Hour(venue.time) || "",
       title: t("events.dinnerParty"),
       place: getLocalizedValue("venue_location", venue.location_name || ""),
-      note: t("reverie.venueNote", "Dinner, toasts and dancing until late."),
+      note: venue.note ? getLocalizedValue("venue_note", venue.note) : "",
       icon: venue.icon,
       fallbackIcon: "solar:confetti-bold",
     });
@@ -1078,6 +1078,11 @@ export const ReverieTemplate = ({
               tag="p"
               className="whitespace-pre-line"
             />
+            {getFieldValue("groom-family", wedding.groom_family || "").trim() && getFieldValue("bride-family", wedding.bride_family || "").trim() ? (
+              <p aria-hidden style={{ fontSize: 22, lineHeight: 1.2, color: CHAMPAGNE, margin: "2px 0" }}>
+                &amp;
+              </p>
+            ) : null}
             <EditableField
               fieldId="bride-family"
               text={formatFamily("bride_family", getFieldValue("bride-family", wedding.bride_family || ""))}
@@ -1327,18 +1332,21 @@ export const ReverieTemplate = ({
                       {e.place && (
                         <p style={{ fontFamily: FONT_HEADING, fontStyle: "italic", fontSize: 16, color: COCOA, marginTop: 4 }}>{e.place}</p>
                       )}
-                      <div style={{ fontSize: 14, lineHeight: 1.6, color: MUTED, marginTop: 4 }}>
-                        <EditableField
-                          fieldId={`dentelle-day-${e.key}-note`}
-                          text={getFieldValue(`dentelle-day-${e.key}-note`, e.note)}
-                          style={getFieldStyle(`dentelle-day-${e.key}-note`)}
-                          onUpdate={onFieldUpdate}
-                          isPreview={isPreview}
-                          multiline
-                          tag="p"
-                          className="whitespace-pre-line"
-                        />
-                      </div>
+                      {/* only the note the couple wrote for this event in the form */}
+                      {getFieldValue(`dentelle-day-${e.key}-note`, e.note).trim() ? (
+                        <div style={{ fontSize: 14, lineHeight: 1.6, color: MUTED, marginTop: 4 }}>
+                          <EditableField
+                            fieldId={`dentelle-day-${e.key}-note`}
+                            text={getFieldValue(`dentelle-day-${e.key}-note`, e.note)}
+                            style={getFieldStyle(`dentelle-day-${e.key}-note`)}
+                            onUpdate={onFieldUpdate}
+                            isPreview={isPreview}
+                            multiline
+                            tag="p"
+                            className="whitespace-pre-line"
+                          />
+                        </div>
+                      ) : null}
                     </div>
                   </>
                     )}
