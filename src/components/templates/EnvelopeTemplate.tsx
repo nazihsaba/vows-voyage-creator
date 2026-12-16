@@ -21,7 +21,7 @@ import bouquet from "@/assets/envelope/bouquet.webp";
 import lace from "@/assets/envelope/lace.webp";
 import { ChapelSketch, CurvedArrow, DinnerIcon, EnvelopeMark, Filigree, GiftMark, Heart, HeartIcon, LaceArch, LaceTrim, MusicIcon, OvalPhoto, RingsIcon, ToastIcon, TornEdge, VillaSketch } from "./envelope/EnvelopeArt";
 import { BLUSH, GOLD, GOLD_LIGHT, INK, IVORY, LINEN, MUTED, ON_WINE, ON_WINE_MUTED, PAPER, WINE, WINE_DEEP, WINE_SOFT, paperGrain, useBoxSize } from "./envelope/envelopeTheme";
-import { EnvelopeOpening, OPENING_DONE_MS } from "./envelope/EnvelopeOpening";
+import { EnvelopeOpening } from "./envelope/EnvelopeOpening";
 import { EnvelopeGallery, type EnvelopeGalleryImage } from "./envelope/EnvelopeGallery";
 
 /**
@@ -362,15 +362,23 @@ export const EnvelopeTemplate = ({
   const [opening, setOpening] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [opened, setOpened] = useState(false);
-  const openTimer = useRef<number>();
-  useEffect(() => () => window.clearTimeout(openTimer.current), []);
   const openInvitation = () => {
     if (opening) return;
     setOpening(true);
     audioRef.current?.play().catch(() => {});
-    openTimer.current = window.setTimeout(() => setOpened(true), reducedMotion ? 500 : OPENING_DONE_MS);
   };
   const reveal = useCallback(() => setRevealed(true), []);
+  const finishOpening = useCallback(() => setOpened(true), []);
+  // Who the envelope is addressed to: the guests on this link, or a warm default.
+  const guestNames = invitees.map((g) => g.name.trim()).filter(Boolean);
+  const guestName =
+    guestNames.length === 0
+      ? t("envelope.dearestGuest", "Our dearest guest")
+      : guestNames.length === 1
+        ? guestNames[0]
+        : guestNames.length === 2
+          ? `${guestNames[0]} ${t("envelope.and", "and")} ${guestNames[1]}`
+          : t("envelope.andFamily", { name: guestNames[0], defaultValue: "{{name}} & family" });
   const heroIn = (i: number, extra?: React.CSSProperties): React.CSSProperties =>
     reducedMotion
       ? { ...extra }
@@ -666,8 +674,12 @@ export const EnvelopeTemplate = ({
               kicker={t("envelope.noteFromHeart", "A note from the heart")}
               names={`${groomName} & ${brideName}`}
               dateText={dottedDate}
+              onDone={finishOpening}
               tapLabel={t("envelope.tapToOpen", "Tap to open")}
+              skipLabel={t("envelope.tapToSkip", "Tap to skip")}
               openLabel={t("envelope.openInvitation", "Open the invitation")}
+              guestLabel={t("envelope.specially", "Specially for")}
+              guestName={guestName}
               invitedLabel={t("envelope.youAreInvited", "You are invited")}
               saveDateLabel={t("envelope.saveTheDate", "Save the date")}
               heartDate={heartDate}
