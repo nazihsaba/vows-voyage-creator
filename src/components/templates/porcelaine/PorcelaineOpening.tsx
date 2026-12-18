@@ -2,24 +2,31 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import bow from "@/assets/porcelaine/bow.webp";
 import emboss from "@/assets/porcelaine/emboss.webp";
 import florals from "@/assets/porcelaine/florals.webp";
+import light from "@/assets/porcelaine/light.webp";
 import linen from "@/assets/porcelaine/linen.webp";
+import paper from "@/assets/porcelaine/paper.webp";
+import ribbon from "@/assets/porcelaine/ribbon.webp";
 import { prefersReducedMotion } from "@/components/templates/reverie/ReverieEffects";
 import { CardRules, Floret, Sprig } from "./PorcelaineArt";
 import { EVERGREEN, GOLD, GOLD_DEEP, GOLD_LIGHT, INK, MUTED, PAPER, SAGE, SAGE_SOFT, glazeGrain, seeded, useBoxSize } from "./porcelaineTheme";
 
 /**
- * Opening screen for Porcelaine: a gatefold invitation in heavy cotton paper, its doors
- * blind-embossed with a toile and a foil monogram pressed into a debossed oval, lying on
- * ivory linen in dappled sunlight. It is tied with a champagne silk ribbon and bow, with a
- * little paper tag carrying the guest's name. Tapping unties the bow, slips the ribbon away
- * and swings both doors open onto the invitation card in a puff of petals; the card then
- * lifts toward the guest and the page glows into the invitation.
+ * Opening screen for Porcelaine: a gatefold invitation in heavy deckle-edged cotton paper,
+ * its doors softly blind-embossed with a toile and a foil monogram pressed into a debossed
+ * oval, lying on ivory linen in dappled sunlight (the same leaf shadows fall across the
+ * card). It is tied with a woven champagne satin ribbon and bow, and a cotton tag carrying
+ * the guest's name hangs from the knot on a silk cord. Tapping pulls the bow loose, slides
+ * both ends of the ribbon off round the card's edges and swings the doors open onto the
+ * invitation card in a puff of petals; the card then lifts toward the guest and the page
+ * glows into the invitation.
  * A second tap skips ahead.
  */
 
 // Timeline after the tap (ms)
 const UNTIE_AT = 0;
-const DOORS_AT = 700;
+const RIBBON_SLIDE_DELAY = 260; // the bow collapses first, then the ribbon's ends slide away
+const RIBBON_SLIDE_MS = 720;
+const DOORS_AT = 1000;
 const DOORS_HALF_MS = 430; // the doors' fronts turn edge-on, then their insides fall open
 const BACKS_AT = DOORS_AT + DOORS_HALF_MS;
 const LIFT_AT = 2750;
@@ -34,7 +41,6 @@ const SUBTITLE = "var(--font-template-subtitle)";
 const BAND_Y = 0.5; // the ribbon and bow sit across the middle
 const BOW_KNOT = 0.259; // where the knot sits down the bow image (fraction of its height)
 const BOW_RATIO = 583 / 560; // bow image height / width
-const SATIN = "linear-gradient(180deg, #c9a774 0%, #dfc596 20%, #f2e3c5 42%, #ead6b1 58%, #d9be90 80%, #c8a672 100%)";
 const PAPER_FRONT = "#f6f1e7"; // the cotton stock of the gatefold doors
 // a deeper foil than GOLD_FOIL, so small pressed letters still read on ivory
 const FOIL_PRESSED = "linear-gradient(105deg, #85652f 0%, #b08c50 26%, #d6bb85 44%, #ad8a51 60%, #86662f 82%, #a6844b 100%)";
@@ -63,16 +69,36 @@ interface PorcelaineOpeningProps {
 
 const KEYFRAMES = `
 @keyframes po-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes po-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes po-arrive { from { opacity: 0; transform: translateY(30px) rotate(-3deg) scale(.96); } to { opacity: 1; transform: none; } }
 @keyframes po-breeze { from { transform: scale(1.08) translate(-1.6%, .8%); } to { transform: scale(1.1) translate(1.6%, -.8%); } }
-@keyframes po-swing { from { transform: rotate(-3.5deg); } to { transform: rotate(3deg); } }
 @keyframes po-cue { 0%, 100% { transform: scaleX(.35); opacity: .4; } 50% { transform: scaleX(1); opacity: 1; } }
 @keyframes po-drift { from { transform: translate3d(0, -10vh, 0) rotate(0deg); } to { transform: translate3d(14vw, 115vh, 0) rotate(300deg); } }
 @keyframes po-burst { 0% { opacity: 0; transform: translate(0, 0) scale(.4) rotate(0deg); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1) rotate(var(--rot)); } }
-@keyframes po-sheen { 0% { background-position: 170% 0; } 55%, 100% { background-position: -70% 0; } }
-@keyframes po-gleam { 0%, 62% { background-position: 150% 0; } 100% { background-position: -50% 0; } }
-@keyframes po-bow { from { transform: scale(1) rotate(0deg); } to { transform: scale(1.035) rotate(-.6deg); } }
+@keyframes po-bow-pull { 0% { transform: none; opacity: 1; } 22% { transform: scale(1.04, .96) rotate(1.5deg); opacity: 1; } 70% { transform: translate(3%, 2%) scale(.5, .62) rotate(-3deg); opacity: .92; } 100% { transform: translate(6%, 5%) scale(.16, .3) rotate(-6deg); opacity: 0; } }
 `;
+
+/** A deckled outline for clip-path: points walk the edges with small fibrous bites taken
+ *  out of them. Lengths in % with the bites in px, so it fits any box. `edges` picks which
+ *  sides are deckled (top, right, bottom, left); the others stay as clean cuts. */
+const deckle = (seed: number, edges: [boolean, boolean, boolean, boolean], depth = 1.3, n = [44, 60]) => {
+  const rand = seeded(seed);
+  let prev = 0;
+  const bite = () => {
+    prev = prev * 0.55 + rand() * depth * 0.9;
+    return prev.toFixed(2);
+  };
+  const pts: string[] = [];
+  const [top, right, bottom, left] = edges;
+  for (let i = 0; i <= n[0]; i++) pts.push(`${((i / n[0]) * 100).toFixed(2)}% ${top ? bite() : 0}px`);
+  for (let i = 1; i <= n[1]; i++) pts.push(`calc(100% - ${right ? bite() : 0}px) ${((i / n[1]) * 100).toFixed(2)}%`);
+  for (let i = n[0] - 1; i >= 0; i--) pts.push(`${((i / n[0]) * 100).toFixed(2)}% calc(100% - ${bottom ? bite() : 0}px)`);
+  for (let i = n[1] - 1; i >= 1; i--) pts.push(`${left ? bite() : 0}px ${((i / n[1]) * 100).toFixed(2)}%`);
+  return `polygon(${pts.join(", ")})`;
+};
+const DECKLE_LEFT_DOOR = deckle(71, [true, false, true, true]);
+const DECKLE_RIGHT_DOOR = deckle(72, [true, true, true, false]);
+const DECKLE_TAG = deckle(73, [true, true, true, true], 1.1, [36, 14]);
 
 /** Florets drifting across the linen. */
 const Drift = () => {
@@ -130,6 +156,11 @@ export const PorcelaineOpening = ({
 }: PorcelaineOpeningProps) => {
   const reduced = prefersReducedMotion();
   const [boxRef, box] = useBoxSize<HTMLDivElement>();
+  const rootRef = useRef<HTMLDivElement>(null);
+  // Where the linen (and its leaf shadows) sits relative to the card, so the same light can fall on the card.
+  const [lightBox, setLightBox] = useState<{ x: number; y: number; w: number; h: number; delay: number } | null>(null);
+  const mountedAt = useRef(0);
+  const arrived = useRef(false);
   const [step, setStep] = useState(0);
   const timers = useRef<number[]>([]);
   const started = useRef(false);
@@ -137,6 +168,39 @@ export const PorcelaineOpening = ({
   // Latest callbacks, so a parent re-render never restarts the timeline.
   const callbacks = useRef({ onReveal, onDone });
   callbacks.current = { onReveal, onDone };
+
+  useEffect(() => {
+    mountedAt.current = performance.now();
+  }, []);
+  useEffect(() => {
+    const measure = () => {
+      const root = rootRef.current;
+      const card = boxRef.current;
+      if (!root || !card) return;
+      const r = root.getBoundingClientRect();
+      const c = card.getBoundingClientRect();
+      setLightBox({
+        x: r.left - r.width * 0.04 - c.left,
+        y: r.top - r.height * 0.04 - c.top,
+        w: r.width * 1.08,
+        h: r.height * 1.08,
+        delay: (performance.now() - mountedAt.current) / 1000,
+      });
+    };
+    // the card glides in first; measure once it has settled, and again on any resize
+    const id = window.setTimeout(
+      () => {
+        arrived.current = true;
+        measure();
+      },
+      arrived.current ? 0 : 1700,
+    );
+    window.addEventListener("resize", measure);
+    return () => {
+      window.clearTimeout(id);
+      window.removeEventListener("resize", measure);
+    };
+  }, [box.w, boxRef]);
 
   const clearTimers = useCallback(() => {
     timers.current.forEach((id) => window.clearTimeout(id));
@@ -193,6 +257,9 @@ export const PorcelaineOpening = ({
   const ribbonH = Math.max(10, W * 0.062);
   const bowW = W * 0.52;
   const bowH = bowW * BOW_RATIO;
+  const tagTop = W * 0.29; // from the knot down to the tag's top edge
+  const holeY = W * 0.03; // the punched hole, below the tag's top edge
+  const holeDx = -0.4; // where the cord meets the hole, from the knot's line
   const ease = (ms: number, curve = "cubic-bezier(.5,0,.75,.4)") => (reduced ? "none" : `transform ${ms}ms ${curve}, opacity ${Math.round(ms * 0.7)}ms ease`);
 
   const burst = useMemo(() => {
@@ -231,8 +298,12 @@ export const PorcelaineOpening = ({
           transition: reduced ? "none" : `transform ${DOORS_HALF_MS}ms cubic-bezier(.55,.05,.85,.5)`,
           visibility: doorsOpen ? "hidden" : "visible",
           overflow: "hidden",
-          borderRadius: left ? "2px 0 0 2px" : "0 2px 2px 0",
-          background: `${glazeGrain(0.07)}, ${PAPER_FRONT}`,
+          clipPath: left ? DECKLE_LEFT_DOOR : DECKLE_RIGHT_DOOR,
+          // with the cotton texture multiplied in, this comes out the same tone as the embossed panel
+          backgroundColor: "#faf8f4",
+          backgroundImage: `url(${paper})`,
+          backgroundSize: "256px 256px",
+          backgroundBlendMode: "multiply",
           // the paper's cut edge catches the light; the fold reads as a fine crease
           boxShadow: left
             ? "inset 1px 1px 0 rgba(255,255,255,.95), inset -1px 0 0 rgba(96,80,54,.22)"
@@ -351,6 +422,7 @@ export const PorcelaineOpening = ({
 
   return (
     <div
+      ref={rootRef}
       role="button"
       tabIndex={0}
       aria-label={opening ? skipLabel : openLabel}
@@ -430,12 +502,12 @@ export const PorcelaineOpening = ({
             }}
           >
             <div ref={boxRef} style={{ position: "relative", width: "100%", height: H, perspective: 1300 }}>
-              {/* the invitation card inside */}
+              {/* the invitation card inside, a hair smaller than the folder so it never shows past its deckled edges */}
               <div
                 className="flex flex-col items-center justify-center text-center"
                 style={{
                   position: "absolute",
-                  inset: 0,
+                  inset: 2.5,
                   zIndex: 1,
                   overflow: "hidden",
                   borderRadius: 3,
@@ -473,30 +545,25 @@ export const PorcelaineOpening = ({
                 )}
               </div>
 
+              {/* the narrow gap where the doors meet shows only shadowed paper, never the card's lettering */}
+              <span
+                aria-hidden
+                style={{
+                  position: "absolute",
+                  left: "calc(50% - 2px)",
+                  width: 4,
+                  top: 0,
+                  bottom: 0,
+                  zIndex: 4,
+                  background: "#e4dccb",
+                  opacity: doorsTurning ? 0 : 1,
+                  transition: reduced ? "none" : "opacity .25s ease",
+                }}
+              />
               {doorBack("left")}
               {doorBack("right")}
               {doorFront("left")}
               {doorFront("right")}
-
-              {/* a slow gleam of light across the closed card */}
-              {!reduced && (
-                <span
-                  aria-hidden
-                  className="pointer-events-none"
-                  style={{
-                    position: "absolute",
-                    inset: 0,
-                    zIndex: 5,
-                    borderRadius: 3,
-                    background: "linear-gradient(115deg, rgba(255,252,240,0) 38%, rgba(255,252,240,.3) 48%, rgba(255,252,240,0) 58%)",
-                    backgroundSize: "260% 100%",
-                    mixBlendMode: "screen",
-                    opacity: doorsTurning ? 0 : 1,
-                    transition: "opacity .25s ease",
-                    animation: "po-gleam 6.5s ease-in-out 1.8s infinite",
-                  }}
-                />
-              )}
 
               {/* florets puffing out as the doors open */}
               {doorsOpen && !reduced && (
@@ -523,41 +590,61 @@ export const PorcelaineOpening = ({
                 </div>
               )}
 
-              {/* champagne silk ribbon wrapped round the card, sliding away to both sides */}
-              {[0, 1].map((i) => (
-                <div
-                  key={`ribbon${i}`}
-                  aria-hidden
-                  style={{
-                    position: "absolute",
-                    top: cy - ribbonH / 2,
-                    height: ribbonH,
-                    [i ? "right" : "left"]: -1.5,
-                    width: "calc(50% + 1.5px)",
-                    zIndex: 7,
-                    background: SATIN,
-                    boxShadow: "0 1.5px 2px rgba(90,70,30,.22), 0 4px 6px -2px rgba(90,70,30,.2)",
-                    overflow: "hidden",
-                    transform: untied ? `translateX(${i ? 75 : -75}%)` : "none",
-                    opacity: untied ? 0 : 1,
-                    transition: reduced ? "none" : "transform .6s cubic-bezier(.5,0,.75,.4) .12s, opacity .35s ease .3s",
-                  }}
-                >
-                  <span
+              {/* woven satin ribbon wrapped round the card. Untied, both ends slide off to the sides and
+                  disappear round the card's edges (the box clips them there). */}
+              <div
+                aria-hidden
+                style={{
+                  position: "absolute",
+                  left: -1.5,
+                  right: -1.5,
+                  top: cy - ribbonH / 2 - 6,
+                  height: ribbonH + 14,
+                  zIndex: 7,
+                  overflow: "hidden",
+                  pointerEvents: "none",
+                }}
+              >
+                {[0, 1].map((i) => (
+                  <div
+                    key={`ribbon${i}`}
                     style={{
                       position: "absolute",
-                      inset: 0,
-                      background: "linear-gradient(100deg, rgba(255,255,255,0) 40%, rgba(255,247,222,.7) 50%, rgba(255,255,255,0) 60%)",
-                      backgroundSize: "260% 100%",
-                      animation: reduced ? undefined : `po-sheen 4.4s ease-in-out ${i ? 0.25 : 0}s infinite`,
+                      top: 6,
+                      height: ribbonH,
+                      [i ? "right" : "left"]: 0,
+                      width: "50%",
+                      backgroundColor: "#e2c595",
+                      backgroundImage: `url(${ribbon})`,
+                      backgroundSize: `${ribbonH * (1024 / 56)}px ${ribbonH}px`,
+                      backgroundRepeat: "repeat-x",
+                      backgroundPosition: i ? `${-(W / 2 + 1.5)}px 0` : "0 0",
+                      filter: "saturate(.86)",
+                      boxShadow: "0 1.5px 2px rgba(90,70,30,.24), 0 4px 7px -3px rgba(90,70,30,.26)",
+                      transform: untied ? `translateX(${i ? 102 : -102}%)` : "none",
+                      transition: reduced ? "none" : `transform ${RIBBON_SLIDE_MS}ms cubic-bezier(.55,.02,.3,1) ${RIBBON_SLIDE_DELAY}ms`,
                     }}
                   />
-                  {/* where the ribbon turns round the card's edge */}
-                  <span style={{ position: "absolute", top: 0, bottom: 0, [i ? "right" : "left"]: 0, width: 4, background: `linear-gradient(${i ? 270 : 90}deg, rgba(110,84,40,.32), rgba(110,84,40,0))` }} />
-                </div>
-              ))}
+                ))}
+                {/* where the ribbon turns round the card's edges */}
+                {[0, 1].map((i) => (
+                  <span
+                    key={`wrap${i}`}
+                    style={{
+                      position: "absolute",
+                      top: 6,
+                      height: ribbonH,
+                      [i ? "right" : "left"]: 0,
+                      width: 5,
+                      background: `linear-gradient(${i ? 270 : 90}deg, rgba(96,70,30,.42), rgba(96,70,30,0))`,
+                      opacity: untied ? 0 : 1,
+                      transition: reduced ? "none" : `opacity .25s ease ${RIBBON_SLIDE_DELAY + 120}ms`,
+                    }}
+                  />
+                ))}
+              </div>
 
-              {/* the silk bow, lifted away when it is untied */}
+              {/* the silk bow: untying pulls its loops into the knot and it slips away */}
               <div
                 aria-hidden
                 style={{
@@ -568,9 +655,8 @@ export const PorcelaineOpening = ({
                   height: bowH,
                   zIndex: 9,
                   transformOrigin: `50% ${BOW_KNOT * 100}%`,
-                  transform: untied ? `translateY(${-W * 0.16}px) scale(.72) rotate(-9deg)` : "none",
-                  opacity: untied ? 0 : 1,
-                  transition: reduced ? "none" : "transform .62s cubic-bezier(.5,0,.7,.4), opacity .45s ease .12s",
+                  animation: untied && !reduced ? "po-bow-pull .6s cubic-bezier(.45,0,.75,.5) both" : undefined,
+                  opacity: untied && reduced ? 0 : undefined,
                   pointerEvents: "none",
                 }}
               >
@@ -582,55 +668,67 @@ export const PorcelaineOpening = ({
                     display: "block",
                     width: "100%",
                     height: "100%",
-                    transformOrigin: `50% ${BOW_KNOT * 100}%`,
-                    filter: "saturate(.86) drop-shadow(0 5px 6px rgba(90,70,30,.26)) drop-shadow(0 1px 1px rgba(90,70,30,.22))",
-                    animation: reduced || opening ? undefined : "po-bow 2.6s ease-in-out infinite alternate",
+                    filter: "saturate(.86) drop-shadow(1px 5px 5px rgba(90,70,30,.26)) drop-shadow(0 1px 1px rgba(90,70,30,.22))",
                   }}
                 />
               </div>
 
-              {/* the tag with the guest's name, hanging from the bow */}
+              {/* a cotton tag with the guest's name, tied to the bow's knot by a silk cord looped through
+                  its punched hole. It lies under the bow's tails, and slides away as the ribbon comes undone. */}
               <div
                 style={{
                   position: "absolute",
                   left: W / 2,
-                  top: cy + W * 0.03,
-                  zIndex: 10,
-                  transform: untied ? `translateY(${W * 0.3}px) rotate(14deg)` : "none",
+                  top: cy,
+                  zIndex: 8,
+                  transform: untied ? `translate(${W * 0.05}px, ${W * 0.36}px) rotate(8deg)` : "none",
                   opacity: untied ? 0 : 1,
-                  transition: ease(620),
+                  transition: reduced ? "none" : "transform .75s cubic-bezier(.5,0,.7,.45) .1s, opacity .45s ease .36s",
                 }}
               >
-                <div style={{ transformOrigin: "0 0", animation: reduced || untied ? undefined : "po-swing 3.2s ease-in-out infinite alternate" }}>
-                  <span aria-hidden style={{ position: "absolute", left: -0.5, top: 0, width: 1, height: W * 0.3, background: "linear-gradient(180deg, rgba(166,134,82,.95), rgba(190,160,110,.9))", boxShadow: "1px 1px 1px rgba(60,52,36,.12)" }} />
+                {/* the strand that passes behind the tag's top edge */}
+                <svg aria-hidden width={24} height={tagTop + 6} viewBox={`-12 0 24 ${tagTop + 6}`} style={{ position: "absolute", left: -12, top: 0, overflow: "visible", filter: "drop-shadow(1px 1.5px 1px rgba(60,52,36,.25))" }}>
+                  <path d={`M0 0 C 2 ${tagTop * 0.45}, 5 ${tagTop * 0.8}, 4.5 ${tagTop + 6}`} fill="none" stroke="#b5965f" strokeWidth={1.4} strokeLinecap="round" />
+                  <path d={`M0 0 C 2 ${tagTop * 0.45}, 5 ${tagTop * 0.8}, 4.5 ${tagTop + 6}`} fill="none" stroke="#efdcb4" strokeWidth={0.5} strokeLinecap="round" transform="translate(-.4 0)" />
+                </svg>
+                <div
+                  style={{
+                    position: "absolute",
+                    top: tagTop,
+                    left: 0,
+                    transform: "translateX(-50%) rotate(-2.2deg)",
+                    transformOrigin: "50% 0",
+                    filter: "drop-shadow(1.5px 3px 2.5px rgba(60,52,36,.3)) drop-shadow(0 .6px .6px rgba(60,52,36,.22))",
+                  }}
+                >
                   <div
                     className="text-center"
                     style={{
-                      position: "absolute",
-                      top: W * 0.285,
-                      left: 0,
-                      transform: "translateX(-50%) rotate(-2deg)",
+                      position: "relative",
                       width: "max-content",
                       minWidth: W * 0.46,
                       maxWidth: W * 0.8,
-                      padding: `${W * 0.055}px ${W * 0.055}px ${W * 0.035}px`,
-                      background: `${glazeGrain(0.08)}, linear-gradient(170deg, #fffdf8 0%, #faf6ee 100%)`,
-                      borderRadius: 2,
-                      boxShadow: "0 12px 18px -10px rgba(60,52,36,.45), 0 2px 3px -1px rgba(60,52,36,.18), inset 0 1px 0 rgba(255,255,255,.9)",
+                      padding: `${W * 0.06}px ${W * 0.06}px ${W * 0.04}px`,
+                      clipPath: DECKLE_TAG,
+                      backgroundColor: "#fcf9f3",
+                      backgroundImage: `linear-gradient(172deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 45%, rgba(110,92,62,.06) 100%), url(${paper})`,
+                      backgroundSize: "auto, 200px 200px",
+                      backgroundBlendMode: "normal, multiply",
                     }}
                   >
+                    {/* the punched hole, showing the card beneath */}
                     <span
                       aria-hidden
                       style={{
                         position: "absolute",
                         left: "50%",
-                        top: W * 0.014,
-                        width: 7,
-                        height: 7,
-                        marginLeft: -3.5,
+                        top: holeY - 3,
+                        width: 6,
+                        height: 6,
+                        marginLeft: -3,
                         borderRadius: "50%",
-                        background: "radial-gradient(circle at 50% 40%, #ebe4d6 0%, #f5f0e6 70%)",
-                        boxShadow: "0 0 0 1.4px #c4a571, 0 0 0 2px rgba(120,94,50,.35), inset 0 1px 1px rgba(96,80,54,.3)",
+                        background: "#ece5d7",
+                        boxShadow: "inset 0.6px 1.2px 1.4px rgba(60,52,36,.45)",
                       }}
                     />
                     <p style={{ fontFamily: LABEL, fontSize: 8, letterSpacing: "0.32em", textTransform: "uppercase", color: MUTED, position: "relative" }}>{guestLabel}</p>
@@ -642,13 +740,53 @@ export const PorcelaineOpening = ({
                         color: EVERGREEN,
                         marginTop: 2,
                         position: "relative",
+                        textWrap: "balance",
+                        // printed ink sits a hair into the cotton
+                        textShadow: "0 .6px 0 rgba(255,255,255,.7)",
                       }}
                     >
                       {guestName}
                     </p>
                   </div>
                 </div>
+                {/* the strand that comes down in front and goes through the hole */}
+                <svg aria-hidden width={24} height={tagTop + holeY + 2} viewBox={`-12 0 24 ${tagTop + holeY + 2}`} style={{ position: "absolute", left: -12, top: 0, overflow: "visible", filter: "drop-shadow(1px 1.5px 1px rgba(60,52,36,.28))" }}>
+                  <path d={`M0 0 C -2.5 ${tagTop * 0.5}, -2.5 ${tagTop * 0.85}, ${holeDx} ${tagTop + holeY}`} fill="none" stroke="#b5965f" strokeWidth={1.4} strokeLinecap="round" />
+                  <path d={`M0 0 C -2.5 ${tagTop * 0.5}, -2.5 ${tagTop * 0.85}, ${holeDx} ${tagTop + holeY}`} fill="none" stroke="#f1e0bc" strokeWidth={0.5} strokeLinecap="round" transform="translate(-.4 0)" />
+                </svg>
               </div>
+
+              {/* the same leaf-dappled daylight that lies on the linen, falling across the closed card */}
+              {lightBox && !reduced && (
+                <span
+                  aria-hidden
+                  className="pointer-events-none"
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    zIndex: 12,
+                    overflow: "hidden",
+                    mixBlendMode: "multiply",
+                    animation: "po-fade .9s ease both",
+                  }}
+                >
+                  <span style={{ position: "absolute", inset: 0, opacity: doorsTurning ? 0 : 0.82, transition: "opacity .3s ease" }}>
+                    <span
+                      style={{
+                        position: "absolute",
+                        left: lightBox.x,
+                        top: lightBox.y,
+                        width: lightBox.w,
+                        height: lightBox.h,
+                        backgroundImage: `url(${light})`,
+                        backgroundSize: "cover",
+                        backgroundPosition: "center",
+                        animation: `po-breeze 14s ease-in-out -${lightBox.delay.toFixed(3)}s infinite alternate`,
+                      }}
+                    />
+                  </span>
+                </span>
+              )}
             </div>
           </div>
         </div>
