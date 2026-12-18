@@ -8,9 +8,9 @@ import { BLUSH, GOLD, GOLD_LIGHT, INK, ON_WINE, PAPER, WINE, WINE_DEEP, linerPat
 
 /**
  * Opening screen for Envelope Ivory, on wine silk under a warm spotlight with gold
- * sparkles and drifting rose petals. The ivory envelope has a lace-scalloped flap with
- * gold foil lines and is tied with a wine satin ribbon under its wax seal; the guest's
- * name sits beneath it. Tapping slips the ribbon off, cracks the seal, swings the flap
+ * sparkles and drifting rose petals. The ivory envelope is plain heavy paper with a
+ * gilt-edged pointed flap, its folded back flaps catching the light, and is wrapped in a
+ * wine satin ribbon held by a wax seal; the guest's name sits beneath it. Tapping slips the ribbon off, cracks the seal, swings the flap
  * back onto its wine liner and lifts the contents out (the bouquet, the couple's oval
  * photo, the "you are invited" card and a heart date card) in a little burst of gold.
  * Then a soft ivory glow carries the guest into the invitation. A second tap skips ahead.
@@ -34,7 +34,7 @@ const MONOGRAM = "var(--font-template-monogram)";
 
 const ENVELOPE_PAPER = `${paperGrain(0.2)}, linear-gradient(162deg, #fffaf3 0%, #f6ecdf 55%, #efe2d1 100%)`;
 const LINER = `${linerPattern()}, linear-gradient(180deg, #7d2534 0%, #5a1624 100%)`;
-const SATIN = "linear-gradient(180deg, #3f0f1a 0%, #7d2534 22%, #a24b58 42%, #7d2534 60%, #551522 100%)";
+const SATIN = "linear-gradient(180deg, #4a1320 0%, #742131 16%, #9c4250 38%, #8a3142 54%, #6a1d2b 78%, #45111d 100%)";
 const IVORY_GLOW = "radial-gradient(circle at 50% 50%, rgba(251,247,241,.97) 0%, rgba(251,247,241,.78) 42%, rgba(251,247,241,.2) 80%, rgba(251,247,241,0) 100%)";
 
 const LEFT_HALF = "polygon(0 0, 53% 0, 47% 22%, 55% 41%, 46% 60%, 54% 79%, 49% 100%, 0 100%)";
@@ -64,7 +64,6 @@ interface EnvelopeOpeningProps {
 }
 
 const KEYFRAMES = `
-@keyframes ev-breathe { 0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: .55; } 50% { transform: translate(-50%, -50%) scale(1.16); opacity: 0; } }
 @keyframes ev-float { from { transform: translateY(0) rotate(0deg); } to { transform: translateY(-7px) rotate(.6deg); } }
 @keyframes ev-cue { 0%, 100% { transform: scaleX(.35); opacity: .4; } 50% { transform: scaleX(1); opacity: 1; } }
 @keyframes ev-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
@@ -80,56 +79,25 @@ const KEYFRAMES = `
 @keyframes ev-burst { 0% { opacity: 0; transform: translate(0, 0) scale(.5); } 18% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1); } }
 `;
 
-/** Points along the flap's two lace edges (corners left out, tip once). */
-const flapPoints = (w: number, fh: number, up: boolean) => {
-  const len = Math.hypot(w / 2, fh);
-  const n = Math.max(6, Math.round(len / 10.5));
-  const pts: Array<[number, number]> = [];
-  for (let i = 1; i <= n; i++) {
-    const t = i / n;
-    pts.push([(t * w) / 2, up ? fh - t * fh : t * fh]);
-  }
-  for (let i = n - 1; i >= 1; i--) {
-    const t = i / n;
-    pts.push([w - (t * w) / 2, up ? fh - t * fh : t * fh]);
-  }
-  return pts;
-};
-
-/** The flap in ivory paper with a scalloped lace edge and two gold foil lines. */
-const LaceFlap = ({ w, fh, up = false }: { w: number; fh: number; up?: boolean }) => {
+/** The flap: ivory paper cut to a softly rounded point, its edges gilded. */
+const Flap = ({ w, fh, up = false }: { w: number; fh: number; up?: boolean }) => {
   const id = `ev-flap-${useId().replace(/:/g, "")}`;
-  const pts = useMemo(() => flapPoints(w, fh, up), [w, fh, up]);
-  const tri = up ? `M0 ${fh} L${w / 2} 0 L${w} ${fh} Z` : `M0 0 L${w / 2} ${fh} L${w} 0 Z`;
-  const foil = (s: number) =>
-    up
-      ? `M${w / 2 - (s * w) / 2} ${fh} L${w / 2} ${fh - s * fh} L${w / 2 + (s * w) / 2} ${fh}`
-      : `M${w / 2 - (s * w) / 2} 0 L${w / 2} ${s * fh} L${w / 2 + (s * w) / 2} 0`;
+  const k = 0.9; // where the straight edges give way to the rounded tip
+  const y = (v: number) => (up ? fh - v : v);
+  const edge = `M0 ${y(0)} L${(k * w) / 2} ${y(k * fh)} Q${w / 2} ${y(fh * 1.035)} ${w - (k * w) / 2} ${y(k * fh)} L${w} ${y(0)}`;
   return (
-    <svg
-      aria-hidden
-      width={w}
-      height={fh}
-      style={{ position: "absolute", left: 0, top: 0, overflow: "visible", filter: "drop-shadow(0 2px 2px rgba(74,19,32,.22))" }}
-    >
+    <svg aria-hidden width={w} height={fh} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
       <defs>
         <linearGradient id={id} x1="0" y1={up ? "1" : "0"} x2="0" y2={up ? "0" : "1"}>
-          <stop offset="0" stopColor="#fdf7ee" />
-          <stop offset="1" stopColor="#efe2d0" />
+          <stop offset="0" stopColor="#fdf8f0" />
+          <stop offset=".72" stopColor="#f7eee2" />
+          <stop offset="1" stopColor="#f0e4d4" />
         </linearGradient>
       </defs>
-      {pts.map(([x, y], i) => (
-        <circle key={`o${i}`} cx={x} cy={y} r={5.5} fill="none" stroke={GOLD} strokeOpacity={0.8} strokeWidth={0.7} />
-      ))}
-      {pts.map(([x, y], i) => (
-        <circle key={`f${i}`} cx={x} cy={y} r={5.1} fill="#f2e6d6" />
-      ))}
-      <path d={tri} fill={`url(#${id})`} />
-      {pts.map(([x, y], i) => (
-        <circle key={`e${i}`} cx={x} cy={y} r={1.25} fill="#e6d7c4" stroke={GOLD} strokeWidth={0.45} strokeOpacity={0.85} />
-      ))}
-      <path d={foil(up ? 0.93 : 0.87)} fill="none" stroke={GOLD} strokeWidth={1} strokeOpacity={0.9} />
-      <path d={foil(up ? 0.9 : 0.82)} fill="none" stroke={GOLD} strokeWidth={0.5} strokeOpacity={0.7} />
+      <path d={`${edge} Z`} fill={`url(#${id})`} />
+      {/* the cut edge catching the light, then a fine gilt edge */}
+      <path d={edge} fill="none" stroke="rgba(255,251,244,.9)" strokeWidth={0.8} strokeLinejoin="round" transform={`translate(0 ${up ? 1.3 : -1.3})`} />
+      <path d={edge} fill="none" stroke={GOLD} strokeWidth={1.1} strokeLinejoin="round" />
     </svg>
   );
 };
@@ -339,6 +307,30 @@ export const EnvelopeOpening = ({
   const hw = W * 0.31;
   const ribbonH = Math.max(12, H * 0.078);
 
+  // The wax seal pressed with the couple's initials
+  const sealFace = (
+    <>
+      <img src={waxSeal} alt="" draggable={false} style={{ width: "100%", height: "100%", display: "block" }} />
+      <span
+        className="flex items-center justify-center"
+        dir="ltr"
+        style={{
+          position: "absolute",
+          inset: 0,
+          fontFamily: MONOGRAM,
+          fontSize: W * 0.062,
+          color: "#4c0e1a",
+          letterSpacing: "0.04em",
+          textShadow: "0 1px 0 rgba(255,206,206,.26), 0 -1px 1px rgba(0,0,0,.5)",
+        }}
+      >
+        {initials[0]}
+        <span style={{ fontSize: "0.55em", margin: "0 0.12em", opacity: 0.9 }}>&amp;</span>
+        {initials[1]}
+      </span>
+    </>
+  );
+
   // Gold dust and petals bursting out as the envelope opens
   const burst = useMemo(() => {
     const rand = seeded(9);
@@ -352,11 +344,10 @@ export const EnvelopeOpening = ({
     }));
   }, []);
 
-  // the inset gold foil line around the pocket, following its V
-  const inset = 8;
+  // the pocket's V opening, and the apex of the bottom flap folded over the side flaps
   const vY = H * 0.53;
-  const slope = vY / (W / 2);
-  const pocketFoil = `M${inset} ${inset * slope + inset * 1.2} L${W / 2} ${vY + inset * 0.2} L${W - inset} ${inset * slope + inset * 1.2} V${H - inset} H${inset} Z`;
+  const apexY = H * 0.5;
+  const POCKET = "polygon(0 0, 50% 53%, 100% 0, 100% 100%, 0 100%)";
 
   // The envelope sits a little below the middle of the screen and settles lower as its contents rise.
   const envelopeTop = risen ? "calc(53svh + 10px)" : "calc(44svh + 10px)";
@@ -475,7 +466,7 @@ export const EnvelopeOpening = ({
                 }}
               />
 
-              {/* top flap, closed: lace-edged ivory, hinged on the top edge. It lifts toward the viewer... */}
+              {/* top flap, closed: gilt-edged ivory, hinged on the top edge. It lifts toward the viewer... */}
               <div
                 aria-hidden
                 style={{
@@ -491,7 +482,7 @@ export const EnvelopeOpening = ({
                   visibility: flapBehind ? "hidden" : "visible",
                 }}
               >
-                <LaceFlap w={W} fh={FH} />
+                <Flap w={W} fh={FH} />
                 <div style={{ position: "absolute", inset: 0, background: paperGrain(0.16), clipPath: "polygon(0 0, 100% 0, 50% 100%)" }} />
               </div>
               {/* ...and settles back above the envelope, showing its wine liner */}
@@ -510,7 +501,7 @@ export const EnvelopeOpening = ({
                   visibility: flapBehind ? "visible" : "hidden",
                 }}
               >
-                <LaceFlap w={W} fh={FH} up />
+                <Flap w={W} fh={FH} up />
                 <div style={{ position: "absolute", inset: 0, background: LINER, clipPath: "polygon(50% 13%, 93.5% 100%, 6.5% 100%)" }} />
               </div>
 
@@ -524,7 +515,7 @@ export const EnvelopeOpening = ({
                   left: 0,
                   top: 0,
                   width: "100%",
-                  height: "62%",
+                  height: "59%",
                   zIndex: 4,
                   pointerEvents: "none",
                   opacity: flapUp ? 0 : 1,
@@ -536,7 +527,7 @@ export const EnvelopeOpening = ({
                     <feGaussianBlur stdDeviation="1.6" />
                   </filter>
                 </defs>
-                <path d="M0 2 L50 99 L100 2" fill="none" stroke="rgba(74,19,32,.26)" strokeWidth="2.6" filter="url(#ev-flap-shadow)" />
+                <path d="M0 2.5 L50 99 L100 2.5" fill="none" stroke="rgba(74,19,32,.34)" strokeWidth="3" filter="url(#ev-flap-shadow)" />
               </svg>
 
               {/* gold dust and petals bursting out as it opens */}
@@ -672,7 +663,7 @@ export const EnvelopeOpening = ({
                 })}
               </div>
 
-              {/* the front pocket, with an inset gold foil line */}
+              {/* the back of the envelope: side flaps a shade darker, the bottom flap folded over them */}
               <div
                 aria-hidden
                 style={{
@@ -681,14 +672,28 @@ export const EnvelopeOpening = ({
                   zIndex: 4,
                   borderRadius: 3,
                   background: ENVELOPE_PAPER,
-                  clipPath: "polygon(0 0, 50% 53%, 100% 0, 100% 100%, 0 100%)",
+                  clipPath: POCKET,
+                  boxShadow: "inset 0 1px 0 rgba(255,255,255,.7)",
                 }}
               />
-              <svg aria-hidden width={W} height={H} style={{ position: "absolute", left: 0, top: 0, zIndex: 4, pointerEvents: "none" }}>
-                <path d={`M0 0.5 L${W / 2} ${vY} L${W} 0.5`} fill="none" stroke="rgba(74,19,32,.16)" strokeWidth="1.2" />
-                <path d={`M0 ${H} L${W * 0.41} ${H * 0.585} M${W} ${H} L${W * 0.59} ${H * 0.585}`} fill="none" stroke="rgba(110,78,60,.14)" strokeWidth="1" />
-                <path d={pocketFoil} fill="none" stroke={GOLD} strokeWidth="0.9" strokeOpacity="0.75" strokeLinejoin="round" />
+              <svg aria-hidden width={W} height={H} style={{ position: "absolute", left: 0, top: 0, zIndex: 4, pointerEvents: "none", clipPath: POCKET }}>
+                <defs>
+                  <filter id="ev-fold-shadow" x="-5%" y="-10%" width="110%" height="120%">
+                    <feGaussianBlur stdDeviation="2.2" />
+                  </filter>
+                  <linearGradient id="ev-bottom-flap" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stopColor="#fbf4ea" />
+                    <stop offset="1" stopColor="#f2e7d8" />
+                  </linearGradient>
+                </defs>
+                <path d={`M0 0 L${W / 2} ${vY} L0 ${H} Z`} fill="rgba(120,84,60,.045)" />
+                <path d={`M${W} 0 L${W / 2} ${vY} L${W} ${H} Z`} fill="rgba(120,84,60,.075)" />
+                <path d={`M-4 ${H + 2} L${W / 2} ${apexY} L${W + 4} ${H + 2}`} fill="none" stroke="rgba(74,19,32,.3)" strokeWidth="3.4" filter="url(#ev-fold-shadow)" />
+                <path d={`M0 ${H} L${W / 2} ${apexY} L${W} ${H} Z`} fill="url(#ev-bottom-flap)" />
+                <path d={`M0 ${H} L${W / 2} ${apexY} L${W} ${H}`} fill="none" stroke="rgba(255,252,246,.95)" strokeWidth="0.9" strokeLinejoin="round" />
+                <path d={`M0.5 0.5 L${W / 2} ${vY} L${W - 0.5} 0.5`} fill="none" stroke="rgba(74,19,32,.16)" strokeWidth="1.2" />
               </svg>
+              <div aria-hidden style={{ position: "absolute", inset: 0, zIndex: 4, background: paperGrain(0.16), clipPath: "polygon(0 100%, 50% 50%, 100% 100%)", pointerEvents: "none" }} />
 
               {/* wine satin ribbon, slipping off to both sides when tapped */}
               {[0, 1].map((i) => (
@@ -699,20 +704,17 @@ export const EnvelopeOpening = ({
                     position: "absolute",
                     top: H * SEAL_Y - ribbonH / 2,
                     height: ribbonH,
-                    [i ? "right" : "left"]: -7,
-                    width: "calc(50% + 7px)",
+                    [i ? "right" : "left"]: -1.5,
+                    width: "calc(50% + 1.5px)",
                     zIndex: 6,
                     background: SATIN,
-                    borderRadius: i ? "0 2px 2px 0" : "2px 0 0 2px",
-                    boxShadow: "0 3px 5px -2px rgba(14,2,5,.45)",
+                    boxShadow: "0 1.5px 2px rgba(30,6,12,.35), 0 4px 7px -3px rgba(30,6,12,.4)",
                     overflow: "hidden",
                     transform: ribbonOff ? `translateX(${i ? 70 : -70}%)` : "none",
                     opacity: ribbonOff ? 0 : 1,
                     transition: reduced ? "none" : "transform .6s cubic-bezier(.5,0,.75,.4), opacity .35s ease .22s",
                   }}
                 >
-                  <span style={{ position: "absolute", left: 0, right: 0, top: 2, borderTop: `1px dashed ${GOLD_LIGHT}`, opacity: 0.55 }} />
-                  <span style={{ position: "absolute", left: 0, right: 0, bottom: 2, borderTop: `1px dashed ${GOLD_LIGHT}`, opacity: 0.55 }} />
                   <span
                     style={{
                       position: "absolute",
@@ -723,60 +725,26 @@ export const EnvelopeOpening = ({
                     }}
                   />
                   {/* the end that wraps round the envelope's edge */}
-                  <span style={{ position: "absolute", top: 0, bottom: 0, [i ? "right" : "left"]: 0, width: 7, background: "rgba(30,6,12,.45)" }} />
+                  <span style={{ position: "absolute", top: 0, bottom: 0, [i ? "right" : "left"]: 0, width: 4, background: `linear-gradient(${i ? 270 : 90}deg, rgba(30,6,12,.5), rgba(30,6,12,0))` }} />
                 </div>
               ))}
-              {/* two ribbon tails under the seal */}
-              {[-1, 1].map((side) => (
-                <div
-                  key={`tail${side}`}
-                  aria-hidden
-                  style={{
-                    position: "absolute",
-                    left: "50%",
-                    top: H * SEAL_Y,
-                    width: ribbonH * 0.95,
-                    height: H * 0.44,
-                    marginLeft: -(ribbonH * 0.95) / 2,
-                    zIndex: 6,
-                    transformOrigin: "50% 0",
-                    transform: `rotate(${side * 26}deg) ${ribbonOff ? "translateY(34px)" : ""}`,
-                    opacity: ribbonOff ? 0 : 1,
-                    transition: reduced ? "none" : "transform .55s cubic-bezier(.5,0,.75,.4), opacity .35s ease .1s",
-                    background: "linear-gradient(90deg, #4a1320 0%, #8c3a47 45%, #6b1e2b 70%, #4a1320 100%)",
-                    clipPath: "polygon(0 0, 100% 0, 100% 100%, 50% 86%, 0 100%)",
-                  }}
-                />
-              ))}
-
-              {/* wax seal with the couple's initials, cracking in two */}
+              {/* wax seal with the couple's initials: whole while closed, cracking in two when opened */}
               <div
                 style={{
                   position: "absolute",
                   left: "50%",
                   top: `${SEAL_Y * 100}%`,
-                  width: W * 0.27,
-                  height: W * 0.27,
+                  width: W * 0.25,
+                  height: W * 0.25,
                   transform: "translate(-50%, -50%)",
                   zIndex: 7,
                   pointerEvents: "none",
+                  filter: "drop-shadow(0 4px 5px rgba(14,2,5,.42)) drop-shadow(0 1px 1px rgba(14,2,5,.35))",
                 }}
               >
-                {!opening && !reduced && (
-                  <span
-                    aria-hidden
-                    style={{
-                      position: "absolute",
-                      left: "50%",
-                      top: "50%",
-                      width: "100%",
-                      height: "100%",
-                      borderRadius: "50%",
-                      boxShadow: "0 0 0 2px rgba(230,210,171,.55)",
-                      animation: "ev-breathe 2.6s ease-out infinite",
-                    }}
-                  />
-                )}
+                <div aria-hidden style={{ position: "absolute", inset: 0, visibility: sealOff ? "hidden" : "visible" }}>
+                  {sealFace}
+                </div>
                 {[LEFT_HALF, RIGHT_HALF].map((clip, i) => (
                   <div
                     key={clip}
@@ -785,30 +753,13 @@ export const EnvelopeOpening = ({
                       position: "absolute",
                       inset: 0,
                       clipPath: clip,
-                      filter: "drop-shadow(0 6px 7px rgba(14,2,5,.45))",
+                      visibility: sealOff ? "visible" : "hidden",
                       opacity: sealOff ? 0 : 1,
                       transform: sealOff ? `translate(${i ? 22 : -22}px, 44px) rotate(${i ? 28 : -28}deg)` : "none",
                       transition: reduced ? "none" : "transform .7s cubic-bezier(.5,0,.75,.35), opacity .38s ease .12s",
                     }}
                   >
-                    <img src={waxSeal} alt="" draggable={false} style={{ width: "100%", height: "100%", display: "block" }} />
-                    <span
-                      className="flex items-center justify-center"
-                      dir="ltr"
-                      style={{
-                        position: "absolute",
-                        inset: 0,
-                        fontFamily: MONOGRAM,
-                        fontSize: W * 0.068,
-                        color: "#4c0e1a",
-                        letterSpacing: "0.04em",
-                        textShadow: "0 1px 0 rgba(255,214,214,.28), 0 -1px 1px rgba(0,0,0,.5)",
-                      }}
-                    >
-                      {initials[0]}
-                      <span style={{ fontSize: "0.55em", margin: "0 0.12em", opacity: 0.9 }}>&amp;</span>
-                      {initials[1]}
-                    </span>
+                    {sealFace}
                   </div>
                 ))}
                 {/* a gleam of light passing over the wax */}
