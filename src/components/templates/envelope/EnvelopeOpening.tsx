@@ -10,7 +10,7 @@ import { BLUSH, GOLD, GOLD_LIGHT, INK, ON_WINE, PAPER, WINE, WINE_DEEP, linerPat
  * Opening screen for Envelope Ivory, on wine silk under a warm spotlight with gold
  * sparkles and drifting rose petals. The ivory envelope is plain heavy paper with a
  * gilt-edged pointed flap, its folded back flaps catching the light, and is wrapped in a
- * wine satin ribbon held by a wax seal; the guest's name sits beneath it. Tapping slips the ribbon off, cracks the seal, swings the flap
+ * wine satin ribbon held by a wax seal; the guest's name sits beneath it. Tapping slips the ribbon off, lifts the seal away whole, swings the flap
  * back onto its wine liner and lifts the contents out (the bouquet, the couple's oval
  * photo, the "you are invited" card and a heart date card) in a little burst of gold.
  * Then a soft ivory glow carries the guest into the invitation. A second tap skips ahead.
@@ -19,7 +19,7 @@ import { BLUSH, GOLD, GOLD_LIGHT, INK, ON_WINE, PAPER, WINE, WINE_DEEP, linerPat
 // Timeline after the tap (ms)
 const RIBBON_AT = 0;
 const SEAL_AT = 380;
-const FLAP_AT = 680;
+const FLAP_AT = 760;
 const FLAP_HALF_MS = 420; // each half of the flap's swing
 const FLAP_BEHIND_AT = FLAP_AT + FLAP_HALF_MS; // upright: from here the flap is drawn above the envelope, behind the contents
 const RISE_AT = 1380;
@@ -37,8 +37,6 @@ const LINER = `${linerPattern()}, linear-gradient(180deg, #7d2534 0%, #5a1624 10
 const SATIN = "linear-gradient(180deg, #4a1320 0%, #742131 16%, #9c4250 38%, #8a3142 54%, #6a1d2b 78%, #45111d 100%)";
 const IVORY_GLOW = "radial-gradient(circle at 50% 50%, rgba(251,247,241,.97) 0%, rgba(251,247,241,.78) 42%, rgba(251,247,241,.2) 80%, rgba(251,247,241,0) 100%)";
 
-const LEFT_HALF = "polygon(0 0, 53% 0, 47% 22%, 55% 41%, 46% 60%, 54% 79%, 49% 100%, 0 100%)";
-const RIGHT_HALF = "polygon(53% 0, 100% 0, 100% 100%, 49% 100%, 54% 79%, 46% 60%, 55% 41%, 47% 22%)";
 
 const SEAL_Y = 0.57; // the seal (and the ribbon) sit at the flap's tip
 const FLAP_H = 0.58;
@@ -76,6 +74,7 @@ const KEYFRAMES = `
 @keyframes ev-flutter { from { transform: rotate3d(1, .35, .2, 0deg); } to { transform: rotate3d(1, .35, .2, 360deg); } }
 @keyframes ev-sway { from { transform: translateX(-22px) rotate(-25deg); } to { transform: translateX(22px) rotate(25deg); } }
 @keyframes ev-glow { 0%, 100% { opacity: .7; transform: translate(-50%, -50%) scale(1); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); } }
+@keyframes ev-seal-lift { 0% { transform: none; opacity: 1; } 32% { transform: translateY(-9%) scale(1.13) rotate(-3deg); opacity: 1; } 100% { transform: translateY(-150%) scale(1.04) rotate(-12deg); opacity: 0; } }
 @keyframes ev-burst { 0% { opacity: 0; transform: translate(0, 0) scale(.5); } 18% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1); } }
 `;
 
@@ -728,7 +727,8 @@ export const EnvelopeOpening = ({
                   <span style={{ position: "absolute", top: 0, bottom: 0, [i ? "right" : "left"]: 0, width: 4, background: `linear-gradient(${i ? 270 : 90}deg, rgba(30,6,12,.5), rgba(30,6,12,0))` }} />
                 </div>
               ))}
-              {/* wax seal with the couple's initials: whole while closed, cracking in two when opened */}
+              {/* wax seal with the couple's initials. Opening lifts it off whole: it rises toward the
+                  guest, its shadow deepening, then floats up and fades as the flap opens. */}
               <div
                 style={{
                   position: "absolute",
@@ -739,29 +739,22 @@ export const EnvelopeOpening = ({
                   transform: "translate(-50%, -50%)",
                   zIndex: 7,
                   pointerEvents: "none",
-                  filter: "drop-shadow(0 4px 5px rgba(14,2,5,.42)) drop-shadow(0 1px 1px rgba(14,2,5,.35))",
                 }}
               >
-                <div aria-hidden style={{ position: "absolute", inset: 0, visibility: sealOff ? "hidden" : "visible" }}>
+                <div
+                  aria-hidden
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    filter: sealOff
+                      ? "drop-shadow(0 16px 14px rgba(14,2,5,.34)) drop-shadow(0 3px 3px rgba(14,2,5,.22))"
+                      : "drop-shadow(0 4px 5px rgba(14,2,5,.42)) drop-shadow(0 1px 1px rgba(14,2,5,.35))",
+                    transition: reduced ? "none" : "filter .3s ease",
+                    animation: sealOff && !reduced ? "ev-seal-lift .95s cubic-bezier(.45,0,.55,1) both" : undefined,
+                  }}
+                >
                   {sealFace}
                 </div>
-                {[LEFT_HALF, RIGHT_HALF].map((clip, i) => (
-                  <div
-                    key={clip}
-                    aria-hidden
-                    style={{
-                      position: "absolute",
-                      inset: 0,
-                      clipPath: clip,
-                      visibility: sealOff ? "visible" : "hidden",
-                      opacity: sealOff ? 0 : 1,
-                      transform: sealOff ? `translate(${i ? 22 : -22}px, 44px) rotate(${i ? 28 : -28}deg)` : "none",
-                      transition: reduced ? "none" : "transform .7s cubic-bezier(.5,0,.75,.35), opacity .38s ease .12s",
-                    }}
-                  >
-                    {sealFace}
-                  </div>
-                ))}
                 {/* a gleam of light passing over the wax */}
                 {!reduced && (
                   <span
