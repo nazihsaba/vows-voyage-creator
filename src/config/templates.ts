@@ -683,6 +683,43 @@ export const templates: Template[] = [
       animations: true,
     },
   },
+  {
+    id: 'porcelaine-blue',
+    name: 'Porcelaine',
+    category: 'elegant',
+    description: 'Blue-and-white porcelain stationery: a painted gatefold tied with a cobalt bow and the guest’s name tag opens onto the invitation card, followed by a letter on cobalt, the countdown on painted plates, our story, the programme, Delft-tile venue cards, moments, gifts and RSVP.',
+    thumbnail: '/placeholder.svg',
+    isPremium: true,
+    isPopular: false,
+    component: 'PorcelaineTemplate',
+    sections: [
+      { id: 'hero', enabled: true, order: 1, customizable: true },
+      { id: 'countdown', enabled: true, order: 2, customizable: true },
+      { id: 'story', enabled: true, order: 3, customizable: true },
+      { id: 'details', enabled: true, order: 4, customizable: true },
+      { id: 'location', enabled: true, order: 5, customizable: true },
+      { id: 'gallery', enabled: true, order: 6, customizable: true },
+      { id: 'gifts', enabled: true, order: 7, customizable: true },
+      { id: 'rsvp', enabled: true, order: 8, customizable: true },
+    ],
+    style: {
+      layout: 'single-page',
+      spacing: 'spacious',
+      fontPrimary: 'Parisienne',
+      fontSecondary: 'Cormorant Garamond',
+      headingSize: 'xl',
+      colorScheme: {
+        primary: '#1f4f8f',
+        secondary: '#6587ba',
+        accent: '#f1f5fa',
+        background: '#fbfbf9',
+        text: '#1c2636',
+      },
+      borderRadius: 'sm',
+      shadows: 'soft',
+      animations: true,
+    },
+  },
 ];
 
 export const templateConfig: TemplateConfig = {

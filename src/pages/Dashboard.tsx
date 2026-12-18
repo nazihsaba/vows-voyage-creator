@@ -49,6 +49,8 @@ import EtoilePreview from "@/components/templates/EtoilePreview";
 import TresorPreview from "@/components/templates/TresorPreview";
 import ReveriePreview from "@/components/templates/ReveriePreview";
 import EnvelopePreview from "@/components/templates/EnvelopePreview";
+import PorcelainePreview from "@/components/templates/PorcelainePreview";
+import porcelaineCover from "@/assets/porcelaine/cover.webp";
 import BookingCalendar from "@/components/BookingCalendar";
 import PrintedCardsIllustration from "@/components/PrintedCardsIllustration";
 import { PHYSICAL_CARDS_CALENDLY_URL } from "@/config/booking";
@@ -250,6 +252,23 @@ const Dashboard = () => {
         { icon: Sparkles, text: "Envelope Opening" },
         { icon: Mail, text: "Letter & Our Story" },
         { icon: Clock, text: "Countdown & Timeline" },
+        { icon: MapPin, text: "Venue & Directions" },
+        { icon: Images, text: "Our Moments" },
+        { icon: GiftIcon, text: "Gifts & RSVP" },
+        { icon: Music, text: "Background Music" },
+      ],
+    },
+    {
+      id: "porcelaine-blue",
+      name: "Porcelaine",
+      price: 100,
+      description: "Blue-and-white porcelain: untie the bow and the painted gatefold opens onto your invitation card",
+      image: porcelaineCover,
+      features: [
+        { icon: Sparkles, text: "Gatefold & Bow Opening" },
+        { icon: Heart, text: "Guest Name Tag" },
+        { icon: Mail, text: "Letter & Our Story" },
+        { icon: Clock, text: "Countdown & Programme" },
         { icon: MapPin, text: "Venue & Directions" },
         { icon: Images, text: "Our Moments" },
         { icon: GiftIcon, text: "Gifts & RSVP" },
@@ -613,6 +632,7 @@ const Dashboard = () => {
                           "tresor-swipe": "/dashboard/tresor-form",
                           "dentelle-lace": "/dashboard/reverie-form",
                           "envelope-ivory": "/dashboard/envelope-form",
+                          "porcelaine-blue": "/dashboard/porcelaine-form",
                         };
                         const route = routeMap[template.id] || "/dashboard/create";
                         navigate(`${route}?eventType=weddings&template=${template.id}`);
@@ -658,6 +678,7 @@ const Dashboard = () => {
             {showPreview === "tresor-swipe" && <TresorPreview />}
             {showPreview === "dentelle-lace" && <ReveriePreview />}
             {showPreview === "envelope-ivory" && <EnvelopePreview />}
+            {showPreview === "porcelaine-blue" && <PorcelainePreview />}
             {engagementPreviewDesign && (
               <EngagementInvite
                 wedding={{

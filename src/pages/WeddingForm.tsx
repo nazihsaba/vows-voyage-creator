@@ -457,9 +457,10 @@ const WeddingForm = () => {
     template === "etoile-carousel" ||
     template === "tresor-swipe" ||
     template === "dentelle-lace" ||
-    template === "envelope-ivory";
-  // Rêverie's and Envelope Ivory's "Our Moments" galleries are optional: the section only appears when photos are added.
-  const galleryRequired = template !== "dentelle-lace" && template !== "envelope-ivory";
+    template === "envelope-ivory" ||
+    template === "porcelaine-blue";
+  // Rêverie's, Envelope Ivory's and Porcelaine's "Our Moments" galleries are optional: the section only appears when photos are added.
+  const galleryRequired = template !== "dentelle-lace" && template !== "envelope-ivory" && template !== "porcelaine-blue";
 
   useEffect(() => {
     if (id) {
@@ -1006,7 +1007,8 @@ const WeddingForm = () => {
     const isEtoileTemplate = template === "etoile-carousel";
     const isTresorTemplate = template === "tresor-swipe";
     const isReverieTemplate = template === "dentelle-lace";
-    const isEnvelopeTemplate = template === "envelope-ivory";
+    // Envelope Ivory and Porcelaine fall back to the first gallery photo, so the main photo is optional.
+    const isEnvelopeTemplate = template === "envelope-ivory" || template === "porcelaine-blue";
     if (!isVideoTemplate && !isEtoileTemplate && !isTresorTemplate && !isReverieTemplate && !isEnvelopeTemplate && !isAuraTemplate && !imageFile && !formData.main_picture_url) {
       toast({
         title: "Main photo required",
@@ -1315,6 +1317,7 @@ const WeddingForm = () => {
         "tresor-swipe",
         "dentelle-lace",
         "envelope-ivory",
+        "porcelaine-blue",
       ];
       if (galleryTemplates.includes(formData.template_type) && galleryFiles.length > 0) {
         // Get the highest image_order to append new images
@@ -2050,7 +2053,7 @@ const WeddingForm = () => {
                 <div className="space-y-2">
                   <Label htmlFor="main_picture">
                     Main Wedding Photo
-                    {template === "envelope-ivory" ? (
+                    {template === "envelope-ivory" || template === "porcelaine-blue" ? (
                       <span className="text-muted-foreground font-normal"> (optional)</span>
                     ) : (
                       !isAuraTemplate && <span className="text-foreground"> *</span>
@@ -2059,6 +2062,11 @@ const WeddingForm = () => {
                   {template === "envelope-ivory" && (
                     <p className="text-xs text-muted-foreground">
                       Shown in the oval frame that rises out of the envelope and in &ldquo;Our Story&rdquo;. Without it, the first gallery photo is used.
+                    </p>
+                  )}
+                  {template === "porcelaine-blue" && (
+                    <p className="text-xs text-muted-foreground">
+                      Shown in the porcelain plate in &ldquo;Our Story&rdquo;. Without it, the first gallery photo is used.
                     </p>
                   )}
                   <div className="flex flex-col gap-4">

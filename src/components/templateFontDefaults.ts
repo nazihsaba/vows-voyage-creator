@@ -90,6 +90,15 @@ export const TEMPLATE_FONT_DEFAULTS: Record<string, Required<TemplateFonts>> = {
     monogram: '"Cinzel", serif',
     countdown: '"Cormorant Garamond", serif',
   },
+  // Porcelaine — blue-and-white porcelain stationery
+  "porcelaine-blue": {
+    title: '"Parisienne", "Great Vibes", cursive',
+    subtitle: '"Cormorant Garamond", serif',
+    heading: '"Parisienne", "Great Vibes", cursive',
+    body: '"Cormorant Garamond", serif',
+    monogram: '"Cormorant Garamond", serif',
+    countdown: '"Cormorant Garamond", serif',
+  },
   // Théâtre — cinematic burgundy opera
   "theatre-opera": {
     title: '"Cormorant Garamond", serif',
