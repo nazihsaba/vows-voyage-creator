@@ -262,7 +262,7 @@ const Dashboard = () => {
       id: "porcelaine-blue",
       name: "Porcelaine",
       price: 100,
-      description: "Blue-and-white porcelain: untie the bow and the painted gatefold opens onto your invitation card",
+      description: "Celadon porcelain & champagne gold: untie the silk bow and the toile gatefold opens onto your invitation card",
       image: porcelaineCover,
       features: [
         { icon: Sparkles, text: "Gatefold & Bow Opening" },

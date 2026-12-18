@@ -1,62 +1,17 @@
-import { useId, useMemo } from "react";
-import { COBALT, COBALT_DEEP, COBALT_SOFT, GILT, GLOSS, MIST, glazeGrain } from "./porcelaineTheme";
+import { useMemo } from "react";
+import { GLOSS, GOLD, SAGE, SAGE_MIST, SAGE_SOFT, glazeGrain } from "./porcelaineTheme";
 
-/** A band of hand-painted tiles: corner quarter-circles that meet into rings, a four-petal flower in each tile. */
-export const TileBand = ({ size = 30, edge = COBALT_DEEP }: { size?: number; edge?: string }) => {
-  const id = `po-tile-${useId().replace(/:/g, "")}`;
-  const s = size;
-  return (
-    <svg aria-hidden width="100%" height={s + 8} style={{ display: "block" }}>
-      <defs>
-        <pattern id={id} x="0" y="4" width={s} height={s} patternUnits="userSpaceOnUse">
-          <rect width={s} height={s} fill="#f7f9fc" />
-          {[
-            [0, 0],
-            [s, 0],
-            [0, s],
-            [s, s],
-          ].map(([cx, cy]) => (
-            <g key={`${cx}-${cy}`}>
-              <circle cx={cx} cy={cy} r={s * 0.3} fill={COBALT} />
-              <circle cx={cx} cy={cy} r={s * 0.19} fill="#f7f9fc" />
-              <circle cx={cx} cy={cy} r={s * 0.09} fill={COBALT_SOFT} />
-            </g>
-          ))}
-          <g transform={`translate(${s / 2} ${s / 2})`}>
-            {[0, 90, 180, 270].map((r) => (
-              <ellipse key={r} cx="0" cy={-s * 0.15} rx={s * 0.075} ry={s * 0.14} fill={COBALT_SOFT} transform={`rotate(${r})`} />
-            ))}
-            {[45, 135, 225, 315].map((r) => (
-              <circle key={r} cx="0" cy={-s * 0.2} r={s * 0.025} fill={COBALT} transform={`rotate(${r})`} />
-            ))}
-            <circle r={s * 0.055} fill={COBALT} />
-          </g>
-          <rect width={s} height={s} fill="none" stroke={MIST} strokeWidth="0.6" />
-        </pattern>
-      </defs>
-      <rect x="0" y="0" width="100%" height="3" fill={edge} />
-      <rect x="0" y="4" width="100%" height={s} fill={`url(#${id})`} />
-      <rect x="0" y={s + 5} width="100%" height="3" fill={edge} />
-    </svg>
-  );
-};
-
-/** A row of plate-rim scallops in `color`, bulging up (top of a band) or down (bottom of a band). */
-export const Scallops = ({ color, down = false, r = 11, dots }: { color: string; down?: boolean; r?: number; dots?: string }) => {
-  const id = `po-scallop-${useId().replace(/:/g, "")}`;
-  const w = r * 2;
-  return (
-    <svg aria-hidden width="100%" height={r} style={{ display: "block", marginBottom: down ? 0 : -1, marginTop: down ? -1 : 0 }}>
-      <defs>
-        <pattern id={id} x="0" y="0" width={w} height={r} patternUnits="userSpaceOnUse">
-          {down ? <path d={`M0 0 A ${r} ${r} 0 0 0 ${w} 0 Z`} fill={color} /> : <path d={`M0 ${r} A ${r} ${r} 0 0 1 ${w} ${r} Z`} fill={color} />}
-          {dots && <circle cx={r} cy={down ? r * 0.38 : r * 0.62} r={1.3} fill={dots} />}
-        </pattern>
-      </defs>
-      <rect width="100%" height={r} fill={`url(#${id})`} />
-    </svg>
-  );
-};
+/** A gilt hairline divider: two fine rules either side of a small lozenge. */
+export const GiltRule = ({ width = 160, color = GOLD }: { width?: number; color?: string }) => (
+  <svg aria-hidden width={width} height={12} viewBox="0 0 160 12" fill="none" style={{ display: "block" }}>
+    <path d="M2 6 H66" stroke={color} strokeWidth="0.8" />
+    <path d="M94 6 H158" stroke={color} strokeWidth="0.8" />
+    <path d="M80 1.2 L84.8 6 L80 10.8 L75.2 6 Z" stroke={color} strokeWidth="0.9" />
+    <circle cx="80" cy="6" r="1.4" fill={color} />
+    <circle cx="70.5" cy="6" r="1.1" fill={color} />
+    <circle cx="89.5" cy="6" r="1.1" fill={color} />
+  </svg>
+);
 
 /** Outline of a scalloped plate rim (n bumps) in a 100×100 box. */
 const rimPath = (n: number, rOuter: number, depth: number) => {
@@ -70,17 +25,33 @@ const rimPath = (n: number, rOuter: number, depth: number) => {
   return `M${pts.join(" L")} Z`;
 };
 
-/** The painted rim of a plate: a scalloped gilt edge, a beaded cobalt band and a fine inner ring. */
-const PlateRim = ({ beads = 36 }: { beads?: number }) => {
+/** The painted rim of a plate: a scalloped gilt edge, a garland of sage leaves and fine gold rings. */
+const PlateRim = ({ leaves = 40 }: { leaves?: number }) => {
   const rim = useMemo(() => rimPath(18, 49, 1.6), []);
-  const circ = 2 * Math.PI * 43.5;
+  const garland = useMemo(
+    () =>
+      Array.from({ length: leaves }, (_, i) => {
+        const a = (i / leaves) * Math.PI * 2;
+        const deg = (a * 180) / Math.PI;
+        return { x: 50 + 43.6 * Math.cos(a), y: 50 + 43.6 * Math.sin(a), rot: deg + 90 + (i % 2 ? 38 : -38), dark: i % 2 === 0 };
+      }),
+    [leaves],
+  );
   return (
     <svg aria-hidden viewBox="0 0 100 100" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible" }}>
-      <path d={rim} fill="none" stroke={GILT} strokeWidth="0.7" />
-      <circle cx="50" cy="50" r="43.5" fill="none" stroke={COBALT} strokeWidth="4.2" strokeDasharray={`${circ / beads - 1.1} 1.1`} opacity="0.92" />
-      <circle cx="50" cy="50" r="43.5" fill="none" stroke="#f8fafd" strokeWidth="0.7" strokeDasharray={`0.1 ${circ / beads - 0.1}`} strokeLinecap="round" />
-      <circle cx="50" cy="50" r="40" fill="none" stroke={COBALT_SOFT} strokeWidth="0.45" />
-      <circle cx="50" cy="50" r="38.6" fill="none" stroke={COBALT_SOFT} strokeWidth="0.25" opacity="0.8" />
+      <path d={rim} fill="none" stroke={GOLD} strokeWidth="0.8" />
+      <circle cx="50" cy="50" r="46.6" fill="none" stroke={GOLD} strokeWidth="0.35" opacity="0.8" />
+      <circle cx="50" cy="50" r="43.6" fill="none" stroke={SAGE_SOFT} strokeWidth="0.3" opacity="0.9" />
+      {garland.map((l, i) => (
+        <ellipse key={i} cx={l.x} cy={l.y} rx="1.75" ry="0.72" fill={l.dark ? SAGE : SAGE_SOFT} opacity={l.dark ? 0.72 : 0.9} transform={`rotate(${l.rot} ${l.x} ${l.y})`} />
+      ))}
+      {garland
+        .filter((_, i) => i % 5 === 0)
+        .map((l, i) => (
+          <circle key={`g${i}`} cx={l.x} cy={l.y} r="0.75" fill={GOLD} />
+        ))}
+      <circle cx="50" cy="50" r="40.2" fill="none" stroke={GOLD} strokeWidth="0.55" />
+      <circle cx="50" cy="50" r="38.9" fill="none" stroke={GOLD} strokeWidth="0.25" opacity="0.7" />
     </svg>
   );
 };
@@ -94,7 +65,7 @@ export const Plate = ({ size, children }: { size: number | string; children?: Re
       height: size,
       borderRadius: "50%",
       background: GLOSS,
-      boxShadow: "0 16px 26px -16px rgba(20,50,92,.5), 0 2px 4px rgba(20,50,92,.08), inset 0 -3px 8px rgba(20,50,92,.06)",
+      boxShadow: "0 18px 28px -18px rgba(60,52,36,.45), 0 2px 4px rgba(60,52,36,.07), inset 0 -3px 8px rgba(120,104,72,.07)",
     }}
   >
     <PlateRim />
@@ -113,18 +84,18 @@ export const PlatePhoto = ({ src, position = "50% 50%", size, alt = "" }: { src:
       height: size,
       borderRadius: "50%",
       background: GLOSS,
-      boxShadow: "0 26px 40px -22px rgba(20,50,92,.55), 0 2px 6px rgba(20,50,92,.1)",
+      boxShadow: "0 28px 44px -24px rgba(60,52,36,.5), 0 2px 6px rgba(60,52,36,.08)",
     }}
   >
-    <PlateRim beads={44} />
-    <div style={{ position: "absolute", inset: "21%", borderRadius: "50%", overflow: "hidden", background: MIST, boxShadow: "inset 0 0 0 1px rgba(31,79,143,.25)" }}>
+    <PlateRim leaves={52} />
+    <div style={{ position: "absolute", inset: "21%", borderRadius: "50%", overflow: "hidden", background: SAGE_MIST, boxShadow: `inset 0 0 0 1px rgba(179,148,96,.5)` }}>
       <img src={src} alt={alt} draggable={false} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: position, display: "block" }} />
     </div>
   </div>
 );
 
-/** A Delft-style tile: cobalt border, curled corner ornaments and a ringed medallion holding the drawing. */
-export const DelftTile = ({ children }: { children: React.ReactNode }) => {
+/** A glazed square tile: double gilt border, sage corner curls and a gold-ringed medallion holding the drawing. */
+export const PorcelainTile = ({ children }: { children: React.ReactNode }) => {
   const corner = "M2 2 C 2 13, 7 18, 15 18 C 11 14, 11 9, 15 7 C 18 6, 20 9, 18 11 M2 2 C 13 2, 18 7, 18 15 C 14 11, 9 11, 7 15 C 6 18, 9 20, 11 18";
   return (
     <div
@@ -132,32 +103,32 @@ export const DelftTile = ({ children }: { children: React.ReactNode }) => {
         position: "relative",
         width: "100%",
         aspectRatio: "1 / 1",
-        background: `${glazeGrain(0.12)}, ${GLOSS}`,
-        borderRadius: 6,
-        boxShadow: "0 24px 38px -26px rgba(20,50,92,.6), 0 1px 3px rgba(20,50,92,.12)",
+        background: `${glazeGrain(0.1)}, ${GLOSS}`,
+        borderRadius: 4,
+        boxShadow: "0 26px 40px -28px rgba(60,52,36,.55), 0 1px 3px rgba(60,52,36,.1)",
       }}
     >
       <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}>
-        <rect x="3.2" y="3.2" width="93.6" height="93.6" rx="1.4" fill="none" stroke={COBALT} strokeWidth="1.1" vectorEffect="non-scaling-stroke" />
-        <rect x="5.4" y="5.4" width="89.2" height="89.2" fill="none" stroke={COBALT_SOFT} strokeWidth="0.5" vectorEffect="non-scaling-stroke" />
+        <rect x="3.2" y="3.2" width="93.6" height="93.6" rx="1" fill="none" stroke={GOLD} strokeWidth="1" vectorEffect="non-scaling-stroke" />
+        <rect x="5.2" y="5.2" width="89.6" height="89.6" fill="none" stroke={GOLD} strokeWidth="0.5" opacity="0.7" vectorEffect="non-scaling-stroke" />
       </svg>
       {[0, 90, 180, 270].map((r) => (
         <svg
           key={r}
           aria-hidden
           viewBox="0 0 22 22"
-          width="15%"
+          width="13%"
           style={{
             position: "absolute",
-            top: r === 0 || r === 90 ? "6.5%" : undefined,
-            bottom: r === 180 || r === 270 ? "6.5%" : undefined,
-            left: r === 0 || r === 270 ? "6.5%" : undefined,
-            right: r === 90 || r === 180 ? "6.5%" : undefined,
+            top: r === 0 || r === 90 ? "7%" : undefined,
+            bottom: r === 180 || r === 270 ? "7%" : undefined,
+            left: r === 0 || r === 270 ? "7%" : undefined,
+            right: r === 90 || r === 180 ? "7%" : undefined,
             transform: `rotate(${r}deg)`,
           }}
         >
-          <path d={corner} fill="none" stroke={COBALT} strokeWidth="1.2" strokeLinecap="round" />
-          <circle cx="3.2" cy="3.2" r="1.6" fill={COBALT} />
+          <path d={corner} fill="none" stroke={SAGE} strokeWidth="1" strokeLinecap="round" opacity="0.85" />
+          <circle cx="3.2" cy="3.2" r="1.5" fill={GOLD} />
         </svg>
       ))}
       <div
@@ -166,9 +137,9 @@ export const DelftTile = ({ children }: { children: React.ReactNode }) => {
           position: "absolute",
           inset: "16%",
           borderRadius: "50%",
-          border: `1.5px solid ${COBALT}`,
-          boxShadow: `0 0 0 4px rgba(255,255,255,.9), 0 0 0 5px ${COBALT_SOFT}`,
-          color: COBALT,
+          border: `1px solid ${GOLD}`,
+          boxShadow: `0 0 0 4px rgba(255,253,249,.9), 0 0 0 4.6px ${SAGE_SOFT}`,
+          color: SAGE,
         }}
       >
         {children}
@@ -177,8 +148,8 @@ export const DelftTile = ({ children }: { children: React.ReactNode }) => {
   );
 };
 
-/** A brushed divider: a fine line with a small four-petal flower and two leaves (drawn with pathLength for DrawOnView). */
-export const Sprig = ({ width = 200, color = COBALT }: { width?: number; color?: string }) => (
+/** A fine divider: a line with a small four-petal flower and two leaves (drawn with pathLength for DrawOnView). */
+export const Sprig = ({ width = 200, color = GOLD }: { width?: number; color?: string }) => (
   <svg aria-hidden width={width} height={22} viewBox="0 0 200 22" fill="none" stroke={color} strokeWidth="1" strokeLinecap="round">
     <path pathLength={1} d="M10 11 H78" opacity="0.7" />
     <path pathLength={1} d="M122 11 H190" opacity="0.7" />
@@ -191,8 +162,8 @@ export const Sprig = ({ width = 200, color = COBALT }: { width?: number; color?:
   </svg>
 );
 
-/** A small hydrangea floret (four petals). */
-export const Floret = ({ size = 12, color = COBALT_SOFT, center = "#ffffff" }: { size?: number; color?: string; center?: string }) => (
+/** A small four-petal floret. */
+export const Floret = ({ size = 12, color = GOLD, center = "#fffdf9" }: { size?: number; color?: string; center?: string }) => (
   <svg aria-hidden width={size} height={size} viewBox="0 0 20 20" style={{ display: "block" }}>
     {[0, 90, 180, 270].map((r) => (
       <path key={r} d="M10 10 C 6 7, 6.5 2, 10 1.5 C 13.5 2, 14 7, 10 10 Z" fill={color} transform={`rotate(${r + 45} 10 10)`} />
@@ -201,10 +172,10 @@ export const Floret = ({ size = 12, color = COBALT_SOFT, center = "#ffffff" }: {
   </svg>
 );
 
-/** The double cobalt rule round an invitation card (absolutely placed in a relative card). */
+/** The double gilt rule round an invitation card (absolutely placed in a relative card). */
 export const CardRules = ({ inset = 8, gap = 4 }: { inset?: number; gap?: number }) => (
   <>
-    <span aria-hidden className="pointer-events-none" style={{ position: "absolute", inset, border: `1.4px solid ${COBALT}`, borderRadius: 2 }} />
-    <span aria-hidden className="pointer-events-none" style={{ position: "absolute", inset: inset + gap, border: `0.6px solid ${COBALT_SOFT}` }} />
+    <span aria-hidden className="pointer-events-none" style={{ position: "absolute", inset, border: `1.1px solid ${GOLD}`, borderRadius: 2 }} />
+    <span aria-hidden className="pointer-events-none" style={{ position: "absolute", inset: inset + gap, border: `0.6px solid ${GOLD}`, opacity: 0.7 }} />
   </>
 );

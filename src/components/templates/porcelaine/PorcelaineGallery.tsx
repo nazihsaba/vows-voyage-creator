@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { prefersReducedMotion, useInView } from "@/components/templates/reverie/ReverieEffects";
-import { COBALT, COBALT_SOFT, MIST, ON_COBALT, PORCELAIN } from "./porcelaineTheme";
+import { GOLD, GOLD_LIGHT, ON_DARK, PAPER, SAGE_MIST } from "./porcelaineTheme";
 
 /**
  * Porcelaine gallery: the couple's photos in arched porcelain frames with a fine cobalt
@@ -28,13 +28,13 @@ const Frame = ({ image, index, wide, label, onOpen }: { image: PorcelaineGallery
       type="button"
       onClick={onOpen}
       aria-label={label}
-      className="block w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6587ba]"
+      className="block w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b39460]"
       style={{
         gridColumn: wide ? "1 / -1" : undefined,
         padding: 7,
-        background: PORCELAIN,
+        background: PAPER,
         borderRadius: radius,
-        boxShadow: `0 0 0 1px ${COBALT_SOFT}, 0 22px 34px -22px rgba(20,50,92,.55)`,
+        boxShadow: `0 0 0 1px ${GOLD}, 0 24px 36px -24px rgba(60,52,36,.5)`,
         transform: shown ? "none" : "translateY(28px)",
         opacity: shown ? 1 : 0,
         transition: `opacity .8s ease ${(index % 2) * 130}ms, transform 1s cubic-bezier(.2,.75,.2,1) ${(index % 2) * 130}ms`,
@@ -43,7 +43,7 @@ const Frame = ({ image, index, wide, label, onOpen }: { image: PorcelaineGallery
     >
       <span
         className="block overflow-hidden"
-        style={{ aspectRatio: wide ? "4 / 3" : "3 / 4", background: MIST, borderRadius: radius, boxShadow: `inset 0 0 0 1px ${COBALT}` }}
+        style={{ aspectRatio: wide ? "4 / 3" : "3 / 4", background: SAGE_MIST, borderRadius: radius, boxShadow: `inset 0 0 0 1px rgba(179,148,96,.6)` }}
       >
         <img
           src={image.image_url}
@@ -85,7 +85,7 @@ export const PorcelaineGallery = ({
     };
   }, [active, go]);
 
-  const roundButton: React.CSSProperties = { width: 42, height: 42, color: ON_COBALT, border: "1px solid rgba(243,246,251,.4)" };
+  const roundButton: React.CSSProperties = { width: 42, height: 42, color: ON_DARK, border: "1px solid rgba(227,210,168,.5)" };
 
   return (
     <>
@@ -107,7 +107,7 @@ export const PorcelaineGallery = ({
           role="dialog"
           aria-modal="true"
           className="fixed inset-0 flex items-center justify-center"
-          style={{ zIndex: 80, background: "rgba(11,26,49,.96)", animation: "po-fade .35s ease both" }}
+          style={{ zIndex: 80, background: "rgba(28,36,30,.96)", animation: "po-fade .35s ease both" }}
           onClick={() => setActive(null)}
           onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
           onTouchEnd={(e) => {
@@ -126,8 +126,8 @@ export const PorcelaineGallery = ({
               maxWidth: "92vw",
               maxHeight: "82svh",
               objectFit: "contain",
-              border: `6px solid ${PORCELAIN}`,
-              outline: `1px solid ${COBALT_SOFT}`,
+              border: `6px solid ${PAPER}`,
+              outline: `1px solid ${GOLD_LIGHT}`,
               outlineOffset: -10,
               boxShadow: "0 30px 60px rgba(0,0,0,.45)",
               animation: "po-fade .45s ease both",
@@ -137,7 +137,7 @@ export const PorcelaineGallery = ({
             type="button"
             aria-label={labels.close}
             onClick={() => setActive(null)}
-            className="absolute flex items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c6d3e6]"
+            className="absolute flex items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e3d2a8]"
             style={{ top: 16, right: 16, ...roundButton }}
           >
             <X className="h-5 w-5" />
@@ -151,7 +151,7 @@ export const PorcelaineGallery = ({
                   e.stopPropagation();
                   go(-1);
                 }}
-                className="absolute flex items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c6d3e6]"
+                className="absolute flex items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e3d2a8]"
                 style={{ left: 12, top: "50%", marginTop: -21, ...roundButton }}
               >
                 <ChevronLeft className="h-5 w-5" />
@@ -163,12 +163,12 @@ export const PorcelaineGallery = ({
                   e.stopPropagation();
                   go(1);
                 }}
-                className="absolute flex items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c6d3e6]"
+                className="absolute flex items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e3d2a8]"
                 style={{ right: 12, top: "50%", marginTop: -21, ...roundButton }}
               >
                 <ChevronRight className="h-5 w-5" />
               </button>
-              <p dir="ltr" className="absolute" style={{ bottom: 18, left: 0, right: 0, textAlign: "center", color: ON_COBALT, fontSize: 12, letterSpacing: "0.3em" }}>
+              <p dir="ltr" className="absolute" style={{ bottom: 18, left: 0, right: 0, textAlign: "center", color: ON_DARK, fontSize: 12, letterSpacing: "0.3em" }}>
                 {active + 1} / {count}
               </p>
             </>

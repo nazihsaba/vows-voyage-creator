@@ -4,15 +4,15 @@ import florals from "@/assets/porcelaine/florals.webp";
 import linen from "@/assets/porcelaine/linen.webp";
 import { prefersReducedMotion } from "@/components/templates/reverie/ReverieEffects";
 import { CardRules, Floret, Sprig } from "./PorcelaineArt";
-import { COBALT, COBALT_DEEP, COBALT_SOFT, INK, MUTED, PORCELAIN, glazeGrain, seeded, useBoxSize } from "./porcelaineTheme";
+import { EVERGREEN, GOLD, GOLD_DEEP, GOLD_LIGHT, INK, MUTED, PAPER, SAGE, SAGE_SOFT, glazeGrain, seeded, useBoxSize } from "./porcelaineTheme";
 
 /**
- * Opening screen for Porcelaine: a gatefold invitation painted in blue-and-white
- * porcelain, lying on white linen in dappled sunlight. It is held shut by a vellum band
- * and a cobalt satin bow, with a little tag carrying the guest's name. Tapping unties the
+ * Opening screen for Porcelaine: a gatefold invitation printed with a celadon toile and
+ * framed in gold, lying on ivory linen in dappled sunlight. It is held shut by a vellum band
+ * and a champagne silk bow, with a little tag carrying the guest's name. Tapping unties the
  * bow, slips the band off and swings both doors open onto the invitation card in a puff of
- * hydrangea florets; the card then lifts toward the guest and the page glows into the
- * invitation. A second tap skips ahead.
+ * florets; the card then lifts toward the guest and the page glows into the invitation.
+ * A second tap skips ahead.
  */
 
 // Timeline after the tap (ms)
@@ -31,9 +31,9 @@ const TITLE = "var(--font-template-title)";
 const SUBTITLE = "var(--font-template-subtitle)";
 
 const BAND_Y = 0.6; // the band, ribbon and bow sit a little below the middle
-const SATIN = "linear-gradient(180deg, #0f2a50 0%, #2b5fa4 30%, #5683c2 46%, #2a5b9d 62%, #12305a 100%)";
-const SATIN_SIDE = "linear-gradient(90deg, #12305a 0%, #2d62a8 40%, #5683c2 52%, #1f4f8f 75%, #12305a 100%)";
-const GLOW = "radial-gradient(circle at 50% 50%, rgba(251,251,249,.98) 0%, rgba(251,251,249,.85) 45%, rgba(251,251,249,.35) 85%, rgba(251,251,249,.1) 100%)";
+const SATIN = "linear-gradient(180deg, #84663a 0%, #c6a56b 26%, #f2e3bb 45%, #cdae75 60%, #7c5f33 100%)";
+const SATIN_SIDE = "linear-gradient(90deg, #7c5f33 0%, #c2a066 38%, #f0e0b6 52%, #b8955a 74%, #7c5f33 100%)";
+const GLOW = "radial-gradient(circle at 50% 50%, rgba(251,248,242,.98) 0%, rgba(251,248,242,.86) 45%, rgba(251,248,242,.38) 85%, rgba(251,248,242,.1) 100%)";
 
 interface PorcelaineOpeningProps {
   opening: boolean;
@@ -65,6 +65,7 @@ const KEYFRAMES = `
 @keyframes po-drift { from { transform: translate3d(0, -10vh, 0) rotate(0deg); } to { transform: translate3d(14vw, 115vh, 0) rotate(300deg); } }
 @keyframes po-burst { 0% { opacity: 0; transform: translate(0, 0) scale(.4) rotate(0deg); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1) rotate(var(--rot)); } }
 @keyframes po-sheen { 0% { background-position: 170% 0; } 55%, 100% { background-position: -70% 0; } }
+@keyframes po-gleam { 0%, 62% { background-position: 150% 0; } 100% { background-position: -50% 0; } }
 @keyframes po-breathe { 0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: .6; } 50% { transform: translate(-50%, -50%) scale(1.25); opacity: 0; } }
 `;
 
@@ -78,7 +79,7 @@ const Drift = () => {
       dur: 15 + rand() * 10,
       delay: -rand() * 25,
       opacity: 0.5 + rand() * 0.35,
-      tone: i % 3 === 0 ? "#ffffff" : i % 3 === 1 ? "#a9bfdf" : "#7d9ccb",
+      tone: i % 3 === 0 ? PAPER : i % 3 === 1 ? GOLD_LIGHT : SAGE_SOFT,
     }));
   }, []);
   return (
@@ -91,11 +92,11 @@ const Drift = () => {
             top: 0,
             left: `${p.left}%`,
             opacity: p.opacity,
-            filter: "drop-shadow(0 3px 3px rgba(20,50,92,.18))",
+            filter: "drop-shadow(0 3px 3px rgba(60,52,36,.16))",
             animation: `po-drift ${p.dur}s linear ${p.delay}s infinite`,
           }}
         >
-          <Floret size={p.size} color={p.tone} center={p.tone === "#ffffff" ? "#a9bfdf" : "#ffffff"} />
+          <Floret size={p.size} color={p.tone} center={p.tone === PAPER ? GOLD_LIGHT : PAPER} />
         </span>
       ))}
     </div>
@@ -204,12 +205,12 @@ export const PorcelaineOpening = ({
         rot: `${Math.round((rand() - 0.5) * 360)}deg`,
         delay: rand() * 500,
         size: 8 + rand() * 9,
-        tone: i % 3 === 0 ? "#ffffff" : i % 3 === 1 ? "#a9bfdf" : "#6f90c4",
+        tone: i % 3 === 0 ? PAPER : i % 3 === 1 ? GOLD_LIGHT : SAGE_SOFT,
       };
     });
   }, []);
 
-  /** One door of the gatefold: outside painted in porcelain, inside plain with a floral spray. */
+  /** One door of the gatefold: outside printed with the toile, inside plain with a floral spray. */
   const doorFront = (side: "left" | "right") => {
     const left = side === "left";
     return (
@@ -228,11 +229,11 @@ export const PorcelaineOpening = ({
           visibility: doorsOpen ? "hidden" : "visible",
           overflow: "hidden",
           borderRadius: left ? "3px 0 0 3px" : "0 3px 3px 0",
-          backgroundColor: "#f6f8fb",
+          backgroundColor: "#f8f5ee",
           backgroundImage: `url(${china})`,
           backgroundSize: `${H}px ${H}px`,
           backgroundPosition: left ? `0 0` : `${-W / 2}px 0`,
-          boxShadow: left ? "inset -1px 0 0 rgba(20,50,92,.25)" : "inset 1px 0 0 rgba(255,255,255,.9)",
+          boxShadow: left ? "inset -1px 0 0 rgba(60,52,36,.22)" : "inset 1px 0 0 rgba(255,253,249,.9)",
         }}
       >
         {/* a glazed sheen and a soft shade toward the fold in the middle */}
@@ -241,11 +242,11 @@ export const PorcelaineOpening = ({
             position: "absolute",
             inset: 0,
             background: left
-              ? "linear-gradient(90deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 40%, rgba(20,50,92,0) 80%, rgba(20,50,92,.16) 100%)"
-              : "linear-gradient(270deg, rgba(255,255,255,.18) 0%, rgba(255,255,255,0) 40%, rgba(20,50,92,0) 82%, rgba(20,50,92,.1) 100%)",
+              ? "linear-gradient(90deg, rgba(255,253,249,.28) 0%, rgba(255,253,249,0) 40%, rgba(60,52,36,0) 80%, rgba(60,52,36,.14) 100%)"
+              : "linear-gradient(270deg, rgba(255,253,249,.22) 0%, rgba(255,253,249,0) 40%, rgba(60,52,36,0) 82%, rgba(60,52,36,.09) 100%)",
           }}
         />
-        {/* a white border inside the edge, like the rim left unpainted on a tile */}
+        {/* a gilt frame inside the edge, haloed in ivory so it reads on the toile */}
         <span
           style={{
             position: "absolute",
@@ -253,10 +254,10 @@ export const PorcelaineOpening = ({
             bottom: W * 0.035,
             [side]: W * 0.035,
             [left ? "right" : "left"]: -2,
-            borderTop: "1.5px solid rgba(255,255,255,.92)",
-            borderBottom: "1.5px solid rgba(255,255,255,.92)",
-            [left ? "borderLeft" : "borderRight"]: "1.5px solid rgba(255,255,255,.92)",
-            boxShadow: "0 0 0 1px rgba(31,79,143,.35)",
+            borderTop: `1.2px solid ${GOLD}`,
+            borderBottom: `1.2px solid ${GOLD}`,
+            [left ? "borderLeft" : "borderRight"]: `1.2px solid ${GOLD}`,
+            boxShadow: "0 0 0 2.5px rgba(255,253,249,.82), inset 0 0 0 2.5px rgba(255,253,249,.82)",
           }}
         />
         {/* the couple's initials in a cartouche, split by the fold */}
@@ -269,14 +270,14 @@ export const PorcelaineOpening = ({
             width: W * 0.32,
             height: W * 0.4,
             borderRadius: "50%",
-            background: `${glazeGrain(0.1)}, ${PORCELAIN}`,
-            border: `1.5px solid ${COBALT}`,
-            boxShadow: `0 0 0 3px ${PORCELAIN}, 0 0 0 4px ${COBALT_SOFT}, 0 6px 14px rgba(20,50,92,.25)`,
+            background: `${glazeGrain(0.08)}, ${PAPER}`,
+            border: `1.2px solid ${GOLD}`,
+            boxShadow: `0 0 0 3px ${PAPER}, 0 0 0 4px ${GOLD_LIGHT}, 0 6px 16px rgba(60,52,36,.25)`,
           }}
         >
-          <span dir="ltr" style={{ fontFamily: SUBTITLE, fontStyle: "italic", fontSize: W * 0.085, color: COBALT_DEEP, letterSpacing: "0.02em", lineHeight: 1 }}>
+          <span dir="ltr" style={{ fontFamily: SUBTITLE, fontStyle: "italic", fontSize: W * 0.085, color: EVERGREEN, letterSpacing: "0.02em", lineHeight: 1 }}>
             {initials[0]}
-            <span style={{ fontSize: "0.6em", color: COBALT_SOFT, margin: "0 0.08em" }}>&amp;</span>
+            <span style={{ fontSize: "0.6em", color: GOLD_DEEP, margin: "0 0.08em" }}>&amp;</span>
             {initials[1]}
           </span>
         </div>
@@ -303,11 +304,11 @@ export const PorcelaineOpening = ({
           opacity: lifted ? 0 : 1,
           overflow: "hidden",
           borderRadius: left ? "3px 0 0 3px" : "0 3px 3px 0",
-          background: `${glazeGrain(0.1)}, linear-gradient(${left ? 90 : 270}deg, #eef2f8 0%, ${PORCELAIN} 60%)`,
-          boxShadow: "0 24px 36px -22px rgba(20,40,70,.45)",
+          background: `${glazeGrain(0.08)}, linear-gradient(${left ? 90 : 270}deg, #f1ebdf 0%, ${PAPER} 60%)`,
+          boxShadow: "0 24px 36px -22px rgba(60,52,36,.42)",
         }}
       >
-        <span style={{ position: "absolute", inset: W * 0.04, border: `1px solid ${COBALT}`, opacity: 0.8 }} />
+        <span style={{ position: "absolute", inset: W * 0.04, border: `1px solid ${GOLD}`, opacity: 0.85 }} />
         <img
           src={florals}
           alt=""
@@ -340,7 +341,7 @@ export const PorcelaineOpening = ({
         minHeight: "100svh",
         overflow: "hidden",
         cursor: "pointer",
-        backgroundColor: "#eef1f4",
+        backgroundColor: "#f1ede5",
         opacity: step >= 8 ? 0 : 1,
         transform: step >= 8 ? "scale(1.04)" : "none",
         transition: reduced ? "opacity .4s ease" : `opacity ${FADE_MS}ms ease, transform 1s ease`,
@@ -368,7 +369,7 @@ export const PorcelaineOpening = ({
           position: "absolute",
           inset: 0,
           background:
-            "linear-gradient(180deg, rgba(251,251,249,.72) 0%, rgba(251,251,249,.2) 30%, rgba(251,251,249,0) 55%, rgba(225,232,242,.35) 100%), radial-gradient(120% 90% at 50% 55%, rgba(20,50,92,0) 55%, rgba(20,50,92,.14) 100%)",
+            "linear-gradient(180deg, rgba(251,248,242,.76) 0%, rgba(251,248,242,.22) 30%, rgba(251,248,242,0) 55%, rgba(236,229,216,.35) 100%), radial-gradient(120% 90% at 50% 55%, rgba(60,52,36,0) 55%, rgba(60,52,36,.12) 100%)",
         }}
       />
       {!reduced && <Drift />}
@@ -376,10 +377,10 @@ export const PorcelaineOpening = ({
       {/* Heading */}
       <div className="text-center" style={{ position: "absolute", left: 0, right: 0, top: "max(6svh, 28px)", padding: "0 20px" }}>
         <div style={{ animation: reduced ? undefined : "po-in 1.2s ease .2s both" }}>
-          <p style={{ fontFamily: LABEL, fontSize: 10.5, fontWeight: 400, letterSpacing: "0.36em", textTransform: "uppercase", color: COBALT }}>{kicker}</p>
-          <p style={{ fontFamily: TITLE, fontSize: "clamp(44px, 12.5vw, 60px)", lineHeight: 1.15, color: COBALT_DEEP, marginTop: 6 }}>{names}</p>
+          <p style={{ fontFamily: LABEL, fontSize: 10.5, fontWeight: 400, letterSpacing: "0.36em", textTransform: "uppercase", color: SAGE }}>{kicker}</p>
+          <p style={{ fontFamily: TITLE, fontSize: "clamp(44px, 12.5vw, 60px)", lineHeight: 1.15, color: EVERGREEN, marginTop: 6 }}>{names}</p>
           <div className="flex justify-center" style={{ marginTop: 2 }}>
-            <Sprig width={140} color={COBALT_SOFT} />
+            <Sprig width={140} color={GOLD} />
           </div>
           <p dir="ltr" style={{ fontFamily: LABEL, fontSize: 11, letterSpacing: "0.32em", color: MUTED, marginTop: 4 }}>
             {dateText}
@@ -415,8 +416,8 @@ export const PorcelaineOpening = ({
                   zIndex: 1,
                   overflow: "hidden",
                   borderRadius: 3,
-                  background: `${glazeGrain(0.1)}, ${PORCELAIN}`,
-                  boxShadow: lifted ? "0 40px 60px -26px rgba(20,40,70,.55)" : "0 30px 44px -22px rgba(20,40,70,.5), 0 3px 8px rgba(20,40,70,.12)",
+                  background: `${glazeGrain(0.08)}, ${PAPER}`,
+                  boxShadow: lifted ? "0 40px 60px -26px rgba(60,52,36,.5)" : "0 30px 44px -22px rgba(60,52,36,.46), 0 3px 8px rgba(60,52,36,.1)",
                   transition: "box-shadow .8s ease",
                   padding: `${H * 0.1}px ${W * 0.1}px ${H * 0.08}px`,
                 }}
@@ -434,12 +435,12 @@ export const PorcelaineOpening = ({
                   draggable={false}
                   style={{ position: "absolute", width: W * 0.42, right: -W * 0.12, bottom: -W * 0.1, transform: "rotate(146deg)", pointerEvents: "none" }}
                 />
-                <p style={{ fontFamily: LABEL, fontSize: Math.max(8, W * 0.032), letterSpacing: "0.3em", textTransform: "uppercase", color: COBALT, position: "relative" }}>{invitedLabel}</p>
-                <p style={{ fontFamily: TITLE, fontSize: W * 0.135, lineHeight: 1.12, color: COBALT_DEEP, marginTop: W * 0.04, position: "relative" }}>{groomName}</p>
-                <p style={{ fontFamily: SUBTITLE, fontStyle: "italic", fontSize: W * 0.058, lineHeight: 1, color: COBALT_SOFT, position: "relative" }}>{andLabel}</p>
-                <p style={{ fontFamily: TITLE, fontSize: W * 0.135, lineHeight: 1.12, color: COBALT_DEEP, position: "relative" }}>{brideName}</p>
+                <p style={{ fontFamily: LABEL, fontSize: Math.max(8, W * 0.032), letterSpacing: "0.3em", textTransform: "uppercase", color: SAGE, position: "relative" }}>{invitedLabel}</p>
+                <p style={{ fontFamily: TITLE, fontSize: W * 0.135, lineHeight: 1.12, color: EVERGREEN, marginTop: W * 0.04, position: "relative" }}>{groomName}</p>
+                <p style={{ fontFamily: SUBTITLE, fontStyle: "italic", fontSize: W * 0.058, lineHeight: 1, color: GOLD_DEEP, position: "relative" }}>{andLabel}</p>
+                <p style={{ fontFamily: TITLE, fontSize: W * 0.135, lineHeight: 1.12, color: EVERGREEN, position: "relative" }}>{brideName}</p>
                 <div style={{ marginTop: W * 0.03, position: "relative" }}>
-                  <Sprig width={W * 0.5} color={COBALT_SOFT} />
+                  <Sprig width={W * 0.5} color={GOLD} />
                 </div>
                 <p dir="ltr" style={{ fontFamily: LABEL, fontSize: Math.max(8.5, W * 0.036), letterSpacing: "0.3em", color: INK, marginTop: W * 0.025, position: "relative" }}>
                   {dateText}
@@ -454,7 +455,27 @@ export const PorcelaineOpening = ({
               {doorFront("left")}
               {doorFront("right")}
 
-              {/* hydrangea florets puffing out as the doors open */}
+              {/* a slow gleam of light across the closed card */}
+              {!reduced && (
+                <span
+                  aria-hidden
+                  className="pointer-events-none"
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    zIndex: 5,
+                    borderRadius: 3,
+                    background: "linear-gradient(115deg, rgba(255,252,240,0) 38%, rgba(255,252,240,.42) 48%, rgba(255,252,240,0) 58%)",
+                    backgroundSize: "260% 100%",
+                    mixBlendMode: "screen",
+                    opacity: doorsTurning ? 0 : 1,
+                    transition: "opacity .25s ease",
+                    animation: "po-gleam 6.5s ease-in-out 1.8s infinite",
+                  }}
+                />
+              )}
+
+              {/* florets puffing out as the doors open */}
               {doorsOpen && !reduced && (
                 <div aria-hidden className="pointer-events-none" style={{ position: "absolute", left: "50%", top: 0, bottom: 0, width: 0, zIndex: 9 }}>
                   {burst.map((p, i) => (
@@ -473,7 +494,7 @@ export const PorcelaineOpening = ({
                         } as React.CSSProperties
                       }
                     >
-                      <Floret size={p.size} color={p.tone} center={p.tone === "#ffffff" ? "#a9bfdf" : "#ffffff"} />
+                      <Floret size={p.size} color={p.tone} center={p.tone === PAPER ? GOLD_LIGHT : PAPER} />
                     </span>
                   ))}
                 </div>
@@ -489,24 +510,24 @@ export const PorcelaineOpening = ({
                   top: cy - bandH / 2,
                   height: bandH,
                   zIndex: 6,
-                  background: "linear-gradient(180deg, rgba(255,255,255,.62) 0%, rgba(246,249,253,.5) 50%, rgba(255,255,255,.62) 100%)",
+                  background: "linear-gradient(180deg, rgba(255,253,249,.64) 0%, rgba(250,246,238,.5) 50%, rgba(255,253,249,.64) 100%)",
                   backdropFilter: "blur(2.5px) saturate(1.05)",
                   WebkitBackdropFilter: "blur(2.5px) saturate(1.05)",
                   borderTop: "1px solid rgba(255,255,255,.95)",
                   borderBottom: "1px solid rgba(255,255,255,.95)",
-                  boxShadow: "0 3px 8px rgba(20,40,70,.14)",
+                  boxShadow: "0 3px 8px rgba(60,52,36,.14)",
                   transform: bandOff ? `translateY(${H * 0.32}px)` : "none",
                   opacity: bandOff ? 0 : 1,
                   transition: ease(560, "cubic-bezier(.45,0,.7,.5)"),
                 }}
               >
-                <span style={{ position: "absolute", left: 0, right: 0, top: bandH * 0.14, borderTop: `0.6px solid ${COBALT_SOFT}`, opacity: 0.75 }} />
-                <span style={{ position: "absolute", left: 0, right: 0, bottom: bandH * 0.14, borderTop: `0.6px solid ${COBALT_SOFT}`, opacity: 0.75 }} />
-                <span style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: 5, background: "rgba(20,40,70,.12)" }} />
-                <span style={{ position: "absolute", top: 0, bottom: 0, right: 0, width: 5, background: "rgba(20,40,70,.12)" }} />
+                <span style={{ position: "absolute", left: 0, right: 0, top: bandH * 0.14, borderTop: `0.7px solid ${GOLD}`, opacity: 0.85 }} />
+                <span style={{ position: "absolute", left: 0, right: 0, bottom: bandH * 0.14, borderTop: `0.7px solid ${GOLD}`, opacity: 0.85 }} />
+                <span style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: 5, background: "rgba(60,52,36,.1)" }} />
+                <span style={{ position: "absolute", top: 0, bottom: 0, right: 0, width: 5, background: "rgba(60,52,36,.1)" }} />
               </div>
 
-              {/* cobalt satin ribbon round the band, sliding away to both sides */}
+              {/* champagne silk ribbon round the band, sliding away to both sides */}
               {[0, 1].map((i) => (
                 <div
                   key={`ribbon${i}`}
@@ -519,7 +540,7 @@ export const PorcelaineOpening = ({
                     width: "calc(50% + 7px)",
                     zIndex: 7,
                     background: SATIN,
-                    boxShadow: "0 2px 4px -1px rgba(14,30,55,.4)",
+                    boxShadow: "0 2px 4px -1px rgba(70,52,20,.42)",
                     overflow: "hidden",
                     transform: untied ? `translateX(${i ? 75 : -75}%)` : "none",
                     opacity: untied ? 0 : 1,
@@ -530,12 +551,12 @@ export const PorcelaineOpening = ({
                     style={{
                       position: "absolute",
                       inset: 0,
-                      background: "linear-gradient(100deg, rgba(255,255,255,0) 40%, rgba(225,236,252,.45) 50%, rgba(255,255,255,0) 60%)",
+                      background: "linear-gradient(100deg, rgba(255,255,255,0) 40%, rgba(255,247,222,.7) 50%, rgba(255,255,255,0) 60%)",
                       backgroundSize: "260% 100%",
                       animation: reduced ? undefined : `po-sheen 4.4s ease-in-out ${i ? 0.25 : 0}s infinite`,
                     }}
                   />
-                  <span style={{ position: "absolute", top: 0, bottom: 0, [i ? "right" : "left"]: 0, width: 7, background: "rgba(8,20,40,.4)" }} />
+                  <span style={{ position: "absolute", top: 0, bottom: 0, [i ? "right" : "left"]: 0, width: 7, background: "rgba(70,52,20,.35)" }} />
                 </div>
               ))}
 
@@ -557,7 +578,7 @@ export const PorcelaineOpening = ({
                     transition: ease(520),
                     background: SATIN_SIDE,
                     clipPath: "polygon(8% 0, 92% 0, 100% 100%, 50% 86%, 0 100%)",
-                    filter: "drop-shadow(0 3px 3px rgba(14,30,55,.35))",
+                    filter: "drop-shadow(0 3px 3px rgba(70,52,20,.32))",
                   }}
                 />
               ))}
@@ -578,18 +599,18 @@ export const PorcelaineOpening = ({
                     transition: ease(440),
                   }}
                 >
-                  <svg viewBox="0 0 100 76" width="100%" height="100%" style={{ display: "block", overflow: "visible", transform: s > 0 ? "scaleX(-1)" : undefined, filter: "drop-shadow(0 3px 3px rgba(14,30,55,.35))" }}>
+                  <svg viewBox="0 0 100 76" width="100%" height="100%" style={{ display: "block", overflow: "visible", transform: s > 0 ? "scaleX(-1)" : undefined, filter: "drop-shadow(0 3px 3px rgba(70,52,20,.32))" }}>
                     <defs>
                       <linearGradient id={`po-loop${s}`} x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0" stopColor="#3a6db2" />
-                        <stop offset=".45" stopColor="#5a87c5" />
-                        <stop offset=".7" stopColor="#24589c" />
-                        <stop offset="1" stopColor="#12305a" />
+                        <stop offset="0" stopColor="#caa96d" />
+                        <stop offset=".42" stopColor="#f1e1b7" />
+                        <stop offset=".7" stopColor="#b8955a" />
+                        <stop offset="1" stopColor="#7c5f33" />
                       </linearGradient>
                     </defs>
                     <path d="M100 38 C 74 2, 18 -6, 6 20 C -2 40, 16 64, 42 60 C 66 56, 86 46, 100 41 Z" fill={`url(#po-loop${s})`} />
-                    <path d="M100 39 C 80 27, 50 24, 36 34 C 50 41, 78 43, 100 41 Z" fill="#0f2a50" opacity="0.75" />
-                    <path d="M14 22 C 26 8, 58 10, 80 26" fill="none" stroke="#a9c3e8" strokeWidth="1.6" strokeLinecap="round" opacity="0.6" />
+                    <path d="M100 39 C 80 27, 50 24, 36 34 C 50 41, 78 43, 100 41 Z" fill="#6e5429" opacity="0.6" />
+                    <path d="M14 22 C 26 8, 58 10, 80 26" fill="none" stroke="#fff6dc" strokeWidth="1.6" strokeLinecap="round" opacity="0.75" />
                   </svg>
                 </div>
               ))}
@@ -603,8 +624,8 @@ export const PorcelaineOpening = ({
                   height: knot * 1.2,
                   zIndex: 9,
                   borderRadius: "36%",
-                  background: "linear-gradient(90deg, #12305a 0%, #3a6db2 38%, #5a87c5 50%, #24589c 72%, #12305a 100%)",
-                  boxShadow: "0 2px 4px rgba(14,30,55,.45), inset 0 -2px 3px rgba(8,20,40,.35)",
+                  background: "linear-gradient(90deg, #7c5f33 0%, #c6a56b 36%, #f2e3bb 50%, #b8955a 72%, #7c5f33 100%)",
+                  boxShadow: "0 2px 4px rgba(70,52,20,.45), inset 0 -2px 3px rgba(70,52,20,.3)",
                   transform: untied ? "scale(.3)" : "none",
                   opacity: untied ? 0 : 1,
                   transition: reduced ? "none" : "transform .4s ease .1s, opacity .3s ease .2s",
@@ -621,7 +642,7 @@ export const PorcelaineOpening = ({
                     height: W * 0.24,
                     zIndex: 8,
                     borderRadius: "50%",
-                    border: "1px solid rgba(255,255,255,.8)",
+                    border: "1px solid rgba(255,250,236,.95)",
                     pointerEvents: "none",
                     animation: "po-breathe 2.8s ease-out infinite",
                   }}
@@ -641,7 +662,7 @@ export const PorcelaineOpening = ({
                 }}
               >
                 <div style={{ transformOrigin: "0 0", animation: reduced || untied ? undefined : "po-swing 3.2s ease-in-out infinite alternate" }}>
-                  <span aria-hidden style={{ position: "absolute", left: -0.5, top: 0, width: 1, height: W * 0.085, background: "rgba(102,114,135,.9)" }} />
+                  <span aria-hidden style={{ position: "absolute", left: -0.5, top: 0, width: 1, height: W * 0.085, background: "rgba(151,119,65,.9)" }} />
                   <div
                     className="text-center"
                     style={{
@@ -653,9 +674,9 @@ export const PorcelaineOpening = ({
                       minWidth: W * 0.46,
                       maxWidth: W * 0.8,
                       padding: `${W * 0.055}px ${W * 0.055}px ${W * 0.035}px`,
-                      background: `${glazeGrain(0.12)}, ${PORCELAIN}`,
+                      background: `${glazeGrain(0.1)}, ${PAPER}`,
                       borderRadius: 3,
-                      boxShadow: "0 10px 16px -8px rgba(20,40,70,.45), 0 1px 2px rgba(20,40,70,.15)",
+                      boxShadow: "0 10px 16px -8px rgba(60,52,36,.42), 0 1px 2px rgba(60,52,36,.14)",
                     }}
                   >
                     <CardRules inset={3} gap={2.5} />
@@ -669,17 +690,17 @@ export const PorcelaineOpening = ({
                         height: 7,
                         marginLeft: -3.5,
                         borderRadius: "50%",
-                        background: "#dfe7f2",
-                        boxShadow: `0 0 0 1.5px ${COBALT_SOFT}`,
+                        background: "#f1ebdf",
+                        boxShadow: `0 0 0 1.5px ${GOLD}`,
                       }}
                     />
-                    <p style={{ fontFamily: LABEL, fontSize: 8, letterSpacing: "0.32em", textTransform: "uppercase", color: COBALT_SOFT, position: "relative" }}>{guestLabel}</p>
+                    <p style={{ fontFamily: LABEL, fontSize: 8, letterSpacing: "0.32em", textTransform: "uppercase", color: SAGE, position: "relative" }}>{guestLabel}</p>
                     <p
                       style={{
                         fontFamily: TITLE,
                         fontSize: guestName.length > 24 ? W * 0.064 : W * 0.078,
                         lineHeight: 1.15,
-                        color: COBALT_DEEP,
+                        color: EVERGREEN,
                         marginTop: 2,
                         position: "relative",
                       }}
@@ -701,7 +722,7 @@ export const PorcelaineOpening = ({
               fontSize: 10,
               letterSpacing: "0.36em",
               textTransform: "uppercase",
-              color: COBALT,
+              color: SAGE,
               opacity: opening ? 0.6 : 1,
               transition: "opacity .4s ease",
               animation: reduced ? undefined : "po-in 1.2s ease 1.3s both",
@@ -709,7 +730,7 @@ export const PorcelaineOpening = ({
           >
             {opening ? skipLabel : tapLabel}
           </span>
-          <span aria-hidden style={{ width: 46, height: 1, background: COBALT_SOFT, marginTop: 10, animation: reduced ? undefined : "po-cue 2.4s ease-in-out infinite" }} />
+          <span aria-hidden style={{ width: 46, height: 1, background: GOLD, marginTop: 10, animation: reduced ? undefined : "po-cue 2.4s ease-in-out infinite" }} />
         </div>
       </div>
 

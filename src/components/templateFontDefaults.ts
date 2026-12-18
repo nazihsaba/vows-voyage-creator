@@ -94,7 +94,7 @@ export const TEMPLATE_FONT_DEFAULTS: Record<string, Required<TemplateFonts>> = {
   "porcelaine-blue": {
     title: '"Parisienne", "Great Vibes", cursive',
     subtitle: '"Cormorant Garamond", serif',
-    heading: '"Parisienne", "Great Vibes", cursive',
+    heading: '"Cormorant Garamond", serif',
     body: '"Cormorant Garamond", serif',
     monogram: '"Cormorant Garamond", serif',
     countdown: '"Cormorant Garamond", serif',
