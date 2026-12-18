@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import bow from "@/assets/porcelaine/bow.webp";
 import china from "@/assets/porcelaine/china.webp";
 import florals from "@/assets/porcelaine/florals.webp";
 import linen from "@/assets/porcelaine/linen.webp";
@@ -30,9 +31,10 @@ const LABEL = '"Jost", "Montserrat", sans-serif';
 const TITLE = "var(--font-template-title)";
 const SUBTITLE = "var(--font-template-subtitle)";
 
-const BAND_Y = 0.6; // the band, ribbon and bow sit a little below the middle
-const SATIN = "linear-gradient(180deg, #84663a 0%, #c6a56b 26%, #f2e3bb 45%, #cdae75 60%, #7c5f33 100%)";
-const SATIN_SIDE = "linear-gradient(90deg, #7c5f33 0%, #c2a066 38%, #f0e0b6 52%, #b8955a 74%, #7c5f33 100%)";
+const BAND_Y = 0.5; // the band, ribbon and bow sit across the middle
+const BOW_KNOT = 0.259; // where the knot sits down the bow image (fraction of its height)
+const BOW_RATIO = 583 / 560; // bow image height / width
+const SATIN = "linear-gradient(180deg, #d0a96b 0%, #e4c592 20%, #f5e2bd 42%, #eed4aa 58%, #e0bf88 80%, #cfa86b 100%)";
 const GLOW = "radial-gradient(circle at 50% 50%, rgba(251,248,242,.98) 0%, rgba(251,248,242,.86) 45%, rgba(251,248,242,.38) 85%, rgba(251,248,242,.1) 100%)";
 
 interface PorcelaineOpeningProps {
@@ -66,7 +68,7 @@ const KEYFRAMES = `
 @keyframes po-burst { 0% { opacity: 0; transform: translate(0, 0) scale(.4) rotate(0deg); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1) rotate(var(--rot)); } }
 @keyframes po-sheen { 0% { background-position: 170% 0; } 55%, 100% { background-position: -70% 0; } }
 @keyframes po-gleam { 0%, 62% { background-position: 150% 0; } 100% { background-position: -50% 0; } }
-@keyframes po-breathe { 0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: .6; } 50% { transform: translate(-50%, -50%) scale(1.25); opacity: 0; } }
+@keyframes po-bow { from { transform: scale(1) rotate(0deg); } to { transform: scale(1.035) rotate(-.6deg); } }
 `;
 
 /** Florets drifting across the linen. */
@@ -187,11 +189,10 @@ export const PorcelaineOpening = ({
   const doorsOpen = step >= 4;
   const lifted = step >= 5;
   const cy = H * BAND_Y;
-  const ribbonH = Math.max(8, H * 0.042);
-  const bandH = H * 0.19;
-  const loopW = W * 0.25;
-  const loopH = W * 0.19;
-  const knot = W * 0.085;
+  const ribbonH = Math.max(10, W * 0.062);
+  const bandH = H * 0.17;
+  const bowW = W * 0.52;
+  const bowH = bowW * BOW_RATIO;
   const ease = (ms: number, curve = "cubic-bezier(.5,0,.75,.4)") => (reduced ? "none" : `transform ${ms}ms ${curve}, opacity ${Math.round(ms * 0.7)}ms ease`);
 
   const burst = useMemo(() => {
@@ -265,19 +266,19 @@ export const PorcelaineOpening = ({
           className="flex items-center justify-center"
           style={{
             position: "absolute",
-            top: H * 0.13,
-            [left ? "right" : "left"]: -W * 0.16,
-            width: W * 0.32,
-            height: W * 0.4,
+            top: H * 0.07,
+            [left ? "right" : "left"]: -W * 0.145,
+            width: W * 0.29,
+            height: W * 0.36,
             borderRadius: "50%",
             background: `${glazeGrain(0.08)}, ${PAPER}`,
             border: `1.2px solid ${GOLD}`,
             boxShadow: `0 0 0 3px ${PAPER}, 0 0 0 4px ${GOLD_LIGHT}, 0 6px 16px rgba(60,52,36,.25)`,
           }}
         >
-          <span dir="ltr" style={{ fontFamily: SUBTITLE, fontStyle: "italic", fontSize: W * 0.085, color: EVERGREEN, letterSpacing: "0.02em", lineHeight: 1 }}>
+          <span dir="ltr" style={{ fontFamily: TITLE, fontSize: W * 0.088, color: EVERGREEN, lineHeight: 1, whiteSpace: "nowrap" }}>
             {initials[0]}
-            <span style={{ fontSize: "0.6em", color: GOLD_DEEP, margin: "0 0.08em" }}>&amp;</span>
+            <span style={{ fontSize: "0.72em", color: GOLD_DEEP, margin: "0 0.06em" }}>&amp;</span>
             {initials[1]}
           </span>
         </div>
@@ -510,9 +511,9 @@ export const PorcelaineOpening = ({
                   top: cy - bandH / 2,
                   height: bandH,
                   zIndex: 6,
-                  background: "linear-gradient(180deg, rgba(255,253,249,.64) 0%, rgba(250,246,238,.5) 50%, rgba(255,253,249,.64) 100%)",
-                  backdropFilter: "blur(2.5px) saturate(1.05)",
-                  WebkitBackdropFilter: "blur(2.5px) saturate(1.05)",
+                  background: "linear-gradient(180deg, rgba(255,253,249,.8) 0%, rgba(252,249,243,.7) 50%, rgba(255,253,249,.8) 100%)",
+                  backdropFilter: "blur(1.5px)",
+                  WebkitBackdropFilter: "blur(1.5px)",
                   borderTop: "1px solid rgba(255,255,255,.95)",
                   borderBottom: "1px solid rgba(255,255,255,.95)",
                   boxShadow: "0 3px 8px rgba(60,52,36,.14)",
@@ -540,7 +541,7 @@ export const PorcelaineOpening = ({
                     width: "calc(50% + 7px)",
                     zIndex: 7,
                     background: SATIN,
-                    boxShadow: "0 2px 4px -1px rgba(70,52,20,.42)",
+                    boxShadow: "0 2px 5px -1px rgba(90,70,30,.32)",
                     overflow: "hidden",
                     transform: untied ? `translateX(${i ? 75 : -75}%)` : "none",
                     opacity: untied ? 0 : 1,
@@ -556,105 +557,48 @@ export const PorcelaineOpening = ({
                       animation: reduced ? undefined : `po-sheen 4.4s ease-in-out ${i ? 0.25 : 0}s infinite`,
                     }}
                   />
-                  <span style={{ position: "absolute", top: 0, bottom: 0, [i ? "right" : "left"]: 0, width: 7, background: "rgba(70,52,20,.35)" }} />
+                  <span style={{ position: "absolute", top: 0, bottom: 0, [i ? "right" : "left"]: 0, width: 7, background: "rgba(120,92,40,.22)" }} />
                 </div>
               ))}
 
-              {/* the bow: two loops, a knot and two tails, which come apart when it is untied */}
-              {[-1, 1].map((s) => (
-                <div
-                  key={`tail${s}`}
-                  aria-hidden
-                  style={{
-                    position: "absolute",
-                    left: W / 2 - W * 0.035,
-                    top: cy + knot * 0.25,
-                    width: W * 0.07,
-                    height: W * 0.3,
-                    zIndex: 8,
-                    transformOrigin: "50% 0",
-                    transform: `rotate(${s * 24}deg)${untied ? ` translateY(${W * 0.22}px)` : ""}`,
-                    opacity: untied ? 0 : 1,
-                    transition: ease(520),
-                    background: SATIN_SIDE,
-                    clipPath: "polygon(8% 0, 92% 0, 100% 100%, 50% 86%, 0 100%)",
-                    filter: "drop-shadow(0 3px 3px rgba(70,52,20,.32))",
-                  }}
-                />
-              ))}
-              {[-1, 1].map((s) => (
-                <div
-                  key={`loop${s}`}
-                  aria-hidden
-                  style={{
-                    position: "absolute",
-                    left: s < 0 ? W / 2 - loopW + 2 : W / 2 - 2,
-                    top: cy - loopH / 2 - 1,
-                    width: loopW,
-                    height: loopH,
-                    zIndex: 8,
-                    transformOrigin: s < 0 ? "100% 50%" : "0 50%",
-                    transform: untied ? `scale(.15) rotate(${s * 40}deg)` : "none",
-                    opacity: untied ? 0 : 1,
-                    transition: ease(440),
-                  }}
-                >
-                  <svg viewBox="0 0 100 76" width="100%" height="100%" style={{ display: "block", overflow: "visible", transform: s > 0 ? "scaleX(-1)" : undefined, filter: "drop-shadow(0 3px 3px rgba(70,52,20,.32))" }}>
-                    <defs>
-                      <linearGradient id={`po-loop${s}`} x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0" stopColor="#caa96d" />
-                        <stop offset=".42" stopColor="#f1e1b7" />
-                        <stop offset=".7" stopColor="#b8955a" />
-                        <stop offset="1" stopColor="#7c5f33" />
-                      </linearGradient>
-                    </defs>
-                    <path d="M100 38 C 74 2, 18 -6, 6 20 C -2 40, 16 64, 42 60 C 66 56, 86 46, 100 41 Z" fill={`url(#po-loop${s})`} />
-                    <path d="M100 39 C 80 27, 50 24, 36 34 C 50 41, 78 43, 100 41 Z" fill="#6e5429" opacity="0.6" />
-                    <path d="M14 22 C 26 8, 58 10, 80 26" fill="none" stroke="#fff6dc" strokeWidth="1.6" strokeLinecap="round" opacity="0.75" />
-                  </svg>
-                </div>
-              ))}
+              {/* the silk bow, lifted away when it is untied */}
               <div
                 aria-hidden
                 style={{
                   position: "absolute",
-                  left: W / 2 - knot / 2,
-                  top: cy - knot * 0.6,
-                  width: knot,
-                  height: knot * 1.2,
+                  left: (W - bowW) / 2,
+                  top: cy - bowH * BOW_KNOT,
+                  width: bowW,
+                  height: bowH,
                   zIndex: 9,
-                  borderRadius: "36%",
-                  background: "linear-gradient(90deg, #7c5f33 0%, #c6a56b 36%, #f2e3bb 50%, #b8955a 72%, #7c5f33 100%)",
-                  boxShadow: "0 2px 4px rgba(70,52,20,.45), inset 0 -2px 3px rgba(70,52,20,.3)",
-                  transform: untied ? "scale(.3)" : "none",
+                  transformOrigin: `50% ${BOW_KNOT * 100}%`,
+                  transform: untied ? `translateY(${-W * 0.16}px) scale(.72) rotate(-9deg)` : "none",
                   opacity: untied ? 0 : 1,
-                  transition: reduced ? "none" : "transform .4s ease .1s, opacity .3s ease .2s",
+                  transition: reduced ? "none" : "transform .62s cubic-bezier(.5,0,.7,.4), opacity .45s ease .12s",
+                  pointerEvents: "none",
                 }}
-              />
-              {!opening && !reduced && (
-                <span
-                  aria-hidden
+              >
+                <img
+                  src={bow}
+                  alt=""
+                  draggable={false}
                   style={{
-                    position: "absolute",
-                    left: W / 2,
-                    top: cy,
-                    width: W * 0.5,
-                    height: W * 0.24,
-                    zIndex: 8,
-                    borderRadius: "50%",
-                    border: "1px solid rgba(255,250,236,.95)",
-                    pointerEvents: "none",
-                    animation: "po-breathe 2.8s ease-out infinite",
+                    display: "block",
+                    width: "100%",
+                    height: "100%",
+                    transformOrigin: `50% ${BOW_KNOT * 100}%`,
+                    filter: "drop-shadow(0 6px 7px rgba(90,70,30,.28)) drop-shadow(0 1px 1px rgba(90,70,30,.2))",
+                    animation: reduced || opening ? undefined : "po-bow 2.6s ease-in-out infinite alternate",
                   }}
                 />
-              )}
+              </div>
 
               {/* the tag with the guest's name, hanging from the bow */}
               <div
                 style={{
                   position: "absolute",
                   left: W / 2,
-                  top: cy + knot * 0.4,
+                  top: cy + W * 0.03,
                   zIndex: 10,
                   transform: untied ? `translateY(${W * 0.3}px) rotate(14deg)` : "none",
                   opacity: untied ? 0 : 1,
@@ -662,12 +606,12 @@ export const PorcelaineOpening = ({
                 }}
               >
                 <div style={{ transformOrigin: "0 0", animation: reduced || untied ? undefined : "po-swing 3.2s ease-in-out infinite alternate" }}>
-                  <span aria-hidden style={{ position: "absolute", left: -0.5, top: 0, width: 1, height: W * 0.085, background: "rgba(151,119,65,.9)" }} />
+                  <span aria-hidden style={{ position: "absolute", left: -0.5, top: 0, width: 1, height: W * 0.3, background: "rgba(151,119,65,.9)" }} />
                   <div
                     className="text-center"
                     style={{
                       position: "absolute",
-                      top: W * 0.07,
+                      top: W * 0.285,
                       left: 0,
                       transform: "translateX(-50%) rotate(-2deg)",
                       width: "max-content",

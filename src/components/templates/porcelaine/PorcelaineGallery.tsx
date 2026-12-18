@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { prefersReducedMotion, useInView } from "@/components/templates/reverie/ReverieEffects";
-import { GOLD, GOLD_LIGHT, ON_DARK, PAPER, SAGE_MIST } from "./porcelaineTheme";
+import { GOLD_LIGHT, ON_DARK, PAPER, SAGE_MIST } from "./porcelaineTheme";
 
 /**
  * Porcelaine gallery: the couple's photos in arched porcelain frames with a fine cobalt
@@ -18,10 +18,12 @@ export interface PorcelaineGalleryImage {
 
 const objectPosition = (img: PorcelaineGalleryImage) => `50% ${Math.min(100, Math.max(0, img.position_y ?? 50))}%`;
 
+const ARCH = "999px 999px 4px 4px";
+
+/** One photo in a true arch: an ivory mat edged in gold, with a fine light hairline over the photo. */
 const Frame = ({ image, index, wide, label, onOpen }: { image: PorcelaineGalleryImage; index: number; wide: boolean; label: string; onOpen: () => void }) => {
   const { ref, inView } = useInView<HTMLButtonElement>({ rootMargin: "0px 0px -10% 0px", threshold: 0 });
   const shown = inView || prefersReducedMotion();
-  const radius = wide ? "999px 999px 6px 6px / 160px 160px 6px 6px" : "999px 999px 6px 6px";
   return (
     <button
       ref={ref}
@@ -31,20 +33,19 @@ const Frame = ({ image, index, wide, label, onOpen }: { image: PorcelaineGallery
       className="block w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b39460]"
       style={{
         gridColumn: wide ? "1 / -1" : undefined,
-        padding: 7,
+        width: wide ? "min(100%, 400px)" : undefined,
+        justifySelf: "center",
+        padding: 6,
         background: PAPER,
-        borderRadius: radius,
-        boxShadow: `0 0 0 1px ${GOLD}, 0 24px 36px -24px rgba(60,52,36,.5)`,
+        borderRadius: ARCH,
+        boxShadow: `0 0 0 1px rgba(179,148,96,.7), 0 26px 38px -26px rgba(60,52,36,.45)`,
         transform: shown ? "none" : "translateY(28px)",
         opacity: shown ? 1 : 0,
         transition: `opacity .8s ease ${(index % 2) * 130}ms, transform 1s cubic-bezier(.2,.75,.2,1) ${(index % 2) * 130}ms`,
         cursor: "zoom-in",
       }}
     >
-      <span
-        className="block overflow-hidden"
-        style={{ aspectRatio: wide ? "4 / 3" : "3 / 4", background: SAGE_MIST, borderRadius: radius, boxShadow: `inset 0 0 0 1px rgba(179,148,96,.6)` }}
-      >
+      <span className="relative block overflow-hidden" style={{ aspectRatio: wide ? "4 / 5" : "3 / 4.2", background: SAGE_MIST, borderRadius: ARCH }}>
         <img
           src={image.image_url}
           alt={image.alt_text || ""}
@@ -52,6 +53,7 @@ const Frame = ({ image, index, wide, label, onOpen }: { image: PorcelaineGallery
           draggable={false}
           style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: objectPosition(image), display: "block" }}
         />
+        <span aria-hidden className="pointer-events-none absolute" style={{ inset: wide ? 10 : 7, borderRadius: ARCH, border: "1px solid rgba(255,253,249,.75)" }} />
       </span>
     </button>
   );

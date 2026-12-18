@@ -20,7 +20,7 @@ import { getCountdownTarget, parseLocalDate } from "@/lib/weddingDate";
 import florals from "@/assets/porcelaine/florals.webp";
 import linen from "@/assets/porcelaine/linen.webp";
 import { ChapelSketch, DinnerIcon, GiftMark, HeartIcon, MusicIcon, RingsIcon, ToastIcon, VillaSketch } from "./envelope/EnvelopeArt";
-import { CardRules, Floret, GiltRule, Plate, PlatePhoto, PorcelainTile, Sprig } from "./porcelaine/PorcelaineArt";
+import { ArchCard, CardRules, Floret, GiltRule, PlatePhoto, Sprig } from "./porcelaine/PorcelaineArt";
 import { PorcelaineGallery, type PorcelaineGalleryImage } from "./porcelaine/PorcelaineGallery";
 import { PorcelaineOpening } from "./porcelaine/PorcelaineOpening";
 import {
@@ -753,30 +753,76 @@ export const PorcelaineTemplate = ({
               </div>
               <p style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 16, color: ON_DARK_MUTED, marginTop: 28 }}>{t("porcelaine.withLove", "With love,")}</p>
               <p style={{ fontFamily: FONT_TITLE, fontSize: "clamp(40px, 11vw, 52px)", lineHeight: 1.2, color: ON_DARK, marginTop: 2 }}>
-                {groomName} <span style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: "0.42em", color: GOLD_LIGHT }}>&amp;</span> {brideName}
+                {groomName} <span style={{ fontSize: "0.78em", color: GOLD_LIGHT }}>&amp;</span> {brideName}
               </p>
             </Reveal>
           </div>
         </section>
 
-        {/* ==================== COUNTDOWN: on painted plates ==================== */}
+        {/* ==================== COUNTDOWN: a framed card, four columns parted by gilt hairlines ==================== */}
         {validDate && (
-          <section className="text-center" style={{ padding: "80px 16px 88px" }}>
+          <section className="text-center" style={{ padding: "84px 18px 88px" }}>
             <Reveal>
               <SectionTitle kicker={t("porcelaine.countdownKicker", "Until we say I do")} title={t("porcelaine.countdownTitle", "Counting Down")} />
             </Reveal>
             <Reveal delay={120}>
-              <div dir="ltr" className="mx-auto flex flex-wrap justify-center" style={{ maxWidth: 680, gap: "clamp(14px, 4vw, 22px)", marginTop: 34 }}>
-                {countdownUnits.map((u, i) => (
-                  <Plate key={u.label} size="clamp(128px, 37vw, 146px)">
-                    <div style={{ fontFamily: FONT_COUNTDOWN, fontSize: "clamp(34px, 10vw, 42px)", lineHeight: 1, color: EVERGREEN }}>
-                      {i === 3 ? <RollingNumber value={u.value} /> : u.value}
-                    </div>
-                    <div style={{ ...LABEL, fontSize: 8.5, letterSpacing: "0.22em", color: MUTED, marginTop: 7 }}>{u.label}</div>
-                  </Plate>
-                ))}
+              <div className="relative mx-auto" style={{ maxWidth: 480, marginTop: 40 }}>
+                <div
+                  className="relative"
+                  style={{
+                    background: `${glazeGrain(0.08)}, ${PAPER}`,
+                    borderRadius: 3,
+                    padding: "clamp(42px, 11vw, 54px) 10px clamp(34px, 9vw, 44px)",
+                    boxShadow: "0 28px 46px -32px rgba(60,52,36,.42), 0 2px 6px rgba(60,52,36,.05)",
+                  }}
+                >
+                  <CardRules inset={8} gap={4} />
+                  <div dir="ltr" className="relative grid grid-cols-4">
+                    {countdownUnits.map((u, i) => (
+                      <div key={u.label} className="relative flex flex-col items-center">
+                        {i > 0 && (
+                          <span
+                            aria-hidden
+                            className="absolute"
+                            style={{ left: 0, top: "6%", bottom: "4%", width: 1, background: `linear-gradient(180deg, transparent, ${GOLD} 22%, ${GOLD} 78%, transparent)`, opacity: 0.55 }}
+                          />
+                        )}
+                        <div
+                          style={{
+                            fontFamily: FONT_COUNTDOWN,
+                            fontWeight: 300,
+                            fontSize: "clamp(38px, 11.5vw, 56px)",
+                            lineHeight: 1,
+                            color: EVERGREEN,
+                            fontVariantNumeric: "lining-nums tabular-nums",
+                          }}
+                        >
+                          {i === 3 ? <RollingNumber value={u.value} /> : u.value}
+                        </div>
+                        <div style={{ ...LABEL, fontSize: 8.5, letterSpacing: "0.24em", color: SAGE, marginTop: 14 }}>{u.label}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                {/* gilt medallion seated on the top rule */}
+                <span
+                  aria-hidden
+                  className="absolute flex items-center justify-center"
+                  style={{
+                    left: "50%",
+                    top: 0,
+                    width: 34,
+                    height: 34,
+                    transform: "translate(-50%, -50%)",
+                    borderRadius: "50%",
+                    background: PAPER,
+                    boxShadow: `0 0 0 1px ${GOLD}, 0 0 0 4px ${PAPER}, 0 0 0 4.8px rgba(179,148,96,.55), 0 6px 12px -6px rgba(60,52,36,.35)`,
+                  }}
+                >
+                  <Floret size={14} />
+                </span>
               </div>
-              {longDate && <p style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 18, color: MUTED, marginTop: 30 }}>{longDate}</p>}
+              {longDate && <p style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 19, color: MUTED, marginTop: 40 }}>{longDate}</p>}
               {calendarUrl && (
                 <div style={{ marginTop: 20 }}>
                   <Pill href={calendarUrl}>
@@ -900,39 +946,45 @@ export const PorcelaineTemplate = ({
           </section>
         )}
 
-        {/* ==================== THE VENUE: glazed tiles ==================== */}
+        {/* ==================== THE VENUE: gilt arch cards ==================== */}
         {places.length > 0 && (
-          <section style={{ padding: "16px 18px 92px" }}>
+          <section style={{ padding: "20px 18px 76px" }}>
             <Reveal>
               <SectionTitle kicker={t("porcelaine.venueKicker", "Where to find us")} title={t("porcelaine.venueTitle", "The Venue")} />
             </Reveal>
-            <div className="mx-auto flex flex-col" style={{ maxWidth: 360, gap: 44, marginTop: 34 }}>
+            <div className="mx-auto flex flex-wrap justify-center" style={{ maxWidth: 760, gap: 36, marginTop: 40 }}>
               {places.map(({ key, loc, label, name, Sketch }, i) => (
                 <Reveal key={key} delay={i * 120}>
-                  <div className="text-center">
-                    <div className="mx-auto" style={{ width: "min(74vw, 300px)" }}>
-                      <PorcelainTile>
-                        <DrawOnView className="flex justify-center [&>svg]:h-auto [&>svg]:w-full" duration={2200} style={{ width: "78%", ["--dt-step" as string]: "60ms" }}>
-                          <Sketch />
-                        </DrawOnView>
-                      </PorcelainTile>
+                  <ArchCard style={{ width: "min(84vw, 330px)", padding: "34px 24px 34px" }}>
+                    <div className="flex justify-center">
+                      <Floret size={14} color={GOLD} center={PAPER} />
                     </div>
-                    <p style={{ ...LABEL, fontSize: 10, color: SAGE, marginTop: 22 }}>{label}</p>
-                    <p style={{ fontFamily: FONT_SUBTITLE, fontSize: 27, lineHeight: 1.2, color: INK, marginTop: 6 }}>{name}</p>
+                    <DrawOnView
+                      className="mx-auto flex justify-center [&>svg]:h-auto [&>svg]:w-full"
+                      duration={1300}
+                      style={{ width: "64%", marginTop: 26, color: SAGE, ["--dt-step" as string]: "35ms" }}
+                    >
+                      <Sketch />
+                    </DrawOnView>
+                    <div className="flex justify-center" style={{ marginTop: 22 }}>
+                      <GiltRule width={110} />
+                    </div>
+                    <p style={{ ...LABEL, fontSize: 10, color: SAGE, marginTop: 18 }}>{label}</p>
+                    <p style={{ fontFamily: FONT_HEADING, fontWeight: 400, fontSize: 28, lineHeight: 1.2, color: EVERGREEN, marginTop: 8 }}>{name}</p>
                     {(loc.time || longDate) && (
-                      <p style={{ ...LABEL, fontSize: 9.5, letterSpacing: "0.18em", color: MUTED, marginTop: 10, lineHeight: 1.7 }}>
+                      <p style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 16.5, color: MUTED, marginTop: 8, lineHeight: 1.5 }}>
                         <span dir="ltr">{formatTimeTo12Hour(loc.time) || ""}</span>
                         {loc.time && longDate ? " · " : ""}
                         {longDate}
                       </p>
                     )}
-                    <div style={{ marginTop: 20 }}>
+                    <div style={{ marginTop: 22 }}>
                       <Pill href={mapsHref(loc)} solid>
                         <MapPin aria-hidden className="h-3.5 w-3.5" />
                         {t("porcelaine.viewOnMap", "View on map")}
                       </Pill>
                     </div>
-                  </div>
+                  </ArchCard>
                 </Reveal>
               ))}
             </div>
@@ -942,7 +994,7 @@ export const PorcelaineTemplate = ({
         {/* ==================== OUR MOMENTS ==================== */}
         {galleryImages.length > 0 && (
           <section style={{ background: `linear-gradient(180deg, ${IVORY} 0%, ${SAGE_MIST} 14%, ${SAGE_MIST} 86%, ${IVORY} 100%)` }}>
-            <div style={{ padding: "84px 18px 96px" }}>
+            <div style={{ padding: "64px 18px 92px" }}>
               <Reveal>
                 <SectionTitle kicker={t("porcelaine.momentsKicker", "Captured with love")} title={t("porcelaine.moments", "Our Moments")} />
               </Reveal>
@@ -1059,7 +1111,7 @@ export const PorcelaineTemplate = ({
             </div>
             <p style={{ marginTop: 24, fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 16, color: MUTED }}>{t("porcelaine.withLove", "With love,")}</p>
             <p style={{ fontFamily: FONT_TITLE, fontSize: "clamp(46px, 13vw, 64px)", lineHeight: 1.2, color: EVERGREEN, marginTop: 2 }}>
-              {groomName} <span style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: "0.4em", color: GOLD_DEEP }}>&amp;</span> {brideName}
+              {groomName} <span style={{ fontSize: "0.78em", color: GOLD_DEEP }}>&amp;</span> {brideName}
             </p>
             {dottedDate && (
               <p dir="ltr" style={{ ...LABEL, fontSize: 11, letterSpacing: "0.32em", color: SAGE, marginTop: 8 }}>

@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { GLOSS, GOLD, SAGE, SAGE_MIST, SAGE_SOFT, glazeGrain } from "./porcelaineTheme";
+import { GLOSS, GOLD, PAPER, SAGE_MIST, SAGE_SOFT, glazeGrain } from "./porcelaineTheme";
 
 /** A gilt hairline divider: two fine rules either side of a small lozenge. */
 export const GiltRule = ({ width = 160, color = GOLD }: { width?: number; color?: string }) => (
@@ -25,55 +25,30 @@ const rimPath = (n: number, rOuter: number, depth: number) => {
   return `M${pts.join(" L")} Z`;
 };
 
-/** The painted rim of a plate: a scalloped gilt edge, a garland of sage leaves and fine gold rings. */
-const PlateRim = ({ leaves = 40 }: { leaves?: number }) => {
+/** The painted rim of a plate: a scalloped gilt edge, a soft celadon band beaded in gold and fine gold rings. */
+const PlateRim = ({ beads = 36 }: { beads?: number }) => {
   const rim = useMemo(() => rimPath(18, 49, 1.6), []);
-  const garland = useMemo(
+  const dots = useMemo(
     () =>
-      Array.from({ length: leaves }, (_, i) => {
-        const a = (i / leaves) * Math.PI * 2;
-        const deg = (a * 180) / Math.PI;
-        return { x: 50 + 43.6 * Math.cos(a), y: 50 + 43.6 * Math.sin(a), rot: deg + 90 + (i % 2 ? 38 : -38), dark: i % 2 === 0 };
+      Array.from({ length: beads }, (_, i) => {
+        const a = (i / beads) * Math.PI * 2;
+        return { x: 50 + 43.5 * Math.cos(a), y: 50 + 43.5 * Math.sin(a) };
       }),
-    [leaves],
+    [beads],
   );
   return (
     <svg aria-hidden viewBox="0 0 100 100" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible" }}>
       <path d={rim} fill="none" stroke={GOLD} strokeWidth="0.8" />
-      <circle cx="50" cy="50" r="46.6" fill="none" stroke={GOLD} strokeWidth="0.35" opacity="0.8" />
-      <circle cx="50" cy="50" r="43.6" fill="none" stroke={SAGE_SOFT} strokeWidth="0.3" opacity="0.9" />
-      {garland.map((l, i) => (
-        <ellipse key={i} cx={l.x} cy={l.y} rx="1.75" ry="0.72" fill={l.dark ? SAGE : SAGE_SOFT} opacity={l.dark ? 0.72 : 0.9} transform={`rotate(${l.rot} ${l.x} ${l.y})`} />
+      <circle cx="50" cy="50" r="46.5" fill="none" stroke={GOLD} strokeWidth="0.3" opacity="0.8" />
+      <circle cx="50" cy="50" r="43.5" fill="none" stroke={SAGE_SOFT} strokeWidth="3.6" opacity="0.3" />
+      {dots.map((d, i) => (
+        <circle key={i} cx={d.x} cy={d.y} r="0.42" fill={GOLD} />
       ))}
-      {garland
-        .filter((_, i) => i % 5 === 0)
-        .map((l, i) => (
-          <circle key={`g${i}`} cx={l.x} cy={l.y} r="0.75" fill={GOLD} />
-        ))}
-      <circle cx="50" cy="50" r="40.2" fill="none" stroke={GOLD} strokeWidth="0.55" />
-      <circle cx="50" cy="50" r="38.9" fill="none" stroke={GOLD} strokeWidth="0.25" opacity="0.7" />
+      <circle cx="50" cy="50" r="41.2" fill="none" stroke={GOLD} strokeWidth="0.6" />
+      <circle cx="50" cy="50" r="40" fill="none" stroke={GOLD} strokeWidth="0.25" opacity="0.7" />
     </svg>
   );
 };
-
-/** A glazed porcelain plate with a painted rim; children sit in the well. */
-export const Plate = ({ size, children }: { size: number | string; children?: React.ReactNode }) => (
-  <div
-    style={{
-      position: "relative",
-      width: size,
-      height: size,
-      borderRadius: "50%",
-      background: GLOSS,
-      boxShadow: "0 18px 28px -18px rgba(60,52,36,.45), 0 2px 4px rgba(60,52,36,.07), inset 0 -3px 8px rgba(120,104,72,.07)",
-    }}
-  >
-    <PlateRim />
-    <div className="flex flex-col items-center justify-center text-center" style={{ position: "absolute", inset: "16%" }}>
-      {children}
-    </div>
-  </div>
-);
 
 /** The couple's photo set in the well of a painted plate. */
 export const PlatePhoto = ({ src, position = "50% 50%", size, alt = "" }: { src: string; position?: string; size: number | string; alt?: string }) => (
@@ -87,66 +62,28 @@ export const PlatePhoto = ({ src, position = "50% 50%", size, alt = "" }: { src:
       boxShadow: "0 28px 44px -24px rgba(60,52,36,.5), 0 2px 6px rgba(60,52,36,.08)",
     }}
   >
-    <PlateRim leaves={52} />
+    <PlateRim beads={44} />
     <div style={{ position: "absolute", inset: "21%", borderRadius: "50%", overflow: "hidden", background: SAGE_MIST, boxShadow: `inset 0 0 0 1px rgba(179,148,96,.5)` }}>
       <img src={src} alt={alt} draggable={false} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: position, display: "block" }} />
     </div>
   </div>
 );
 
-/** A glazed square tile: double gilt border, sage corner curls and a gold-ringed medallion holding the drawing. */
-export const PorcelainTile = ({ children }: { children: React.ReactNode }) => {
-  const corner = "M2 2 C 2 13, 7 18, 15 18 C 11 14, 11 9, 15 7 C 18 6, 20 9, 18 11 M2 2 C 13 2, 18 7, 18 15 C 14 11, 9 11, 7 15 C 6 18, 9 20, 11 18";
-  return (
-    <div
-      style={{
-        position: "relative",
-        width: "100%",
-        aspectRatio: "1 / 1",
-        background: `${glazeGrain(0.1)}, ${GLOSS}`,
-        borderRadius: 4,
-        boxShadow: "0 26px 40px -28px rgba(60,52,36,.55), 0 1px 3px rgba(60,52,36,.1)",
-      }}
-    >
-      <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}>
-        <rect x="3.2" y="3.2" width="93.6" height="93.6" rx="1" fill="none" stroke={GOLD} strokeWidth="1" vectorEffect="non-scaling-stroke" />
-        <rect x="5.2" y="5.2" width="89.6" height="89.6" fill="none" stroke={GOLD} strokeWidth="0.5" opacity="0.7" vectorEffect="non-scaling-stroke" />
-      </svg>
-      {[0, 90, 180, 270].map((r) => (
-        <svg
-          key={r}
-          aria-hidden
-          viewBox="0 0 22 22"
-          width="13%"
-          style={{
-            position: "absolute",
-            top: r === 0 || r === 90 ? "7%" : undefined,
-            bottom: r === 180 || r === 270 ? "7%" : undefined,
-            left: r === 0 || r === 270 ? "7%" : undefined,
-            right: r === 90 || r === 180 ? "7%" : undefined,
-            transform: `rotate(${r}deg)`,
-          }}
-        >
-          <path d={corner} fill="none" stroke={SAGE} strokeWidth="1" strokeLinecap="round" opacity="0.85" />
-          <circle cx="3.2" cy="3.2" r="1.5" fill={GOLD} />
-        </svg>
-      ))}
-      <div
-        className="flex items-center justify-center"
-        style={{
-          position: "absolute",
-          inset: "16%",
-          borderRadius: "50%",
-          border: `1px solid ${GOLD}`,
-          boxShadow: `0 0 0 4px rgba(255,253,249,.9), 0 0 0 4.6px ${SAGE_SOFT}`,
-          color: SAGE,
-        }}
-      >
-        {children}
-      </div>
-    </div>
-  );
-};
+/** An arched card: ivory paper edged in gold, with a concentric gilt hairline inside the arch. */
+export const ArchCard = ({ children, style }: { children: React.ReactNode; style?: React.CSSProperties }) => (
+  <div
+    className="relative text-center"
+    style={{
+      background: `${glazeGrain(0.08)}, ${PAPER}`,
+      borderRadius: "999px 999px 4px 4px",
+      boxShadow: "0 0 0 1px rgba(179,148,96,.6), 0 30px 50px -34px rgba(60,52,36,.45), 0 2px 6px rgba(60,52,36,.05)",
+      ...style,
+    }}
+  >
+    <span aria-hidden className="pointer-events-none absolute" style={{ inset: 9, borderRadius: "999px 999px 2px 2px", border: `0.8px solid ${GOLD}`, opacity: 0.85 }} />
+    <div className="relative">{children}</div>
+  </div>
+);
 
 /** A fine divider: a line with a small four-petal flower and two leaves (drawn with pathLength for DrawOnView). */
 export const Sprig = ({ width = 200, color = GOLD }: { width?: number; color?: string }) => (
