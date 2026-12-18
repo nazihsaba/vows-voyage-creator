@@ -50,6 +50,7 @@ import TresorPreview from "@/components/templates/TresorPreview";
 import ReveriePreview from "@/components/templates/ReveriePreview";
 import EnvelopePreview from "@/components/templates/EnvelopePreview";
 import PorcelainePreview from "@/components/templates/PorcelainePreview";
+import envelopeCover from "@/assets/envelope/cover.webp";
 import porcelaineCover from "@/assets/porcelaine/cover.webp";
 import BookingCalendar from "@/components/BookingCalendar";
 import PrintedCardsIllustration from "@/components/PrintedCardsIllustration";
@@ -247,7 +248,7 @@ const Dashboard = () => {
       name: "Envelope Ivory",
       price: 110,
       description: "Ivory lace and wine florals: the envelope opens and your photo, cards and bouquet rise out of it",
-      image: "/placeholder.svg",
+      image: envelopeCover,
       features: [
         { icon: Sparkles, text: "Envelope Opening" },
         { icon: Mail, text: "Letter & Our Story" },
