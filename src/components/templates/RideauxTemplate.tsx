@@ -20,6 +20,7 @@ import { getCountdownTarget, parseLocalDate } from "@/lib/weddingDate";
 import plaster from "@/assets/rideaux/plaster.webp";
 import { ChapelSketch, DinnerIcon, GiftMark, HeartIcon, MusicIcon, RingsIcon, ToastIcon, VillaSketch } from "./envelope/EnvelopeArt";
 import { Diamond, HairRule, SwagRule } from "./rideaux/RideauxArt";
+import { RideauxCountdown } from "./rideaux/RideauxCountdown";
 import { RideauxGallery, type RideauxGalleryImage } from "./rideaux/RideauxGallery";
 import { RideauxHero } from "./rideaux/RideauxHero";
 import {
@@ -43,7 +44,7 @@ import {
  * Rideaux — ivory silk drapes on a limewash wall in afternoon light. Opens on drawn drapes
  * carrying the guest's name; a tap draws them aside onto tassel tiebacks and the
  * invitation comes forward in an arched niche. Then: a letter on a cocoa velvet band hung
- * from a scalloped valance, the countdown in a gilt arch, our story behind sheer voile that
+ * from a scalloped valance, the countdown in an arcade of niches, our story behind sheer voile that
  * parts as it scrolls into view, the programme, arched venue cards, a gallery wall of
  * gilt frames, gifts, RSVP and a closing note. Everything comes from the couple's form;
  * event notes only show when the couple wrote one.
@@ -727,29 +728,14 @@ export const RideauxTemplate = ({
           </div>
         </section>
 
-        {/* ==================== COUNTDOWN: four figures in a gilt arch ==================== */}
+        {/* ==================== COUNTDOWN: an arcade of niches in the window light ==================== */}
         {validDate && (
           <section className="text-center" style={{ padding: "88px 18px 88px" }}>
             <Reveal>
               <SectionTitle kicker={t("rideaux.countdownKicker", "Until we say I do")} title={t("rideaux.countdownTitle", "Counting Down")} />
             </Reveal>
             <Reveal delay={120}>
-              <Card arched style={{ maxWidth: 330, margin: "40px auto 0", padding: "clamp(80px, 22vw, 96px) 22px 40px" }}>
-                <div dir="ltr" className="relative grid grid-cols-2" style={{ rowGap: 26 }}>
-                  {countdownUnits.map((u, i) => (
-                    <div key={u.label} className="relative flex flex-col items-center">
-                      {i % 2 === 1 && (
-                        <span aria-hidden className="absolute" style={{ left: 0, top: "8%", bottom: "8%", width: 1, background: `linear-gradient(180deg, transparent, ${GOLD} 25%, ${GOLD} 75%, transparent)`, opacity: 0.6 }} />
-                      )}
-                      <div style={{ fontFamily: FONT_COUNTDOWN, fontWeight: 300, fontSize: "clamp(46px, 13vw, 60px)", lineHeight: 1, color: COCOA, fontVariantNumeric: "lining-nums tabular-nums" }}>
-                        {i === 3 ? <RollingNumber value={u.value} /> : u.value}
-                      </div>
-                      <div className="ri-label" style={{ ...LABEL, fontSize: 8.5, letterSpacing: "0.26em", color: TAUPE, marginTop: 10 }}>{u.label}</div>
-                    </div>
-                  ))}
-                  <span aria-hidden className="absolute" style={{ left: "12%", right: "12%", top: "50%", height: 1, background: `linear-gradient(90deg, transparent, ${GOLD} 25%, ${GOLD} 75%, transparent)`, opacity: 0.6 }} />
-                </div>
-              </Card>
+              <RideauxCountdown units={countdownUnits} reduced={reducedMotion} />
               {longDate && <p style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 19, color: MUTED, marginTop: 34 }}>{longDate}</p>}
               {calendarUrl && (
                 <div style={{ marginTop: 20 }}>
