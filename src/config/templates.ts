@@ -720,6 +720,43 @@ export const templates: Template[] = [
       animations: true,
     },
   },
+  {
+    id: 'rideaux-silk',
+    name: 'Rideaux',
+    category: 'elegant',
+    description: 'Ivory silk drapes on a limewash wall in afternoon light: a tap draws the curtains aside onto gold tassel tiebacks, revealing the invitation in an arched niche, followed by a letter on cocoa velvet, an arched countdown, our story behind parting voile, the programme, venues, a gallery wall, gifts and RSVP.',
+    thumbnail: '/placeholder.svg',
+    isPremium: true,
+    isPopular: false,
+    component: 'RideauxTemplate',
+    sections: [
+      { id: 'hero', enabled: true, order: 1, customizable: true },
+      { id: 'countdown', enabled: true, order: 2, customizable: true },
+      { id: 'story', enabled: true, order: 3, customizable: true },
+      { id: 'details', enabled: true, order: 4, customizable: true },
+      { id: 'location', enabled: true, order: 5, customizable: true },
+      { id: 'gallery', enabled: true, order: 6, customizable: true },
+      { id: 'gifts', enabled: true, order: 7, customizable: true },
+      { id: 'rsvp', enabled: true, order: 8, customizable: true },
+    ],
+    style: {
+      layout: 'single-page',
+      spacing: 'spacious',
+      fontPrimary: 'Cormorant',
+      fontSecondary: 'Cormorant Garamond',
+      headingSize: 'xl',
+      colorScheme: {
+        primary: '#3e3128',
+        secondary: '#b2925f',
+        accent: '#efe8dd',
+        background: '#fdfaf4',
+        text: '#3a312a',
+      },
+      borderRadius: 'sm',
+      shadows: 'soft',
+      animations: true,
+    },
+  },
 ];
 
 export const templateConfig: TemplateConfig = {

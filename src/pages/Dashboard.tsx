@@ -50,8 +50,10 @@ import TresorPreview from "@/components/templates/TresorPreview";
 import ReveriePreview from "@/components/templates/ReveriePreview";
 import EnvelopePreview from "@/components/templates/EnvelopePreview";
 import PorcelainePreview from "@/components/templates/PorcelainePreview";
+import RideauxPreview from "@/components/templates/RideauxPreview";
 import envelopeCover from "@/assets/envelope/cover.webp";
 import porcelaineCover from "@/assets/porcelaine/cover.webp";
+import rideauxCover from "@/assets/rideaux/cover.webp";
 import BookingCalendar from "@/components/BookingCalendar";
 import PrintedCardsIllustration from "@/components/PrintedCardsIllustration";
 import { PHYSICAL_CARDS_CALENDLY_URL } from "@/config/booking";
@@ -272,6 +274,23 @@ const Dashboard = () => {
         { icon: Clock, text: "Countdown & Programme" },
         { icon: MapPin, text: "Venue & Directions" },
         { icon: Images, text: "Our Moments" },
+        { icon: GiftIcon, text: "Gifts & RSVP" },
+        { icon: Music, text: "Background Music" },
+      ],
+    },
+    {
+      id: "rideaux-silk",
+      name: "Rideaux",
+      price: 100,
+      description: "Ivory silk drapes in afternoon light: a tap draws the curtains aside onto gold tassels, revealing your invitation in an arched niche",
+      image: rideauxCover,
+      features: [
+        { icon: Sparkles, text: "Silk Curtain Opening" },
+        { icon: Heart, text: "Guest Name on the Drapes" },
+        { icon: Mail, text: "Letter & Our Story" },
+        { icon: Clock, text: "Countdown & Programme" },
+        { icon: MapPin, text: "Venue & Directions" },
+        { icon: Images, text: "Gallery Wall" },
         { icon: GiftIcon, text: "Gifts & RSVP" },
         { icon: Music, text: "Background Music" },
       ],
@@ -634,6 +653,7 @@ const Dashboard = () => {
                           "dentelle-lace": "/dashboard/reverie-form",
                           "envelope-ivory": "/dashboard/envelope-form",
                           "porcelaine-blue": "/dashboard/porcelaine-form",
+                          "rideaux-silk": "/dashboard/rideaux-form",
                         };
                         const route = routeMap[template.id] || "/dashboard/create";
                         navigate(`${route}?eventType=weddings&template=${template.id}`);
@@ -680,6 +700,7 @@ const Dashboard = () => {
             {showPreview === "dentelle-lace" && <ReveriePreview />}
             {showPreview === "envelope-ivory" && <EnvelopePreview />}
             {showPreview === "porcelaine-blue" && <PorcelainePreview />}
+            {showPreview === "rideaux-silk" && <RideauxPreview />}
             {engagementPreviewDesign && (
               <EngagementInvite
                 wedding={{

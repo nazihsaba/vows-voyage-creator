@@ -99,6 +99,15 @@ export const TEMPLATE_FONT_DEFAULTS: Record<string, Required<TemplateFonts>> = {
     monogram: '"Cormorant Garamond", serif',
     countdown: '"Cormorant Garamond", serif',
   },
+  // Rideaux — ivory silk drapes on a limewash wall
+  "rideaux-silk": {
+    title: '"Cormorant", "Cormorant Garamond", serif',
+    subtitle: '"Cormorant Garamond", serif',
+    heading: '"Cormorant", "Cormorant Garamond", serif',
+    body: '"Cormorant Garamond", serif',
+    monogram: '"Monsieur La Doulaise", "Great Vibes", cursive',
+    countdown: '"Cormorant", "Cormorant Garamond", serif',
+  },
   // Théâtre — cinematic burgundy opera
   "theatre-opera": {
     title: '"Cormorant Garamond", serif',

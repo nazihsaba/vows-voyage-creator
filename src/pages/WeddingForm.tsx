@@ -458,9 +458,11 @@ const WeddingForm = () => {
     template === "tresor-swipe" ||
     template === "dentelle-lace" ||
     template === "envelope-ivory" ||
-    template === "porcelaine-blue";
-  // Rêverie's, Envelope Ivory's and Porcelaine's "Our Moments" galleries are optional: the section only appears when photos are added.
-  const galleryRequired = template !== "dentelle-lace" && template !== "envelope-ivory" && template !== "porcelaine-blue";
+    template === "porcelaine-blue" ||
+    template === "rideaux-silk";
+  // Rêverie's, Envelope Ivory's, Porcelaine's and Rideaux's "Our Moments" galleries are optional: the section only appears when photos are added.
+  const galleryRequired =
+    template !== "dentelle-lace" && template !== "envelope-ivory" && template !== "porcelaine-blue" && template !== "rideaux-silk";
 
   useEffect(() => {
     if (id) {
@@ -1007,8 +1009,8 @@ const WeddingForm = () => {
     const isEtoileTemplate = template === "etoile-carousel";
     const isTresorTemplate = template === "tresor-swipe";
     const isReverieTemplate = template === "dentelle-lace";
-    // Envelope Ivory and Porcelaine fall back to the first gallery photo, so the main photo is optional.
-    const isEnvelopeTemplate = template === "envelope-ivory" || template === "porcelaine-blue";
+    // Envelope Ivory, Porcelaine and Rideaux fall back to the first gallery photo, so the main photo is optional.
+    const isEnvelopeTemplate = template === "envelope-ivory" || template === "porcelaine-blue" || template === "rideaux-silk";
     if (!isVideoTemplate && !isEtoileTemplate && !isTresorTemplate && !isReverieTemplate && !isEnvelopeTemplate && !isAuraTemplate && !imageFile && !formData.main_picture_url) {
       toast({
         title: "Main photo required",
@@ -1318,6 +1320,7 @@ const WeddingForm = () => {
         "dentelle-lace",
         "envelope-ivory",
         "porcelaine-blue",
+        "rideaux-silk",
       ];
       if (galleryTemplates.includes(formData.template_type) && galleryFiles.length > 0) {
         // Get the highest image_order to append new images
@@ -2053,7 +2056,7 @@ const WeddingForm = () => {
                 <div className="space-y-2">
                   <Label htmlFor="main_picture">
                     Main Wedding Photo
-                    {template === "envelope-ivory" || template === "porcelaine-blue" ? (
+                    {template === "envelope-ivory" || template === "porcelaine-blue" || template === "rideaux-silk" ? (
                       <span className="text-muted-foreground font-normal"> (optional)</span>
                     ) : (
                       !isAuraTemplate && <span className="text-foreground"> *</span>
@@ -2067,6 +2070,11 @@ const WeddingForm = () => {
                   {template === "porcelaine-blue" && (
                     <p className="text-xs text-muted-foreground">
                       Shown in the porcelain plate in &ldquo;Our Story&rdquo;. Without it, the first gallery photo is used.
+                    </p>
+                  )}
+                  {template === "rideaux-silk" && (
+                    <p className="text-xs text-muted-foreground">
+                      Shown in the arched window behind the voile in &ldquo;Our Story&rdquo;. Without it, the first gallery photo is used.
                     </p>
                   )}
                   <div className="flex flex-col gap-4">

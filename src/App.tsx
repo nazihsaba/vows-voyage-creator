@@ -22,6 +22,7 @@ import NotFound from "./pages/NotFound";
 import VeritePreview from "./components/templates/VeritePreview";
 import EnvelopePreview from "./components/templates/EnvelopePreview";
 import PorcelainePreview from "./components/templates/PorcelainePreview";
+import RideauxPreview from "./components/templates/RideauxPreview";
 
 import ScrollToTop from "./components/ScrollToTop";
 
@@ -65,6 +66,7 @@ const ThemedRoutes = () => {
           <Route path="/dashboard/reverie-form" element={<WeddingForm />} />
           <Route path="/dashboard/envelope-form" element={<WeddingForm />} />
           <Route path="/dashboard/porcelaine-form" element={<WeddingForm />} />
+          <Route path="/dashboard/rideaux-form" element={<WeddingForm />} />
           {/* old address, kept so saved links still work */}
           <Route path="/dashboard/dentelle-form" element={<WeddingForm />} />
           
@@ -78,6 +80,7 @@ const ThemedRoutes = () => {
           <Route path="/preview/modern-romance" element={<VeritePreview />} />
           <Route path="/preview/envelope-ivory" element={<EnvelopePreview />} />
           <Route path="/preview/porcelaine-blue" element={<PorcelainePreview />} />
+          <Route path="/preview/rideaux-silk" element={<RideauxPreview />} />
           
           
           <Route path="*" element={<NotFound />} />
