@@ -9,7 +9,7 @@ interface State {
   error?: string;
 }
 
-const WEBHOOK_URL = "https://aurea-invites.app.n8n.cloud/webhook/automatic-links-2";
+const CREATE_LINKS_FUNCTION = "create-invitation-links-from-upload";
 
 let state: State = { status: "idle", weddingId: null, message: "" };
 const listeners = new Set<(s: State) => void>();
@@ -71,14 +71,13 @@ export async function startLinkGeneration(params: {
   let webhookDone = false;
   let webhookFailed = false;
 
-  // Fire webhook in background; don't block on slow / dropped connection
+  // Run the link creation in background; don't block on a slow connection
   (async () => {
     try {
-      const response = await fetch(WEBHOOK_URL, {
-        method: "POST",
+      const { error } = await supabase.functions.invoke(CREATE_LINKS_FUNCTION, {
         body: formData,
       });
-      if (!response.ok) {
+      if (error) {
         webhookFailed = true;
       }
     } catch {
