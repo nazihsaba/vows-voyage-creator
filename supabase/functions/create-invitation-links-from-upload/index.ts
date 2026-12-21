@@ -136,7 +136,6 @@ Deno.serve(async (req) => {
           unique_slug: weddingSlug,
           number_of_persons: guestCount,
           side: group.side,
-          table_number: group.tableNumber,
           phone_number: group.phone || null,
           country_code: group.countryCode,
         })
@@ -152,6 +151,7 @@ Deno.serve(async (req) => {
         group.invitees.map((name) => ({
           invitation_link_id: link.id,
           name,
+          table_number: group.tableNumber,
         })),
       );
 
