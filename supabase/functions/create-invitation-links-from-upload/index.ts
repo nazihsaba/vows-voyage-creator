@@ -152,7 +152,6 @@ Deno.serve(async (req) => {
         group.invitees.map((name) => ({
           invitation_link_id: link.id,
           name,
-          table_number: group.tableNumber,
         })),
       );
 
