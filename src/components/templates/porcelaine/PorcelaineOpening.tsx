@@ -472,7 +472,7 @@ export const PorcelaineOpening = ({
       {/* Heading */}
       <div className="text-center" style={{ position: "absolute", left: 0, right: 0, top: "max(6svh, 28px)", padding: "0 20px" }}>
         <div style={{ animation: reduced ? undefined : "po-in 1.2s ease .2s both" }}>
-          <p style={{ fontFamily: LABEL, fontSize: 10.5, fontWeight: 400, letterSpacing: "0.36em", textTransform: "uppercase", color: SAGE }}>{kicker}</p>
+          <p className="po-label" style={{ fontFamily: LABEL, fontSize: 10.5, fontWeight: 400, letterSpacing: "0.36em", textTransform: "uppercase", color: SAGE }}>{kicker}</p>
           <p style={{ fontFamily: TITLE, fontSize: "clamp(44px, 12.5vw, 60px)", lineHeight: 1.15, color: EVERGREEN, marginTop: 6 }}>{names}</p>
           <div className="flex justify-center" style={{ marginTop: 2 }}>
             <Sprig width={140} color={GOLD} />
@@ -530,7 +530,7 @@ export const PorcelaineOpening = ({
                   draggable={false}
                   style={{ position: "absolute", width: W * 0.42, right: -W * 0.12, bottom: -W * 0.1, transform: "rotate(146deg)", pointerEvents: "none" }}
                 />
-                <p style={{ fontFamily: LABEL, fontSize: Math.max(8, W * 0.032), letterSpacing: "0.3em", textTransform: "uppercase", color: SAGE, position: "relative" }}>{invitedLabel}</p>
+                <p className="po-label-sm" style={{ fontFamily: LABEL, fontSize: Math.max(8, W * 0.032), letterSpacing: "0.3em", textTransform: "uppercase", color: SAGE, position: "relative" }}>{invitedLabel}</p>
                 <p style={{ fontFamily: TITLE, fontSize: W * 0.135, lineHeight: 1.12, color: EVERGREEN, marginTop: W * 0.04, position: "relative" }}>{groomName}</p>
                 <p style={{ fontFamily: SUBTITLE, fontStyle: "italic", fontSize: W * 0.058, lineHeight: 1, color: GOLD_DEEP, position: "relative" }}>{andLabel}</p>
                 <p style={{ fontFamily: TITLE, fontSize: W * 0.135, lineHeight: 1.12, color: EVERGREEN, position: "relative" }}>{brideName}</p>
@@ -731,7 +731,7 @@ export const PorcelaineOpening = ({
                         boxShadow: "inset 0.6px 1.2px 1.4px rgba(60,52,36,.45)",
                       }}
                     />
-                    <p style={{ fontFamily: LABEL, fontSize: 8, letterSpacing: "0.32em", textTransform: "uppercase", color: MUTED, position: "relative" }}>{guestLabel}</p>
+                    <p className="po-label-sm" style={{ fontFamily: LABEL, fontSize: 8, letterSpacing: "0.32em", textTransform: "uppercase", color: MUTED, position: "relative" }}>{guestLabel}</p>
                     <p
                       style={{
                         fontFamily: TITLE,
@@ -794,6 +794,7 @@ export const PorcelaineOpening = ({
         {/* tap cue */}
         <div className="flex flex-col items-center text-center" style={{ position: "absolute", left: "50%", top: "100%", transform: "translateX(-50%)", width: "min(92vw, 420px)", marginTop: 30 }}>
           <span
+            className="po-label"
             style={{
               fontFamily: LABEL,
               fontSize: 10,

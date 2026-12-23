@@ -124,6 +124,8 @@ const LABEL: React.CSSProperties = {
 };
 
 const KEYFRAMES = `
+.po-ar .po-label { font-size: 12.5px !important; letter-spacing: 0 !important; text-transform: none !important; line-height: 1.7 !important; }
+.po-ar .po-label-sm { font-size: 11px !important; letter-spacing: 0 !important; text-transform: none !important; }
 @keyframes po-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes po-rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
 @keyframes po-bloom { from { opacity: 0; transform: var(--po-from); } to { opacity: 1; transform: var(--po-to); } }
@@ -149,7 +151,7 @@ const SectionTitle = ({
   rule?: string | null;
 }) => (
   <div className="text-center">
-    {kicker && <p style={{ ...LABEL, color: kickerColor }}>{kicker}</p>}
+    {kicker && <p className="po-label" style={{ ...LABEL, color: kickerColor }}>{kicker}</p>}
     <h2 style={{ fontFamily: FONT_HEADING, fontWeight: 300, fontSize: "clamp(36px, 10vw, 50px)", lineHeight: 1.12, letterSpacing: "0.01em", color, marginTop: kicker ? 10 : 0 }}>
       {title}
     </h2>
@@ -167,7 +169,7 @@ const Pill = ({ href, children, solid = false }: { href: string; children: React
     href={href}
     target="_blank"
     rel="noopener noreferrer"
-    className="inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b39460]"
+    className="inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b39460] po-label"
     style={{
       ...LABEL,
       fontSize: 10,
@@ -213,7 +215,7 @@ const GiftList = ({ giftCards }: { giftCards: PorcelaineGift[] }) => {
                 <Floret size={12} />
               </span>
             )}
-            <p style={{ ...LABEL, fontSize: 10, color: SAGE }}>{card.card_name}</p>
+            <p className="po-label" style={{ ...LABEL, fontSize: 10, color: SAGE }}>{card.card_name}</p>
             <p
               dir="ltr"
               style={{ fontFamily: FONT_SUBTITLE, fontSize: "clamp(24px, 7vw, 30px)", lineHeight: 1.2, letterSpacing: "0.08em", color: INK, marginTop: 6, whiteSpace: "pre-line", overflowWrap: "anywhere" }}
@@ -224,7 +226,7 @@ const GiftList = ({ giftCards }: { giftCards: PorcelaineGift[] }) => {
               type="button"
               onClick={() => copy(card.id, card.card_number)}
               aria-label={`${t("porcelaine.copy", "Copy")} ${card.card_name}`}
-              className="inline-flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b39460]"
+              className="inline-flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b39460] po-label"
               style={{
                 ...LABEL,
                 fontSize: 9.5,
@@ -511,7 +513,7 @@ export const PorcelaineTemplate = ({
   return (
     <div
       ref={rootRef}
-      className="w-full min-h-screen overflow-x-clip"
+      className={`w-full min-h-screen overflow-x-clip${isArabic ? " po-ar" : ""}`}
       style={{ backgroundColor: IVORY, color: INK, fontFamily: FONT_BODY, ...buildTemplateFontStyle("porcelaine-blue", wedding.template_fonts) }}
       dir="ltr"
     >
@@ -563,7 +565,7 @@ export const PorcelaineTemplate = ({
                     }}
                   />
                 )}
-                <p style={{ ...LABEL, fontSize: 10, letterSpacing: "0.32em", lineHeight: 1.9, color: SAGE, maxWidth: 230, ...heroIn(1) }}>
+                <p className="po-label" style={{ ...LABEL, fontSize: 10, letterSpacing: "0.32em", lineHeight: 1.9, color: SAGE, maxWidth: 230, ...heroIn(1) }}>
                   {t("porcelaine.together", "Together with their families")}
                 </p>
                 <div style={{ fontFamily: FONT_TITLE, fontSize: "clamp(52px, 15vw, 76px)", lineHeight: 1.12, color: EVERGREEN, marginTop: 16, ...heroIn(2) }}>
@@ -576,13 +578,13 @@ export const PorcelaineTemplate = ({
                 <div style={{ marginTop: 12, ...heroIn(5) }}>
                   <Sprig width={170} color={GOLD} />
                 </div>
-                <p style={{ ...LABEL, fontSize: 9.5, letterSpacing: "0.26em", lineHeight: 1.9, color: INK, maxWidth: 250, marginTop: 12, ...heroIn(5) }}>
+                <p className="po-label" style={{ ...LABEL, fontSize: 9.5, letterSpacing: "0.26em", lineHeight: 1.9, color: INK, maxWidth: 250, marginTop: 12, ...heroIn(5) }}>
                   {t("porcelaine.inviteYou", "Invite you to celebrate their wedding")}
                 </p>
                 {validDate && (
                   <div style={{ marginTop: 20, ...heroIn(6) }}>
                     <div className="flex items-center justify-center" style={{ gap: 14 }}>
-                      <span style={{ ...LABEL, fontSize: 10.5, letterSpacing: "0.2em", color: INK, minWidth: 76, textAlign: "end" }}>{weekday}</span>
+                      <span className="po-label" style={{ ...LABEL, fontSize: 10.5, letterSpacing: "0.2em", color: INK, minWidth: 76, textAlign: "end" }}>{weekday}</span>
                       <span
                         dir="ltr"
                         className="flex items-center justify-center"
@@ -590,7 +592,7 @@ export const PorcelaineTemplate = ({
                       >
                         {dayNumber}
                       </span>
-                      <span style={{ ...LABEL, fontSize: 10.5, letterSpacing: "0.2em", color: INK, minWidth: 76, textAlign: "start" }}>{monthName}</span>
+                      <span className="po-label" style={{ ...LABEL, fontSize: 10.5, letterSpacing: "0.2em", color: INK, minWidth: 76, textAlign: "start" }}>{monthName}</span>
                     </div>
                     <p dir="ltr" style={{ ...LABEL, fontSize: 11, letterSpacing: "0.5em", color: SAGE, marginTop: 10 }}>
                       {year}
@@ -604,7 +606,7 @@ export const PorcelaineTemplate = ({
                         {heroTime}
                       </p>
                     )}
-                    {heroPlace && <p style={{ ...LABEL, fontSize: 11, letterSpacing: "0.18em", lineHeight: 1.7, color: INK, marginTop: 6 }}>{heroPlace}</p>}
+                    {heroPlace && <p className="po-label" style={{ ...LABEL, fontSize: 11, letterSpacing: "0.18em", lineHeight: 1.7, color: INK, marginTop: 6 }}>{heroPlace}</p>}
                   </div>
                 )}
                 <div style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 17, color: MUTED, marginTop: 10, ...heroIn(8) }}>
@@ -643,7 +645,7 @@ export const PorcelaineTemplate = ({
             </div>
 
             <div className="flex flex-col items-center" style={{ marginTop: 34, ...heroIn(9) }}>
-              <span style={{ ...LABEL, fontSize: 9, letterSpacing: "0.42em", color: MUTED }}>{t("porcelaine.scroll", "Scroll")}</span>
+              <span className="po-label" style={{ ...LABEL, fontSize: 9, letterSpacing: "0.42em", color: MUTED }}>{t("porcelaine.scroll", "Scroll")}</span>
               <span className="block" style={{ width: 1, height: 34, marginTop: 10, background: GOLD, animation: reducedMotion ? undefined : "po-drop 2.2s ease-in-out infinite" }} />
             </div>
           </div>
@@ -720,7 +722,7 @@ export const PorcelaineTemplate = ({
               </div>
               {(groomFamily.trim() || brideFamily.trim()) && (
                 <>
-                  <p style={{ ...LABEL, color: ON_DARK_MUTED }}>{t("porcelaine.together", "Together with their families")}</p>
+                  <p className="po-label" style={{ ...LABEL, color: ON_DARK_MUTED }}>{t("porcelaine.together", "Together with their families")}</p>
                   <div style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 22, lineHeight: 1.5, color: ON_DARK, marginTop: 12 }}>
                     <EditableField
                       fieldId="groom-family"
@@ -781,7 +783,7 @@ export const PorcelaineTemplate = ({
                       <div style={{ fontFamily: FONT_COUNTDOWN, fontWeight: 300, fontSize: "clamp(40px, 11vw, 58px)", lineHeight: 1, color: EVERGREEN, fontVariantNumeric: "lining-nums tabular-nums" }}>
                         {i === 3 ? <RollingNumber value={u.value} /> : u.value}
                       </div>
-                      <div style={{ ...LABEL, fontSize: 8.5, letterSpacing: "0.24em", color: SAGE, marginTop: 10 }}>{u.label}</div>
+                      <div className="po-label" style={{ ...LABEL, fontSize: 8.5, letterSpacing: "0.24em", color: SAGE, marginTop: 10 }}>{u.label}</div>
                     </div>
                   </div>
                 ))}
@@ -895,7 +897,7 @@ export const PorcelaineTemplate = ({
                                 {e.time}
                               </p>
                             )}
-                            <p style={{ ...LABEL, fontSize: 10.5, letterSpacing: "0.2em", color: INK, marginTop: 8, lineHeight: 1.6 }}>{e.title}</p>
+                            <p className="po-label" style={{ ...LABEL, fontSize: 10.5, letterSpacing: "0.2em", color: INK, marginTop: 8, lineHeight: 1.6 }}>{e.title}</p>
                             {e.place && <p style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 16.5, color: MUTED, marginTop: 2, lineHeight: 1.35 }}>{e.place}</p>}
                             {noteText ? (
                               <div style={{ fontFamily: FONT_BODY, fontSize: 15, lineHeight: 1.55, color: MUTED, marginTop: 5 }}>
@@ -936,7 +938,7 @@ export const PorcelaineTemplate = ({
                     <div className="flex justify-center" style={{ marginTop: 22 }}>
                       <GiltRule width={110} />
                     </div>
-                    <p style={{ ...LABEL, fontSize: 10, color: SAGE, marginTop: 18 }}>{label}</p>
+                    <p className="po-label" style={{ ...LABEL, fontSize: 10, color: SAGE, marginTop: 18 }}>{label}</p>
                     <p style={{ fontFamily: FONT_HEADING, fontWeight: 400, fontSize: 28, lineHeight: 1.2, color: EVERGREEN, marginTop: 8 }}>{name}</p>
                     {(loc.time || longDate) && (
                       <p style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 16.5, color: MUTED, marginTop: 8, lineHeight: 1.5 }}>
