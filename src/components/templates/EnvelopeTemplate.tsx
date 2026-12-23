@@ -234,11 +234,14 @@ const TimelineStop = ({
   entry,
   index,
   last,
+  rtl,
   note,
 }: {
   entry: DayEntry;
   index: number;
   last: boolean;
+  /** Arabic: the two sides swap, so the slide-in, the arrows and the time's alignment mirror too */
+  rtl: boolean;
   note: React.ReactNode;
 }) => {
   const { ref, inView } = useInView<HTMLDivElement>({ rootMargin: "0px 0px -18% 0px", threshold: 0 });
@@ -247,13 +250,13 @@ const TimelineStop = ({
   const Drawn = entry.drawn;
   const slide = (fromStart: boolean): React.CSSProperties => ({
     opacity: lit ? 1 : 0,
-    transform: lit ? "none" : `translateX(${fromStart ? -18 : 18}px)`,
+    transform: lit ? "none" : `translateX(${fromStart !== rtl ? -18 : 18}px)`,
     transition: "opacity .9s ease, transform 1s cubic-bezier(.2,.7,.2,1)",
   });
 
   const text = (
     <div style={{ textAlign: textFirst ? "end" : "start", paddingTop: 4, ...slide(textFirst) }}>
-      <p dir="ltr" style={{ fontFamily: FONT_SUBTITLE, fontSize: "clamp(24px, 6.6vw, 30px)", lineHeight: 1, color: WINE, unicodeBidi: "plaintext" }}>
+      <p dir="ltr" style={{ fontFamily: FONT_SUBTITLE, fontSize: "clamp(24px, 6.6vw, 30px)", lineHeight: 1, color: WINE, textAlign: textFirst !== rtl ? "right" : "left" }}>
         {entry.time}
       </p>
       <p style={{ ...LABEL, fontSize: 10.5, letterSpacing: "0.2em", color: INK, marginTop: 8, lineHeight: 1.6 }}>{entry.title}</p>
@@ -271,7 +274,7 @@ const TimelineStop = ({
       </span>
       {!last && (
         <span style={{ marginTop: 10, marginInline: 6 }}>
-          <CurvedArrow mirror={!textFirst} />
+          <CurvedArrow mirror={textFirst === rtl} />
         </span>
       )}
     </div>
@@ -885,6 +888,7 @@ export const EnvelopeTemplate = ({
                     entry={e}
                     index={i}
                     last={i === dayEntries.length - 1}
+                    rtl={isArabic}
                     note={
                       // only the note the couple wrote for this event in the form
                       getFieldValue(`envelope-day-${e.key}-note`, e.note).trim() ? (
