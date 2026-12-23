@@ -401,7 +401,7 @@ export const EnvelopeOpening = ({
       {/* Heading on the silk */}
       <div className="text-center" style={{ position: "absolute", left: 0, right: 0, top: "max(6svh, 30px)", padding: "0 20px" }}>
         <div style={{ animation: reduced ? undefined : "ev-in 1.2s ease .2s both" }}>
-          <p style={{ fontFamily: LABEL, fontSize: 10.5, letterSpacing: "0.36em", textTransform: "uppercase", color: GOLD_LIGHT }}>{kicker}</p>
+          <p className="ev-label" style={{ fontFamily: LABEL, fontSize: 10.5, letterSpacing: "0.36em", textTransform: "uppercase", color: GOLD_LIGHT }}>{kicker}</p>
           <p style={{ fontFamily: TITLE, fontSize: "clamp(50px, 14vw, 66px)", lineHeight: 1.05, color: ON_WINE, marginTop: 8, textShadow: "0 2px 14px rgba(20,4,8,.45)" }}>{names}</p>
           <div className="flex justify-center" style={{ marginTop: 2 }}>
             <Filigree color={GOLD_LIGHT} width={150} />
@@ -614,7 +614,7 @@ export const EnvelopeOpening = ({
                       }}
                     >
                       <span style={{ fontFamily: SCRIPT, fontSize: W * 0.082, lineHeight: 1, color: WINE }}>{invitedLabel}</span>
-                      <span style={{ fontFamily: LABEL, fontSize: Math.max(7, W * 0.022), letterSpacing: "0.26em", color: INK, marginTop: W * 0.018, textTransform: "uppercase" }}>
+                      <span className="ev-label-sm" style={{ fontFamily: LABEL, fontSize: Math.max(7, W * 0.022), letterSpacing: "0.26em", color: INK, marginTop: W * 0.018, textTransform: "uppercase" }}>
                         {names}
                       </span>
                     </div>
@@ -651,7 +651,7 @@ export const EnvelopeOpening = ({
                         strokeWidth="0.4"
                         opacity="0.6"
                       />
-                      <text x="50" y="38" textAnchor="middle" style={{ fontFamily: LABEL, fontSize: 6.4, letterSpacing: "0.18em", fill: WINE }}>
+                      <text className="ev-heart-label" x="50" y="38" textAnchor="middle" style={{ fontFamily: LABEL, fontSize: 6.4, letterSpacing: "0.18em", fill: WINE }}>
                         {saveDateLabel.toUpperCase()}
                       </text>
                       <text x="50" y="54" textAnchor="middle" style={{ fontFamily: LABEL, fontSize: 11.5, letterSpacing: "0.06em", fill: WINE_DEEP }}>
@@ -790,7 +790,7 @@ export const EnvelopeOpening = ({
         >
           <div style={{ opacity: opening ? 0 : 1, transition: "opacity .5s ease" }}>
             <div style={{ animation: reduced ? undefined : "ev-in 1.2s ease 1.2s both" }}>
-              <p style={{ fontFamily: LABEL, fontSize: 9.5, letterSpacing: "0.34em", textTransform: "uppercase", color: GOLD_LIGHT }}>{guestLabel}</p>
+              <p className="ev-label" style={{ fontFamily: LABEL, fontSize: 9.5, letterSpacing: "0.34em", textTransform: "uppercase", color: GOLD_LIGHT }}>{guestLabel}</p>
               <p
                 style={{
                   fontFamily: TITLE,
@@ -806,7 +806,7 @@ export const EnvelopeOpening = ({
             </div>
           </div>
           <div className="flex flex-col items-center" style={{ marginTop: 16, opacity: opening ? 0.6 : 1, transition: "opacity .4s ease" }}>
-            <span style={{ fontFamily: LABEL, fontSize: 10, letterSpacing: "0.38em", textTransform: "uppercase", color: GOLD_LIGHT }}>{opening ? skipLabel : tapLabel}</span>
+            <span className="ev-label" style={{ fontFamily: LABEL, fontSize: 10, letterSpacing: "0.38em", textTransform: "uppercase", color: GOLD_LIGHT }}>{opening ? skipLabel : tapLabel}</span>
             <span aria-hidden style={{ width: 46, height: 1, background: GOLD_LIGHT, marginTop: 10, animation: reduced ? undefined : "ev-cue 2.4s ease-in-out infinite" }} />
           </div>
         </div>

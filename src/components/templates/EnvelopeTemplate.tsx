@@ -105,6 +105,9 @@ const LABEL: React.CSSProperties = {
 };
 
 const KEYFRAMES = `
+.ev-ar .ev-label { font-size: 12.5px !important; letter-spacing: 0 !important; text-transform: none !important; line-height: 1.7 !important; }
+.ev-ar .ev-label-sm { font-size: 10px !important; letter-spacing: 0 !important; text-transform: none !important; }
+.ev-ar .ev-heart-label { font-size: 8.5px !important; letter-spacing: 0 !important; }
 @keyframes ev-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes ev-rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
 @keyframes ev-bloom { from { opacity: 0; transform: var(--ev-from); } to { opacity: 1; transform: var(--ev-to); } }
@@ -117,7 +120,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 /** A script section title with a small label above it. */
 const SectionTitle = ({ kicker, title, color = WINE, kickerColor = GOLD }: { kicker?: string; title: string; color?: string; kickerColor?: string }) => (
   <div className="text-center">
-    {kicker && <p style={{ ...LABEL, color: kickerColor }}>{kicker}</p>}
+    {kicker && <p className="ev-label" style={{ ...LABEL, color: kickerColor }}>{kicker}</p>}
     <h2 style={{ fontFamily: FONT_HEADING, fontWeight: 400, fontSize: "clamp(50px, 13.5vw, 68px)", lineHeight: 1.02, color, marginTop: kicker ? 8 : 0 }}>
       {title}
     </h2>
@@ -130,7 +133,7 @@ const Pill = ({ href, children, solid = false, onWine = false }: { href: string;
     href={href}
     target="_blank"
     rel="noopener noreferrer"
-    className="inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b8976a]"
+    className="inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b8976a] ev-label"
     style={{
       ...LABEL,
       fontSize: 10,
@@ -172,7 +175,7 @@ const GiftList = ({ giftCards }: { giftCards: Array<{ id: string; card_name: str
         return (
           <li key={card.id} className="flex w-full flex-col items-center text-center">
             {i > 0 && <Heart size={10} color={GOLD} style={{ margin: "22px 0" }} />}
-            <p style={{ ...LABEL, fontSize: 10, color: GOLD }}>{card.card_name}</p>
+            <p className="ev-label" style={{ ...LABEL, fontSize: 10, color: GOLD }}>{card.card_name}</p>
             <p
               dir="ltr"
               style={{
@@ -192,7 +195,7 @@ const GiftList = ({ giftCards }: { giftCards: Array<{ id: string; card_name: str
               type="button"
               onClick={() => copy(card.id, card.card_number)}
               aria-label={`${t("envelope.copy", "Copy")} ${card.card_name}`}
-              className="inline-flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b8976a]"
+              className="inline-flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b8976a] ev-label"
               style={{
                 ...LABEL,
                 fontSize: 9.5,
@@ -259,7 +262,7 @@ const TimelineStop = ({
       <p dir="ltr" style={{ fontFamily: FONT_SUBTITLE, fontSize: "clamp(24px, 6.6vw, 30px)", lineHeight: 1, color: WINE, textAlign: textFirst !== rtl ? "right" : "left" }}>
         {entry.time}
       </p>
-      <p style={{ ...LABEL, fontSize: 10.5, letterSpacing: "0.2em", color: INK, marginTop: 8, lineHeight: 1.6 }}>{entry.title}</p>
+      <p className="ev-label" style={{ ...LABEL, fontSize: 10.5, letterSpacing: "0.2em", color: INK, marginTop: 8, lineHeight: 1.6 }}>{entry.title}</p>
       {entry.place && <p style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 16, color: MUTED, marginTop: 3, lineHeight: 1.35 }}>{entry.place}</p>}
       {note}
     </div>
@@ -553,7 +556,7 @@ export const EnvelopeTemplate = ({
   return (
     <div
       ref={rootRef}
-      className="w-full min-h-screen overflow-x-clip"
+      className={`w-full min-h-screen overflow-x-clip${isArabic ? " ev-ar" : ""}`}
       style={{ backgroundColor: IVORY, color: INK, fontFamily: FONT_BODY, ...buildTemplateFontStyle("envelope-ivory", wedding.template_fonts) }}
       dir="ltr"
     >
@@ -586,7 +589,7 @@ export const EnvelopeTemplate = ({
                 <div style={heroIn(0)}>
                   <Filigree width={130} />
                 </div>
-                <p style={{ ...LABEL, fontSize: 10, letterSpacing: "0.32em", lineHeight: 1.9, color: WINE, maxWidth: 220, marginTop: 14, ...heroIn(1) }}>
+                <p className="ev-label" style={{ ...LABEL, fontSize: 10, letterSpacing: "0.32em", lineHeight: 1.9, color: WINE, maxWidth: 220, marginTop: 14, ...heroIn(1) }}>
                   {t("envelope.together", "Together with their families")}
                 </p>
                 <div style={{ fontFamily: FONT_TITLE, fontSize: "clamp(60px, 17.5vw, 88px)", lineHeight: 1.02, color: WINE, marginTop: 18, ...heroIn(2) }}>
@@ -598,19 +601,19 @@ export const EnvelopeTemplate = ({
                 <div style={{ fontFamily: FONT_TITLE, fontSize: "clamp(60px, 17.5vw, 88px)", lineHeight: 1.02, color: WINE, ...heroIn(4) }}>
                   {editable("bride-name", brideName, { tag: "span", className: "" })}
                 </div>
-                <p style={{ ...LABEL, fontSize: 9.5, letterSpacing: "0.28em", lineHeight: 1.9, color: INK, maxWidth: 240, marginTop: 20, ...heroIn(5) }}>
+                <p className="ev-label" style={{ ...LABEL, fontSize: 9.5, letterSpacing: "0.28em", lineHeight: 1.9, color: INK, maxWidth: 240, marginTop: 20, ...heroIn(5) }}>
                   {t("envelope.inviteYou", "Invite you to celebrate their wedding")}
                 </p>
                 {validDate && (
                   <div style={{ marginTop: 22, ...heroIn(6) }}>
                     <div className="flex items-center justify-center" style={{ gap: 14 }}>
-                      <span style={{ ...LABEL, fontSize: 10.5, letterSpacing: "0.22em", color: INK, minWidth: 76, textAlign: "end" }}>{weekday}</span>
+                      <span className="ev-label" style={{ ...LABEL, fontSize: 10.5, letterSpacing: "0.22em", color: INK, minWidth: 76, textAlign: "end" }}>{weekday}</span>
                       <span aria-hidden style={{ width: 1, height: 40, background: GOLD }} />
                       <span dir="ltr" style={{ fontFamily: FONT_SUBTITLE, fontSize: 50, lineHeight: 1, color: WINE, fontWeight: 400 }}>
                         {dayNumber}
                       </span>
                       <span aria-hidden style={{ width: 1, height: 40, background: GOLD }} />
-                      <span style={{ ...LABEL, fontSize: 10.5, letterSpacing: "0.22em", color: INK, minWidth: 76, textAlign: "start" }}>{monthName}</span>
+                      <span className="ev-label" style={{ ...LABEL, fontSize: 10.5, letterSpacing: "0.22em", color: INK, minWidth: 76, textAlign: "start" }}>{monthName}</span>
                     </div>
                     <p dir="ltr" style={{ ...LABEL, fontSize: 11, letterSpacing: "0.5em", color: GOLD, marginTop: 8 }}>
                       {year}
@@ -624,7 +627,7 @@ export const EnvelopeTemplate = ({
                         {heroTime}
                       </p>
                     )}
-                    {heroPlace && <p style={{ ...LABEL, fontSize: 11, letterSpacing: "0.2em", lineHeight: 1.7, color: INK, marginTop: 6 }}>{heroPlace}</p>}
+                    {heroPlace && <p className="ev-label" style={{ ...LABEL, fontSize: 11, letterSpacing: "0.2em", lineHeight: 1.7, color: INK, marginTop: 6 }}>{heroPlace}</p>}
                   </div>
                 )}
                 <div style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 17, color: MUTED, marginTop: 10, ...heroIn(8) }}>
@@ -664,7 +667,7 @@ export const EnvelopeTemplate = ({
             </div>
 
             <div className="flex flex-col items-center" style={{ marginTop: 34, ...heroIn(9) }}>
-              <span style={{ ...LABEL, fontSize: 9, letterSpacing: "0.42em", color: MUTED }}>{t("envelope.scroll", "Scroll")}</span>
+              <span className="ev-label" style={{ ...LABEL, fontSize: 9, letterSpacing: "0.42em", color: MUTED }}>{t("envelope.scroll", "Scroll")}</span>
               <span className="block" style={{ width: 1, height: 34, marginTop: 10, background: GOLD, animation: reducedMotion ? undefined : "ev-cue 2.2s ease-in-out infinite" }} />
             </div>
           </div>
@@ -726,7 +729,7 @@ export const EnvelopeTemplate = ({
               </div>
               {(groomFamily.trim() || brideFamily.trim()) && (
                 <>
-                  <p style={{ ...LABEL, color: GOLD_LIGHT }}>{t("envelope.together", "Together with their families")}</p>
+                  <p className="ev-label" style={{ ...LABEL, color: GOLD_LIGHT }}>{t("envelope.together", "Together with their families")}</p>
                   <div style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 22, lineHeight: 1.5, color: ON_WINE, marginTop: 12 }}>
                     <EditableField
                       fieldId="groom-family"
@@ -792,7 +795,7 @@ export const EnvelopeTemplate = ({
                       <div style={{ fontFamily: FONT_COUNTDOWN, fontSize: "clamp(40px, 11vw, 58px)", lineHeight: 1, color: WINE, fontWeight: 400 }}>
                         {i === 3 ? <RollingNumber value={u.value} /> : u.value}
                       </div>
-                      <div style={{ ...LABEL, fontSize: 8.5, letterSpacing: "0.26em", color: MUTED, marginTop: 10 }}>{u.label}</div>
+                      <div className="ev-label" style={{ ...LABEL, fontSize: 8.5, letterSpacing: "0.26em", color: MUTED, marginTop: 10 }}>{u.label}</div>
                     </div>
                   </div>
                 ))}
@@ -931,10 +934,10 @@ export const EnvelopeTemplate = ({
                     <DrawOnView className="flex justify-center" duration={2200} style={{ color: WINE_SOFT, ["--dt-step" as string]: "60ms" }}>
                       <Sketch />
                     </DrawOnView>
-                    <p style={{ ...LABEL, fontSize: 10, color: GOLD, marginTop: 16 }}>{label}</p>
+                    <p className="ev-label" style={{ ...LABEL, fontSize: 10, color: GOLD, marginTop: 16 }}>{label}</p>
                     <p style={{ fontFamily: FONT_SUBTITLE, fontSize: 27, lineHeight: 1.2, color: INK, marginTop: 6 }}>{name}</p>
                     {(loc.time || longDate) && (
-                      <p style={{ ...LABEL, fontSize: 9.5, letterSpacing: "0.2em", color: MUTED, marginTop: 10, lineHeight: 1.7 }}>
+                      <p className="ev-label" style={{ ...LABEL, fontSize: 9.5, letterSpacing: "0.2em", color: MUTED, marginTop: 10, lineHeight: 1.7 }}>
                         <span dir="ltr">{formatTimeTo12Hour(loc.time) || ""}</span>
                         {loc.time && longDate ? " · " : ""}
                         {longDate}
