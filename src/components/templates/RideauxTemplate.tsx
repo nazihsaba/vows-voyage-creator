@@ -18,7 +18,7 @@ import { formatLocalizedDate } from "@/lib/formatDate";
 import { formatTimeTo12Hour } from "@/lib/formatTime";
 import { getCountdownTarget, parseLocalDate } from "@/lib/weddingDate";
 import plaster from "@/assets/rideaux/plaster.webp";
-import { ChapelSketch, DinnerIcon, GiftMark, HeartIcon, MusicIcon, RingsIcon, ToastIcon, VillaSketch } from "./envelope/EnvelopeArt";
+import { ChapelSketch, CurvedArrow, DinnerIcon, GiftMark, HeartIcon, MusicIcon, RingsIcon, ToastIcon, VillaSketch } from "./envelope/EnvelopeArt";
 import { Diamond, HairRule, SwagRule } from "./rideaux/RideauxArt";
 import { RideauxGallery, type RideauxGalleryImage } from "./rideaux/RideauxGallery";
 import { RideauxHero } from "./rideaux/RideauxHero";
@@ -322,6 +322,69 @@ type DayEntry = {
   note: string;
   icon?: string;
   drawn: () => JSX.Element;
+};
+
+/** One stop on the programme: text on one side of the gilt line, the event's icon on the other, a gold diamond on the line. */
+const TimelineStop = ({ entry, index, last, rtl, note }: { entry: DayEntry; index: number; last: boolean; rtl: boolean; note: React.ReactNode }) => {
+  const { ref, inView } = useInView<HTMLDivElement>({ rootMargin: "0px 0px -18% 0px", threshold: 0 });
+  const lit = inView || prefersReducedMotion();
+  const textFirst = index % 2 === 0;
+  const Drawn = entry.drawn;
+  const slide = (fromStart: boolean): React.CSSProperties => ({
+    opacity: lit ? 1 : 0,
+    transform: lit ? "none" : `translateX(${fromStart !== rtl ? -18 : 18}px)`,
+    transition: "opacity .9s ease, transform 1s cubic-bezier(.2,.7,.2,1)",
+  });
+
+  const text = (
+    <div style={{ textAlign: textFirst ? "end" : "start", paddingTop: 4, minWidth: 0, ...slide(textFirst) }}>
+      {entry.time && (
+        <p dir="ltr" style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: "clamp(24px, 6.6vw, 30px)", lineHeight: 1, color: COCOA, textAlign: textFirst !== rtl ? "right" : "left" }}>
+          {entry.time}
+        </p>
+      )}
+      <p className="ri-label" style={{ ...LABEL, fontSize: 10.5, letterSpacing: "0.2em", color: INK, marginTop: 8, lineHeight: 1.6 }}>{entry.title}</p>
+      {entry.place && <p style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 16.5, color: MUTED, marginTop: 3, lineHeight: 1.35 }}>{entry.place}</p>}
+      {note}
+    </div>
+  );
+  const icon = (
+    <div className="flex flex-col" style={{ alignItems: textFirst ? "flex-start" : "flex-end", ...slide(!textFirst) }}>
+      <span
+        className="flex items-center justify-center rounded-full"
+        style={{
+          width: 58,
+          height: 58,
+          background: `radial-gradient(circle at 36% 30%, #fffdf8, ${PAPER} 50%, #efe6d6)`,
+          border: `1px solid ${GOLD}`,
+          boxShadow: `0 0 0 3px ${PAPER}, 0 0 0 4px ${GOLD_LIGHT}, 0 10px 16px -10px rgba(60,44,28,.45)`,
+          color: TAUPE,
+        }}
+      >
+        {entry.icon ? <EventIcon icon={entry.icon} className="w-7 h-7" /> : <Drawn />}
+      </span>
+      {!last && (
+        <span style={{ marginTop: 12, marginInline: 6 }}>
+          <CurvedArrow color={GOLD} mirror={textFirst === rtl} />
+        </span>
+      )}
+    </div>
+  );
+
+  return (
+    <div ref={ref} className="relative grid" style={{ gridTemplateColumns: "1fr 46px 1fr", alignItems: "start", paddingBottom: last ? 0 : 12 }}>
+      {textFirst ? text : icon}
+      <span className="flex justify-center" style={{ paddingTop: 10 }}>
+        <span
+          className="flex items-center justify-center"
+          style={{ width: 26, height: 26, transform: lit ? "scale(1)" : "scale(.4)", opacity: lit ? 1 : 0.3, transition: "transform .6s cubic-bezier(.3,1.6,.5,1), opacity .6s ease" }}
+        >
+          <span style={{ width: 9, height: 9, transform: "rotate(45deg)", background: GOLD_FOIL_DEEP, boxShadow: `0 0 0 3px ${WALL}` }} />
+        </span>
+      </span>
+      {textFirst ? icon : text}
+    </div>
+  );
 };
 
 export const RideauxTemplate = ({
@@ -804,46 +867,39 @@ export const RideauxTemplate = ({
           </section>
         )}
 
-        {/* ==================== THE PROGRAMME: times along a gilt line ==================== */}
+        {/* ==================== THE PROGRAMME: stops either side of a gilt line ==================== */}
         {dayEntries.length > 0 && (
-          <section style={{ padding: "84px 18px 70px" }}>
+          <section style={{ padding: "84px 16px 70px" }}>
             <Reveal>
               <SectionTitle kicker={t("rideaux.programmeKicker", "The order of the day")} title={t("rideaux.programmeTitle", "The Programme")} />
-              {longDate && <p className="text-center" style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 17, color: MUTED, marginTop: 8 }}>{longDate}</p>}
+              {longDate && <p className="text-center" style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 17, color: MUTED, marginTop: 10 }}>{longDate}</p>}
             </Reveal>
-            <Card style={{ maxWidth: 460, margin: "34px auto 0", padding: "40px 24px 34px" }}>
-              <div className="relative flex flex-col" style={{ gap: 30 }}>
-                <span aria-hidden className="absolute" style={{ insetInlineStart: 29, top: 30, bottom: 30, width: 1, background: `linear-gradient(180deg, transparent, ${GOLD} 12%, ${GOLD} 88%, transparent)`, opacity: 0.6 }} />
-                {dayEntries.map((e, i) => {
-                  const Drawn = e.drawn;
-                  const noteText = getFieldValue(`rideaux-day-${e.key}-note`, e.note).trim();
-                  return (
-                    <Reveal key={e.key} delay={i * 90}>
-                      <div className="flex items-start" style={{ gap: 18 }}>
-                        <span
-                          className="relative flex shrink-0 items-center justify-center rounded-full"
-                          style={{ width: 58, height: 58, background: `radial-gradient(circle at 36% 30%, #fffdf8, ${PAPER} 50%, #efe6d6)`, border: `1px solid ${GOLD}`, boxShadow: `0 0 0 3px ${PAPER}, 0 0 0 4px ${GOLD_LIGHT}`, color: TAUPE }}
-                        >
-                          {e.icon ? <EventIcon icon={e.icon} className="w-7 h-7" /> : <Drawn />}
-                        </span>
-                        <div style={{ minWidth: 0, flex: 1, paddingTop: 3 }}>
-                          {e.time && (
-                            <p dir="ltr" style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 25, lineHeight: 1, color: COCOA, unicodeBidi: "plaintext" }}>
-                              {e.time}
-                            </p>
-                          )}
-                          <p className="ri-label" style={{ ...LABEL, fontSize: 10.5, letterSpacing: "0.2em", color: INK, marginTop: 8, lineHeight: 1.6 }}>{e.title}</p>
-                          {e.place && <p style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 16.5, color: MUTED, marginTop: 2, lineHeight: 1.35 }}>{e.place}</p>}
-                          {noteText ? (
-                            <div style={{ fontFamily: FONT_BODY, fontSize: 15, lineHeight: 1.55, color: MUTED, marginTop: 5 }}>{editable(`rideaux-day-${e.key}-note`, e.note, { multiline: true })}</div>
-                          ) : null}
+            <div className="relative mx-auto" style={{ maxWidth: 460, marginTop: 44 }}>
+              <span
+                aria-hidden
+                className="absolute"
+                style={{ left: "50%", top: 23, bottom: 46, width: 1, marginLeft: -0.5, background: `linear-gradient(180deg, ${GOLD} 0%, ${GOLD} 85%, rgba(178,146,95,0) 100%)` }}
+              />
+              <div className="flex flex-col" style={{ gap: 14 }}>
+                {dayEntries.map((e, i) => (
+                  <TimelineStop
+                    key={e.key}
+                    entry={e}
+                    index={i}
+                    last={i === dayEntries.length - 1}
+                    rtl={isArabic}
+                    note={
+                      // only the note the couple wrote for this event in the form
+                      getFieldValue(`rideaux-day-${e.key}-note`, e.note).trim() ? (
+                        <div style={{ fontFamily: FONT_BODY, fontSize: 15, lineHeight: 1.55, color: MUTED, marginTop: 5 }}>
+                          {editable(`rideaux-day-${e.key}-note`, e.note, { multiline: true })}
                         </div>
-                      </div>
-                    </Reveal>
-                  );
-                })}
+                      ) : null
+                    }
+                  />
+                ))}
               </div>
-            </Card>
+            </div>
           </section>
         )}
 
