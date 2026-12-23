@@ -21,8 +21,10 @@ export const WishesSection = ({
   idSuffix = "",
   maxLength = 1000,
 }: WishesSectionProps) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const id = `wishes-message${idSuffix ? `-${idSuffix}` : ""}`;
+  // The small spaced capitals suit Latin only; Arabic needs a larger size to stay readable.
+  const isArabic = i18n.language?.startsWith("ar");
 
   return (
     <div className="py-12">
@@ -30,7 +32,7 @@ export const WishesSection = ({
         <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white border border-gray-200 whitespace-nowrap max-w-[calc(100%-2rem)]">
           <Label
             htmlFor={id}
-            className="text-[11px] uppercase tracking-[0.18em] text-gray-600 font-medium"
+            className={isArabic ? "text-[14px] text-gray-600 font-medium" : "text-[11px] uppercase tracking-[0.18em] text-gray-600 font-medium"}
             style={{ fontFamily: "var(--font-template-body)" }}
           >
             {t("rsvp.wishesTitle")}
