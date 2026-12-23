@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Check, Copy, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { EditableField } from "@/components/EditableField";
 import TemplatePreviewFooter from "@/components/templates/TemplatePreviewFooter";
 import LanguageToggle from "@/components/templates/LanguageToggle";
 import { RsvpSection } from "@/components/templates/RsvpSection";
 import { EventIcon } from "@/components/templates/EventIcon";
+import { GiftDetails, type GiftDetailsTheme } from "@/components/templates/GiftDetails";
 import TapToPlayMusic from "@/components/templates/TapToPlayMusic";
 import TemplateLoader from "@/components/templates/TemplateLoader";
 import { buildTemplateFontStyle } from "@/components/templateFontDefaults";
@@ -152,73 +153,16 @@ const Pill = ({ href, children, solid = false, onWine = false }: { href: string;
   </a>
 );
 
-/** Gift cards with a copy button each. */
-const GiftList = ({ giftCards }: { giftCards: Array<{ id: string; card_name: string; card_number: string }> }) => {
-  const { t } = useTranslation();
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-  const timer = useRef<number>();
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-  const copy = (id: string, value: string) => {
-    navigator.clipboard
-      ?.writeText(value)
-      .then(() => {
-        setCopiedId(id);
-        window.clearTimeout(timer.current);
-        timer.current = window.setTimeout(() => setCopiedId(null), 1800);
-      })
-      .catch(() => {});
-  };
-  return (
-    <ul className="flex flex-col items-center" style={{ listStyle: "none", margin: 0, padding: 0 }}>
-      {giftCards.map((card, i) => {
-        const copied = copiedId === card.id;
-        return (
-          <li key={card.id} className="flex w-full flex-col items-center text-center">
-            {i > 0 && <Heart size={10} color={GOLD} style={{ margin: "22px 0" }} />}
-            <p className="ev-label" style={{ ...LABEL, fontSize: 10, color: GOLD }}>{card.card_name}</p>
-            <p
-              dir="ltr"
-              style={{
-                fontFamily: FONT_SUBTITLE,
-                fontSize: "clamp(24px, 7vw, 30px)",
-                lineHeight: 1.2,
-                letterSpacing: "0.08em",
-                color: INK,
-                marginTop: 6,
-                whiteSpace: "pre-line",
-                overflowWrap: "anywhere",
-              }}
-            >
-              {card.card_number}
-            </p>
-            <button
-              type="button"
-              onClick={() => copy(card.id, card.card_number)}
-              aria-label={`${t("envelope.copy", "Copy")} ${card.card_name}`}
-              className="inline-flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b8976a] ev-label"
-              style={{
-                ...LABEL,
-                fontSize: 9.5,
-                letterSpacing: "0.24em",
-                gap: 8,
-                marginTop: 14,
-                padding: "9px 18px",
-                borderRadius: 999,
-                border: `1px solid ${WINE}`,
-                background: copied ? WINE : "transparent",
-                color: copied ? ON_WINE : WINE,
-                transition: "background .25s ease, color .25s ease",
-                cursor: "pointer",
-              }}
-            >
-              {copied ? <Check aria-hidden className="h-3.5 w-3.5" /> : <Copy aria-hidden className="h-3.5 w-3.5" />}
-              <span aria-live="polite">{copied ? t("envelope.copied", "Copied") : t("envelope.copy", "Copy")}</span>
-            </button>
-          </li>
-        );
-      })}
-    </ul>
-  );
+/** How Envelope Ivory dresses the shared gift details. */
+const GIFT_THEME: GiftDetailsTheme = {
+  label: LABEL,
+  labelClassName: "ev-label",
+  numberFont: FONT_SUBTITLE,
+  ink: INK,
+  name: GOLD,
+  accent: WINE,
+  line: "rgba(184,151,106,.6)",
+  focusRing: "focus-visible:ring-[#b8976a]",
 };
 
 type DayEntry = {
@@ -1015,7 +959,7 @@ export const EnvelopeTemplate = ({
                   </>
                 )}
                 <div style={{ marginTop: 26 }}>
-                  <GiftList giftCards={giftCards} />
+                  <GiftDetails giftCards={giftCards} theme={GIFT_THEME} copyLabel={t("envelope.copy", "Copy")} copiedLabel={t("envelope.copied", "Copied")} />
                 </div>
               </div>
             </Reveal>
