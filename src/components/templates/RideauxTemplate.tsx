@@ -43,7 +43,7 @@ import {
  * Rideaux — ivory silk drapes on a limewash wall in afternoon light. Opens on drawn drapes
  * carrying the guest's name; a tap draws them aside onto tassel tiebacks and the
  * invitation comes forward in an arched niche. Then: a letter on a cocoa velvet band hung
- * from a scalloped valance, the countdown on a gilt-ruled card, our story behind sheer voile that
+ * from a scalloped valance, the countdown as a plain row of figures, our story behind sheer voile that
  * parts as it scrolls into view, the programme, arched venue cards, a gallery wall of
  * gilt frames, gifts, RSVP and a closing note. Everything comes from the couple's form;
  * event notes only show when the couple wrote one.
@@ -727,52 +727,37 @@ export const RideauxTemplate = ({
           </div>
         </section>
 
-        {/* ==================== COUNTDOWN: a framed card, four columns parted by gilt hairlines ==================== */}
+        {/* ==================== COUNTDOWN: four figures in a row, under a gold festoon ==================== */}
         {validDate && (
           <section className="text-center" style={{ padding: "88px 18px 88px" }}>
             <Reveal>
-              <SectionTitle kicker={t("rideaux.countdownKicker", "Until we say I do")} title={t("rideaux.countdownTitle", "Counting Down")} />
-            </Reveal>
-            <Reveal delay={120}>
-              <div className="relative mx-auto" style={{ maxWidth: 480, marginTop: 40 }}>
-                <Card style={{ padding: "clamp(42px, 11vw, 54px) 10px clamp(34px, 9vw, 44px)" }}>
-                  <div dir="ltr" className="relative grid grid-cols-4">
-                    {countdownUnits.map((u, i) => (
-                      <div key={u.label} className="relative flex flex-col items-center">
-                        {i > 0 && (
-                          <span
-                            aria-hidden
-                            className="absolute"
-                            style={{ left: 0, top: "6%", bottom: "4%", width: 1, background: `linear-gradient(180deg, transparent, ${GOLD} 22%, ${GOLD} 78%, transparent)`, opacity: 0.55 }}
-                          />
-                        )}
-                        <div style={{ fontFamily: FONT_COUNTDOWN, fontWeight: 300, fontSize: "clamp(38px, 11.5vw, 56px)", lineHeight: 1, color: COCOA, fontVariantNumeric: "lining-nums tabular-nums" }}>
-                          {i === 3 ? <RollingNumber value={u.value} /> : u.value}
-                        </div>
-                        <div className="ri-label" style={{ ...LABEL, fontSize: 8.5, letterSpacing: "0.24em", color: TAUPE, marginTop: 14 }}>{u.label}</div>
-                      </div>
-                    ))}
-                  </div>
-                </Card>
-                {/* gilt medallion seated on the top rule */}
-                <span
-                  aria-hidden
-                  className="absolute flex items-center justify-center"
-                  style={{
-                    left: "50%",
-                    top: 0,
-                    width: 34,
-                    height: 34,
-                    transform: "translate(-50%, -50%)",
-                    borderRadius: "50%",
-                    background: PAPER,
-                    boxShadow: `0 0 0 1px ${GOLD}, 0 0 0 4px ${PAPER}, 0 0 0 4.8px rgba(178,146,95,.55), 0 6px 12px -6px rgba(60,44,28,.35)`,
-                  }}
-                >
-                  <Diamond size={8} color={GOLD} />
-                </span>
+              <div className="flex justify-center">
+                <SwagRule width={170} />
               </div>
-              {longDate && <p style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 19, color: MUTED, marginTop: 40 }}>{longDate}</p>}
+              <div style={{ marginTop: 20 }}>
+                <SectionTitle kicker={t("rideaux.countdownKicker", "Until we say I do")} title={t("rideaux.countdownTitle", "Counting Down")} rule={null} />
+              </div>
+              <div dir="ltr" className="flex items-start justify-center" style={{ marginTop: 30, gap: "clamp(6px, 2.6vw, 16px)" }}>
+                {countdownUnits.map((u, i) => (
+                  <div key={u.label} className="flex items-start">
+                    {i > 0 && (
+                      <span aria-hidden style={{ fontFamily: FONT_COUNTDOWN, fontSize: "clamp(30px, 8vw, 44px)", lineHeight: 1.1, color: GOLD, marginInlineEnd: "clamp(6px, 2.6vw, 16px)" }}>
+                        :
+                      </span>
+                    )}
+                    <div style={{ minWidth: "clamp(50px, 15vw, 74px)" }}>
+                      <div style={{ fontFamily: FONT_COUNTDOWN, fontWeight: 300, fontSize: "clamp(40px, 11vw, 58px)", lineHeight: 1, color: COCOA, fontVariantNumeric: "lining-nums tabular-nums" }}>
+                        {i === 3 ? <RollingNumber value={u.value} /> : u.value}
+                      </div>
+                      <div className="ri-label" style={{ ...LABEL, fontSize: 8.5, letterSpacing: "0.24em", color: TAUPE, marginTop: 10 }}>{u.label}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="flex justify-center" style={{ marginTop: 30 }}>
+                <HairRule width={220} color={GOLD} />
+              </div>
+              {longDate && <p style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 19, color: MUTED, marginTop: 22 }}>{longDate}</p>}
               {calendarUrl && (
                 <div style={{ marginTop: 20 }}>
                   <Pill href={calendarUrl}>

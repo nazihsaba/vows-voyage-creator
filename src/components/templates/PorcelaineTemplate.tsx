@@ -759,70 +759,37 @@ export const PorcelaineTemplate = ({
           </div>
         </section>
 
-        {/* ==================== COUNTDOWN: a framed card, four columns parted by gilt hairlines ==================== */}
+        {/* ==================== COUNTDOWN: four figures in a row, between gilt sprigs ==================== */}
         {validDate && (
           <section className="text-center" style={{ padding: "84px 18px 88px" }}>
             <Reveal>
-              <SectionTitle kicker={t("porcelaine.countdownKicker", "Until we say I do")} title={t("porcelaine.countdownTitle", "Counting Down")} />
-            </Reveal>
-            <Reveal delay={120}>
-              <div className="relative mx-auto" style={{ maxWidth: 480, marginTop: 40 }}>
-                <div
-                  className="relative"
-                  style={{
-                    background: `${glazeGrain(0.08)}, ${PAPER}`,
-                    borderRadius: 3,
-                    padding: "clamp(42px, 11vw, 54px) 10px clamp(34px, 9vw, 44px)",
-                    boxShadow: "0 28px 46px -32px rgba(60,52,36,.42), 0 2px 6px rgba(60,52,36,.05)",
-                  }}
-                >
-                  <CardRules inset={8} gap={4} />
-                  <div dir="ltr" className="relative grid grid-cols-4">
-                    {countdownUnits.map((u, i) => (
-                      <div key={u.label} className="relative flex flex-col items-center">
-                        {i > 0 && (
-                          <span
-                            aria-hidden
-                            className="absolute"
-                            style={{ left: 0, top: "6%", bottom: "4%", width: 1, background: `linear-gradient(180deg, transparent, ${GOLD} 22%, ${GOLD} 78%, transparent)`, opacity: 0.55 }}
-                          />
-                        )}
-                        <div
-                          style={{
-                            fontFamily: FONT_COUNTDOWN,
-                            fontWeight: 300,
-                            fontSize: "clamp(38px, 11.5vw, 56px)",
-                            lineHeight: 1,
-                            color: EVERGREEN,
-                            fontVariantNumeric: "lining-nums tabular-nums",
-                          }}
-                        >
-                          {i === 3 ? <RollingNumber value={u.value} /> : u.value}
-                        </div>
-                        <div style={{ ...LABEL, fontSize: 8.5, letterSpacing: "0.24em", color: SAGE, marginTop: 14 }}>{u.label}</div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                {/* gilt medallion seated on the top rule */}
-                <span
-                  aria-hidden
-                  className="absolute flex items-center justify-center"
-                  style={{
-                    left: "50%",
-                    top: 0,
-                    width: 34,
-                    height: 34,
-                    transform: "translate(-50%, -50%)",
-                    borderRadius: "50%",
-                    background: PAPER,
-                    boxShadow: `0 0 0 1px ${GOLD}, 0 0 0 4px ${PAPER}, 0 0 0 4.8px rgba(179,148,96,.55), 0 6px 12px -6px rgba(60,52,36,.35)`,
-                  }}
-                >
-                  <Floret size={14} />
-                </span>
+              <div className="flex justify-center">
+                <Sprig width={220} color={GOLD} />
               </div>
-              {longDate && <p style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 19, color: MUTED, marginTop: 40 }}>{longDate}</p>}
+              <div style={{ marginTop: 24 }}>
+                <SectionTitle kicker={t("porcelaine.countdownKicker", "Until we say I do")} title={t("porcelaine.countdownTitle", "Counting Down")} rule={null} />
+              </div>
+              <div dir="ltr" className="flex items-start justify-center" style={{ marginTop: 30, gap: "clamp(6px, 2.6vw, 16px)" }}>
+                {countdownUnits.map((u, i) => (
+                  <div key={u.label} className="flex items-start">
+                    {i > 0 && (
+                      <span aria-hidden style={{ fontFamily: FONT_COUNTDOWN, fontSize: "clamp(30px, 8vw, 44px)", lineHeight: 1.1, color: GOLD, marginInlineEnd: "clamp(6px, 2.6vw, 16px)" }}>
+                        :
+                      </span>
+                    )}
+                    <div style={{ minWidth: "clamp(50px, 15vw, 74px)" }}>
+                      <div style={{ fontFamily: FONT_COUNTDOWN, fontWeight: 300, fontSize: "clamp(40px, 11vw, 58px)", lineHeight: 1, color: EVERGREEN, fontVariantNumeric: "lining-nums tabular-nums" }}>
+                        {i === 3 ? <RollingNumber value={u.value} /> : u.value}
+                      </div>
+                      <div style={{ ...LABEL, fontSize: 8.5, letterSpacing: "0.24em", color: SAGE, marginTop: 10 }}>{u.label}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="flex justify-center" style={{ marginTop: 30 }}>
+                <Sprig width={220} color={GOLD} />
+              </div>
+              {longDate && <p style={{ fontFamily: FONT_SUBTITLE, fontStyle: "italic", fontSize: 19, color: MUTED, marginTop: 22 }}>{longDate}</p>}
               {calendarUrl && (
                 <div style={{ marginTop: 20 }}>
                   <Pill href={calendarUrl}>
