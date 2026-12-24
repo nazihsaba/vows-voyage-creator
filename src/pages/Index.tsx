@@ -1,35 +1,78 @@
 import { Button } from "@/components/ui/button";
-import {
-  Calendar,
-  Image,
-  Gift,
-  Link as LinkIcon,
-  Instagram,
-  MessageCircle,
-  Users,
-  Languages,
-  Mail,
-  Check,
-} from "lucide-react";
+import { Calendar, Image, Gift, Link as LinkIcon, Instagram, Users, Languages, Check } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import aureaLogo from "@/assets/aureaLogoFullColored.png";
 import InvitationPreviewSection from "@/components/InvitationPreviewSection";
+import HomeHero from "@/components/home/HomeHero";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
-import eventWedding from "@/assets/event-wedding.jpg";
-import eventBirthday from "@/assets/event-birthday.jpg";
-import eventParty from "@/assets/event-party.jpg";
-import eventCelebration from "@/assets/event-celebration.jpg";
-import previewWedding5 from "@/assets/preview-wedding-10.jpg";
 import heroInvitation from "@/assets/hero-invitation-realistic.jpg";
-
-import whatsappIcon from "@/assets/whatsappIcon.png";
 import { Icon } from "@iconify/react";
+
+const WHATSAPP_URL = "https://wa.me/96179077970";
+
+const NAV = [
+  { id: "templates", label: "Templates" },
+  { id: "features", label: "Features" },
+  { id: "how-it-works", label: "How It Works" },
+];
+
+const KICKER = "text-xs sm:text-sm uppercase tracking-[0.3em] text-section-label font-medium mb-3";
+const HEADING =
+  "text-3xl sm:text-4xl md:text-[2.75rem] md:leading-[1.15] font-serif font-semibold text-foreground mb-4 [text-wrap:balance]";
+
+const FEATURES = [
+  {
+    icon: Calendar,
+    title: "Live Countdown",
+    desc: "A live countdown to your special day, building excitement for your guests",
+  },
+  {
+    icon: Image,
+    title: "Photos & Video",
+    desc: "Showcase your moments with photos and immersive video backgrounds for a stunning experience",
+  },
+  {
+    icon: Gift,
+    title: "Gift Registry",
+    desc: "Share your gift registry or preferred gift cards in a simple and elegant way",
+  },
+  {
+    icon: Users,
+    title: "RSVP & Seating",
+    desc: "Track responses, organize guests, and manage tables with ease",
+  },
+  {
+    icon: LinkIcon,
+    title: "Personal Invitation Links",
+    desc: "Create unique links for each guest or group and share instantly",
+  },
+  {
+    icon: Languages,
+    title: "Multi-Language",
+    desc: "Seamlessly switch between English and Arabic to welcome every guest in their preferred language",
+  },
+];
+
+const PATHS = [
+  {
+    title: "Do It Yourself",
+    note: "Perfect for a quick, hands-on experience",
+    steps: ["Create your account", "Choose your template", "Customize your invitation", "Pay and share instantly"],
+    perks: ["Instant access", "Full control", "Faster setup", "Easy to use"],
+  },
+  {
+    title: "Let Us Handle It",
+    note: "Perfect for a more personalized, done-for-you experience",
+    steps: ["Contact us", "Share your event details", "We prepare everything for you", "Pay and share with your guests"],
+    perks: ["Personalized support", "We handle the setup", "Less effort for you"],
+  },
+];
+
+const scrollToSection = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
 const Index = () => {
   const navigate = useNavigate();
-  const [showComingSoon, setShowComingSoon] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
@@ -47,10 +90,22 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-gradient-soft">
       <header className="bg-card/80 backdrop-blur-sm shadow-soft sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+        <div className="relative max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <img src={aureaLogo} alt="Auréa Invites" className="h-14" />
           </div>
+          <nav aria-label="Page sections" className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-9 md:flex">
+            {NAV.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => scrollToSection(item.id)}
+                className="text-sm font-medium text-foreground/70 transition-colors hover:text-bronze"
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
           <div className="flex items-center gap-3">
             {isAuthenticated ? (
               <Button variant="brand" onClick={() => navigate("/dashboard/my-events")}>My Events</Button>
@@ -61,128 +116,24 @@ const Index = () => {
         </div>
       </header>
 
-      <section className="relative flex h-[78svh] min-h-[480px] items-center justify-center overflow-hidden md:h-[600px]">
-        <img
-          src={heroInvitation}
-          alt="Luxury wedding invitation with a wax-sealed envelope"
-          className="absolute inset-0 h-full w-full object-cover object-center"
-          width={1920}
-          height={1088}
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(ellipse at 50% 42%, rgba(18,13,9,0.62) 0%, rgba(18,13,9,0.38) 55%, rgba(18,13,9,0.55) 100%)",
-          }}
-        />
-        <div className="relative z-10 text-center text-white px-5 max-w-4xl mx-auto">
-          <h1 className="text-[1.65rem] leading-tight sm:text-5xl md:text-7xl font-serif font-bold mb-3">
-            The Modern Way to Invite Your Wedding Guests
-          </h1>
-          <p className="text-sm sm:text-base md:text-lg font-light tracking-wide opacity-80 mb-6 italic">
-            Design your wedding invitation, manage guests, RSVP responses, tables, and share personalized links — all in
-            one place.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-6">
-            <Button
-              size="lg"
-              onClick={() => navigate("/dashboard")}
-              className="text-lg px-8 py-6 border border-bronze bg-button text-button-foreground"
-            >
-              Create My Invitation
-            </Button>
-            {/* <Button
-              size="lg"
-              onClick={() => setShowComingSoon(true)}
-              className="text-lg px-8 py-6 border border-bronze bg-button text-button-foreground"
-            >
-              View Demo
-            </Button> */}
-
-            <Dialog open={showComingSoon} onOpenChange={setShowComingSoon}>
-              <DialogContent className="sm:max-w-md p-0 overflow-hidden border-none rounded-3xl shadow-2xl">
-                {/* Decorative top gradient bar */}
-                <div className="h-2 bg-gradient-to-r from-primary/60 via-primary to-primary/60" />
-
-                <div className="flex flex-col items-center gap-5 px-8 pt-8 pb-10 text-center">
-                  <div className="space-y-2">
-                    <h3 className="text-2xl font-serif font-bold text-bronze tracking-tight">Coming Soon!</h3>
-                    <p className="text-xs uppercase tracking-[0.25em] text-primary/50 font-medium">
-                      Something special is brewing
-                    </p>
-                  </div>
-
-                  <div className="w-12 h-px bg-primary/20" />
-
-                  <p className="text-muted-foreground leading-relaxed text-[15px] max-w-xs">
-                    We're putting the finishing touches on our demo experience. Stay tuned — something beautiful is on
-                    its way!
-                  </p>
-
-                  <Button
-                    onClick={() => setShowComingSoon(false)}
-                    className="mt-1 px-8 py-5 rounded-full border border-bronze bg-button text-button-foreground text-base font-medium shadow-md"
-                  >
-                    Can't Wait!
-                  </Button>
-                </div>
-              </DialogContent>
-            </Dialog>
-          </div>
-          <p className="text-xs sm:text-sm md:text-base font-light tracking-wide opacity-75">
-            No coding needed &nbsp;•&nbsp; Mobile-friendly &nbsp;•&nbsp; Share your invitation instantly
-          </p>
-        </div>
-      </section>
+      <HomeHero onCreate={() => navigate("/dashboard")} onBrowse={() => scrollToSection("templates")} />
 
       <InvitationPreviewSection />
 
-      <section className="py-24 px-4 bg-card/50">
+      <section id="features" className="scroll-mt-20 py-16 md:py-24 px-4 bg-card/50">
         <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
-            <p className="text-sm uppercase tracking-[0.3em] text-section-label font-medium mb-3">Features</p>
-            <h2 className="text-4xl md:text-5xl font-serif font-bold text-foreground mb-4">Everything You Need</h2>
-            <p className="text-section-description text-lg max-w-xl mx-auto">
+          <div className="text-center mb-10 md:mb-16">
+            <p className={KICKER}>Features</p>
+            <h2 className={HEADING}>Everything You Need</h2>
+            <p className="text-section-description text-base sm:text-lg max-w-xl mx-auto">
               Powerful tools to make your invitation truly unforgettable.
             </p>
           </div>
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
-            {[
-              {
-                icon: Calendar,
-                title: "Live Countdown",
-                desc: "A live countdown to your special day, building excitement for your guests",
-              },
-              {
-                icon: Image,
-                title: "Photos & Video",
-                desc: "Showcase your moments with photos and immersive video backgrounds for a stunning experience",
-              },
-              {
-                icon: Gift,
-                title: "Gifts Registry",
-                desc: "Share your gift registry or preferred gift cards in a simple and elegant way",
-              },
-              {
-                icon: Users,
-                title: "RSVP & Seating",
-                desc: "Track responses, organize guests, and manage tables with ease",
-              },
-              {
-                icon: LinkIcon,
-                title: "Personal Invitation Links",
-                desc: "Create unique links for each guest or group and share instantly",
-              },
-              {
-                icon: Languages,
-                title: "Multi-Language",
-                desc: "Seamlessly switch between English and Arabic to welcome every guest in their preferred language",
-              },
-            ].map((feature) => (
+            {FEATURES.map((feature) => (
               <div
                 key={feature.title}
-                className="group text-center p-4 sm:p-8 rounded-2xl bg-card/80 backdrop-blur-sm hover:shadow-elegant hover:-translate-y-1 transition-all duration-500"
+                className="group text-center p-4 sm:p-8 rounded-2xl border border-border/70 bg-card hover:shadow-elegant hover:-translate-y-1 transition-all duration-500"
               >
                 <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-3 sm:mb-5 group-hover:bg-primary/20 transition-colors duration-300">
                   <feature.icon className="w-5 h-5 sm:w-7 sm:h-7 text-bronze" />
@@ -195,121 +146,88 @@ const Index = () => {
         </div>
       </section>
 
-      <section className="py-24 px-4 bg-card">
+      <section id="how-it-works" className="scroll-mt-20 py-16 md:py-24 px-4 bg-card">
         <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
-            <p className="text-sm uppercase tracking-[0.3em] text-section-label font-medium mb-3">How It Works</p>
-            <h2 className="text-4xl md:text-5xl font-serif font-bold text-foreground mb-4">
-              Choose the experience that fits you best
-            </h2>
-            <p className="text-section-description text-lg max-w-2xl mx-auto">
+          <div className="text-center mb-10 md:mb-16">
+            <p className={KICKER}>How It Works</p>
+            <h2 className={HEADING}>Choose the experience that fits you best</h2>
+            <p className="text-section-description text-base sm:text-lg max-w-2xl mx-auto">
               Create your invitation yourself, or let Auréa handle everything for you.
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-8 items-stretch">
-            {/* Option 1: DIY */}
-            <div className="rounded-2xl border border-dashed border-border bg-card/50 p-8 md:p-10 flex flex-col">
-              <div className="text-center mb-8">
-                <h3 className="text-2xl font-serif font-bold text-bronze mb-2">Do It Yourself</h3>
-                <p className="text-muted-foreground text-sm">Perfect for a quick, hands-on experience</p>
-              </div>
-              <div className="space-y-0 mb-8">
-                {[
-                  { step: "1", text: "Create your account" },
-                  { step: "2", text: "Choose your template" },
-                  { step: "3", text: "Customize your invitation" },
-                  { step: "4", text: "Pay and share instantly" },
-                ].map((item, i) => (
-                  <div key={item.step}>
-                    <div className="flex items-center gap-5 py-2">
-                      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                        <span className="text-sm font-semibold text-bronze">{item.step}</span>
-                      </div>
-                      <p className="text-foreground text-base">{item.text}</p>
+          <div className="grid md:grid-cols-2 gap-5 md:gap-8 items-stretch">
+            {PATHS.map((path) => (
+              <div key={path.title} className="rounded-2xl border border-border bg-card p-6 sm:p-8 md:p-10 flex flex-col shadow-soft">
+                <div className="text-center mb-7">
+                  <h3 className="text-2xl font-serif font-semibold text-bronze mb-2">{path.title}</h3>
+                  <p className="text-muted-foreground text-sm">{path.note}</p>
+                </div>
+                <ol className="relative mb-8 space-y-4">
+                  {/* the line that joins the steps */}
+                  <span aria-hidden className="absolute left-5 top-5 bottom-5 w-px bg-primary/40" />
+                  {path.steps.map((step, i) => (
+                    <li key={step} className="relative flex items-center gap-5">
+                      <span className="w-10 h-10 rounded-full bg-[#f8f0e3] flex items-center justify-center shrink-0 text-sm font-semibold text-bronze">
+                        {i + 1}
+                      </span>
+                      <span className="text-foreground text-base">{step}</span>
+                    </li>
+                  ))}
+                </ol>
+                <div className="flex flex-wrap gap-x-5 gap-y-2 mt-auto border-t border-border/70 pt-5">
+                  {path.perks.map((perk) => (
+                    <div key={perk} className="flex items-center gap-1.5">
+                      <Check className="w-3.5 h-3.5 text-bronze" />
+                      <span className="text-[13px] text-muted-foreground">{perk}</span>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-              <div className="flex flex-wrap gap-x-4 gap-y-2 mt-auto">
-                {["Instant access", "Full control", "Faster setup", "Easy to use"].map((perk) => (
-                  <div key={perk} className="flex items-center gap-1">
-                    <Check className="w-3 h-3 text-bronze" />
-                    <span className="text-xs text-muted-foreground">{perk}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
-            {/* Option 2: Managed */}
-            <div className="rounded-2xl border border-dashed border-border bg-card/50 p-8 md:p-10 flex flex-col">
-              <div className="text-center mb-8">
-                <h3 className="text-2xl font-serif font-bold text-bronze mb-2">Let Us Handle It</h3>
-                <p className="text-muted-foreground text-sm">
-                  Perfect for a more personalized, done-for-you experience
-                </p>
-              </div>
-              <div className="space-y-0 mb-8">
-                {[
-                  { step: "1", text: "Contact us" },
-                  { step: "2", text: "Share your event details" },
-                  { step: "3", text: "We prepare everything for you" },
-                  { step: "4", text: "Pay and share with your guests" },
-                ].map((item, i) => (
-                  <div key={item.step}>
-                    <div className="flex items-center gap-5 py-2">
-                      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                        <span className="text-sm font-semibold text-bronze">{item.step}</span>
-                      </div>
-                      <p className="text-foreground text-base">{item.text}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <div className="flex flex-wrap gap-x-4 gap-y-2 mt-auto">
-                {["Personalized support", "We handle the setup", "Less effort for you"].map((perk) => (
-                  <div key={perk} className="flex items-center gap-1">
-                    <Check className="w-3 h-3 text-bronze" />
-                    <span className="text-xs text-muted-foreground">{perk}</span>
-                  </div>
-                ))}
-              </div>
+      {/* Closing call: the sealed envelope beside the last invitation to start */}
+      <section className="relative overflow-hidden bg-[#170d07] text-white">
+        <div aria-hidden className="absolute inset-x-0 bottom-0 h-[250px] md:inset-y-0 md:right-auto md:h-auto md:w-[58%]">
+          <img
+            src={heroInvitation}
+            alt=""
+            loading="lazy"
+            width={1920}
+            height={1088}
+            className="h-full w-full object-cover object-[40%_100%] md:object-[30%_80%]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#170d07] via-[#170d07]/25 to-transparent md:bg-gradient-to-r md:from-transparent md:via-[#170d07]/35 md:to-[#170d07]" />
+        </div>
+        <div className="relative max-w-7xl mx-auto px-5 pt-16 pb-[270px] md:px-4 md:py-28">
+          <div className="mx-auto max-w-xl text-center md:ml-auto md:mr-0 md:max-w-[30rem] md:text-left lg:max-w-[34rem]">
+            <p className="text-xs sm:text-sm uppercase tracking-[0.3em] font-medium mb-4 text-[#e3c591]">The First Impression</p>
+            <h2 className="text-3xl sm:text-4xl md:text-[2.6rem] md:leading-[1.15] font-serif font-semibold mb-5 [text-wrap:balance]">
+              Your invitation is the first impression of your event
+            </h2>
+            <p className="text-base sm:text-lg text-white/70 mb-9">Make it elegant, organized, and easy to share.</p>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center md:justify-start items-center">
+              <Button size="lg" onClick={() => navigate("/dashboard")} className="h-[52px] text-base px-8 w-full sm:w-auto">
+                Create My Invitation
+              </Button>
+              <button
+                type="button"
+                onClick={() => window.open(WHATSAPP_URL, "_blank")}
+                className="inline-flex h-[52px] w-full items-center justify-center rounded-md border border-white/30 px-8 text-base font-medium text-white/90 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 sm:w-auto"
+              >
+                Let Auréa Handle It
+              </button>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="py-24 px-4 bg-gradient-to-b from-card/50 to-card">
-        <div className="max-w-3xl mx-auto text-center">
-          <p className="text-sm uppercase tracking-[0.3em] text-section-label font-medium mb-4">The First Impression</p>
-          <h2 className="text-4xl md:text-5xl font-serif font-bold text-foreground mb-5 leading-tight">
-            Your invitation is the first impression of your event
-          </h2>
-          <p className="text-lg md:text-xl text-section-description mb-10 italic font-light">
-            Make it elegant, organized, and easy to share.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-            <Button
-              size="lg"
-              onClick={() => navigate("/dashboard")}
-              className="text-base px-8 py-6 border border-bronze bg-button text-button-foreground rounded-lg w-full sm:w-auto"
-            >
-              Create My Invitation
-            </Button>
-            <Button
-              size="lg"
-              onClick={() => window.open("https://wa.me/96179077970", "_blank")}
-              className="text-base px-8 py-6 border border-bronze bg-button text-button-foreground rounded-lg w-full sm:w-auto"
-            >
-              Let Auréa Handle It
-            </Button>
-          </div>
-        </div>
-      </section>
-
-      <footer className="py-10 px-4 border-t border-border/40 bg-muted/30">
+      <footer className="py-10 px-4 bg-muted/30">
         <div className="max-w-4xl mx-auto flex flex-col items-center gap-4">
-          <p className="text-sm text-muted-foreground font-medium tracking-wide">Follow us</p>
+          <img src={aureaLogo} alt="Auréa Invites" className="h-12" />
           <div className="flex items-center gap-6">
             <a
               href="https://www.instagram.com/aureainvites?igsh=MXJjYmJrejF3ejI3eQ=="
@@ -320,28 +238,8 @@ const Index = () => {
             >
               <Instagram size={22} />
             </a>
-            {/* <a
-              href="https://tiktok.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-muted-foreground hover:text-bronze transition-colors"
-              aria-label="TikTok"
-            >
-              <svg
-                width="22"
-                height="22"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
-              </svg>
-            </a> */}
             <a
-              href="https://wa.me/96179077970"
+              href={WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="text-muted-foreground hover:text-bronze transition-colors"
@@ -350,8 +248,8 @@ const Index = () => {
               <Icon icon="basil:whatsapp-outline" className="w-6 h-6" />
             </a>
           </div>
-          <p className="text-xs text-muted-foreground/60 mt-2">
-            © {new Date().getFullYear()} Aurea Invites. All rights reserved.
+          <p className="text-xs text-muted-foreground/70 mt-1">
+            © {new Date().getFullYear()} Auréa Invites. All rights reserved.
           </p>
         </div>
       </footer>

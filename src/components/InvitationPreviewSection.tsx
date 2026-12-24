@@ -128,7 +128,7 @@ const TemplateCard = ({
       loading="lazy"
       className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
     />
-    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/15 to-transparent" />
+    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
 
     {/* Eye icon badge */}
     <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
@@ -137,16 +137,10 @@ const TemplateCard = ({
       </div>
     </div>
 
-    {/* Label badge */}
-    <div className="absolute top-3 left-3">
-      <span className="border border-bronze bg-button text-button-foreground text-xs font-semibold px-3 py-1 rounded-full backdrop-blur-sm">
-        {card.label}
-      </span>
-    </div>
-
-    {/* Tagline */}
+    {/* Name and tagline */}
     <div className="absolute bottom-0 left-0 right-0 p-5 text-white">
-      <p className="text-xs font-light tracking-widest uppercase opacity-80">{card.tagline}</p>
+      <p className="font-serif text-2xl font-medium leading-tight">{card.label}</p>
+      <p className="mt-1.5 text-[11px] font-light tracking-[0.16em] uppercase opacity-80">{card.tagline}</p>
     </div>
   </div>
 );
@@ -161,21 +155,21 @@ const InvitationPreviewSection = () => {
   const activeLabel = activePreview ? previewCards.find((c) => c.templateKey === activePreview)?.label : "";
 
   return (
-    <section className="py-24 px-4 bg-card">
+    <section id="templates" className="scroll-mt-20 py-16 md:py-24 px-4 bg-card">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
-        <div className="text-center mb-16 max-w-2xl mx-auto">
-          <p className="text-sm uppercase tracking-[0.3em] text-section-label font-medium mb-3">Our Templates</p>
-          <h2 className="text-4xl md:text-[40px] leading-tight font-serif font-bold text-foreground mb-5">
-            More Than an Invitation — A Complete Wedding Experience
+        <div className="text-center mb-10 md:mb-14 max-w-2xl mx-auto">
+          <p className="text-xs sm:text-sm uppercase tracking-[0.3em] text-section-label font-medium mb-3">Our Templates</p>
+          <h2 className="text-3xl sm:text-4xl md:text-[2.75rem] md:leading-[1.15] font-serif font-semibold text-foreground mb-4 [text-wrap:balance]">
+            More Than an Invitation&nbsp;— A&nbsp;Complete Wedding Experience
           </h2>
-          <p className="text-section-description text-lg max-w-xl mx-auto">
+          <p className="text-section-description text-base sm:text-lg max-w-xl mx-auto">
             Beautifully designed templates, personalized for every guest, and ready to share instantly.
           </p>
         </div>
 
         {/* Mobile carousel */}
-        <div className="mb-14 lg:hidden">
+        <div className="lg:hidden">
           <Carousel opts={{ align: "start", loop: true }} plugins={[autoplayMobile.current]} className="w-full">
             <CarouselContent className="-ml-4">
               {previewCards.map((card) => (
@@ -190,7 +184,7 @@ const InvitationPreviewSection = () => {
         </div>
 
         {/* Desktop carousel */}
-        <div className="hidden lg:block mb-14">
+        <div className="hidden lg:block">
           <Carousel opts={{ align: "start", loop: true }} plugins={[autoplayDesktop.current]} className="w-full">
             <CarouselContent className="-ml-6">
               {previewCards.map((card) => (
@@ -199,10 +193,11 @@ const InvitationPreviewSection = () => {
                 </CarouselItem>
               ))}
             </CarouselContent>
-            <CarouselPrevious className="-left-5" />
-            <CarouselNext className="-right-5" />
+            <CarouselPrevious className="-left-4" />
+            <CarouselNext className="-right-4" />
           </Carousel>
         </div>
+        <p className="mt-8 text-center text-sm text-muted-foreground">Tap any template to preview it live.</p>
       </div>
 
       {/* Fullscreen Preview Dialog */}

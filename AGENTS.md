@@ -11,3 +11,4 @@
 - Render React Three Fiber objects through src/components/templates/ThreeElement.tsx so preview-only data-tsd-source props are stripped and refs are forwarded; dashed source tags otherwise become invalid nested Three.js paths and crash the canvas.
 
 - Force the app-wide ThemeProvider to light and use its resolved theme for notifications; saved dark preferences and device settings must not change the website appearance.
+- Show real templates in the home hero through the date-free screen captures in src/assets/home, rendered by src/components/home/HomeHero.tsx; never bake a calendar date into a home page image, so the page cannot look out of date.
