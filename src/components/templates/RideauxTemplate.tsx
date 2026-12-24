@@ -45,7 +45,7 @@ import {
  * carrying the guest's name; a tap draws them aside onto tassel tiebacks and the
  * invitation comes forward in an arched niche. Then: a letter on a cocoa velvet band hung
  * from a scalloped valance, the countdown as a plain row of figures, our story behind sheer voile that
- * parts as it scrolls into view, the programme, arched venue cards, a gallery wall of
+ * parts as it scrolls into view, the programme, venue cards, a gallery wall of
  * gilt frames, gifts, RSVP and a closing note. Everything comes from the couple's form;
  * event notes only show when the couple wrote one.
  */
@@ -176,17 +176,17 @@ const Pill = ({ href, children, solid = false }: { href: string; children: React
 );
 
 /** An ivory card with a fine gilt rule inset, lying on the wall. */
-const Card = ({ children, style, arched = false }: { children: React.ReactNode; style?: React.CSSProperties; arched?: boolean }) => (
+const Card = ({ children, style }: { children: React.ReactNode; style?: React.CSSProperties }) => (
   <div
     className="relative"
     style={{
       background: `linear-gradient(170deg, #fffdf9 0%, ${PAPER} 55%, #f7f0e4 100%)`,
-      borderRadius: arched ? "999px 999px 4px 4px" : 4,
+      borderRadius: 4,
       boxShadow: "0 30px 48px -32px rgba(60,44,28,.5), 0 2px 8px rgba(60,44,28,.07)",
       ...style,
     }}
   >
-    <span aria-hidden className="pointer-events-none absolute" style={{ inset: 9, borderRadius: arched ? "999px 999px 2px 2px" : 2, border: `1px solid rgba(178,146,95,.55)` }} />
+    <span aria-hidden className="pointer-events-none absolute" style={{ inset: 9, borderRadius: 2, border: `1px solid rgba(178,146,95,.55)` }} />
     {children}
   </div>
 );
@@ -203,7 +203,7 @@ const GIFT_THEME: GiftDetailsTheme = {
   focusRing: "focus-visible:ring-[#b2925f]",
 };
 
-/** The couple's photo in a tall arched window, veiled by sheer voile that parts as it comes into view. */
+/** The couple's photo in a tall, straight window, veiled by sheer voile that parts as it comes into view. */
 const VoiledPortrait = ({ src, position, alt }: { src: string; position: string; alt: string }) => {
   const reduced = prefersReducedMotion();
   const { ref, inView } = useInView<HTMLDivElement>({ rootMargin: "0px 0px -18% 0px", threshold: 0.25 });
@@ -230,14 +230,14 @@ const VoiledPortrait = ({ src, position, alt }: { src: string; position: string;
       <div
         style={{
           padding: 9,
-          borderRadius: "999px 999px 3px 3px",
+          borderRadius: 3,
           background: `linear-gradient(160deg, #fffdf8, ${PAPER} 50%, #efe6d6)`,
           boxShadow: `0 0 0 1px ${GOLD}, 0 0 0 4px #faf5ea, 0 0 0 4.6px rgba(178,146,95,.5), 0 34px 50px -30px rgba(60,44,28,.55)`,
         }}
       >
-        <div className="relative overflow-hidden" style={{ aspectRatio: "3 / 4.4", borderRadius: "999px 999px 2px 2px", background: WALL_DEEP }}>
+        <div className="relative overflow-hidden" style={{ aspectRatio: "3 / 4.2", borderRadius: 2, background: WALL_DEEP }}>
           <img src={src} alt={alt} loading="lazy" draggable={false} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: position, display: "block" }} />
-          <span aria-hidden className="pointer-events-none absolute inset-0" style={{ boxShadow: "inset 0 4px 12px rgba(40,30,20,.25)", borderRadius: "999px 999px 2px 2px" }} />
+          <span aria-hidden className="pointer-events-none absolute inset-0" style={{ boxShadow: "inset 0 4px 12px rgba(40,30,20,.25)", borderRadius: 2 }} />
           <span aria-hidden style={voile(true)} />
           <span aria-hidden style={voile(false)} />
         </div>
@@ -855,7 +855,7 @@ export const RideauxTemplate = ({
           </section>
         )}
 
-        {/* ==================== THE VENUE: arched cards ==================== */}
+        {/* ==================== THE VENUE: ivory cards ==================== */}
         {places.length > 0 && (
           <section style={{ padding: "30px 18px 76px" }}>
             <Reveal>
@@ -864,7 +864,7 @@ export const RideauxTemplate = ({
             <div className="mx-auto flex flex-wrap justify-center" style={{ maxWidth: 760, gap: 36, marginTop: 40 }}>
               {places.map(({ key, loc, label, name, Sketch }, i) => (
                 <Reveal key={key} delay={i * 120}>
-                  <Card arched style={{ width: "min(84vw, 330px)", padding: "76px 24px 36px", textAlign: "center" }}>
+                  <Card style={{ width: "min(84vw, 330px)", padding: "46px 24px 38px", textAlign: "center" }}>
                     <DrawOnView className="mx-auto flex justify-center [&>svg]:h-auto [&>svg]:w-full" duration={1300} style={{ width: "62%", color: TAUPE, ["--dt-step" as string]: "35ms" }}>
                       <Sketch />
                     </DrawOnView>

@@ -4,8 +4,8 @@ import { prefersReducedMotion, useInView } from "@/components/templates/reverie/
 import { GOLD_LIGHT, ON_DARK, PAPER, SAGE_MIST } from "./porcelaineTheme";
 
 /**
- * Porcelaine gallery: the couple's photos in arched porcelain frames with a fine cobalt
- * rule, the first one wide across the top. Frames rise in as they scroll into view;
+ * Porcelaine gallery: the couple's photos in straight porcelain frames with a fine gilt
+ * edge, the first one wide across the top. Frames rise in as they scroll into view;
  * tapping one opens it full screen on deep cobalt, with swipe, arrow keys and Escape.
  */
 
@@ -18,9 +18,9 @@ export interface PorcelaineGalleryImage {
 
 const objectPosition = (img: PorcelaineGalleryImage) => `50% ${Math.min(100, Math.max(0, img.position_y ?? 50))}%`;
 
-const ARCH = "999px 999px 4px 4px";
+const CORNER = 2;
 
-/** One photo in a true arch: an ivory mat edged in gold, with a fine light hairline over the photo. */
+/** One photo in a straight frame: an ivory mat edged in gold, with a fine light hairline over the photo. */
 const Frame = ({ image, index, wide, label, onOpen }: { image: PorcelaineGalleryImage; index: number; wide: boolean; label: string; onOpen: () => void }) => {
   const { ref, inView } = useInView<HTMLButtonElement>({ rootMargin: "0px 0px -10% 0px", threshold: 0 });
   const shown = inView || prefersReducedMotion();
@@ -37,7 +37,7 @@ const Frame = ({ image, index, wide, label, onOpen }: { image: PorcelaineGallery
         justifySelf: "center",
         padding: 6,
         background: PAPER,
-        borderRadius: ARCH,
+        borderRadius: CORNER,
         boxShadow: `0 0 0 1px rgba(179,148,96,.7), 0 26px 38px -26px rgba(60,52,36,.45)`,
         transform: shown ? "none" : "translateY(28px)",
         opacity: shown ? 1 : 0,
@@ -45,7 +45,7 @@ const Frame = ({ image, index, wide, label, onOpen }: { image: PorcelaineGallery
         cursor: "zoom-in",
       }}
     >
-      <span className="relative block overflow-hidden" style={{ aspectRatio: wide ? "4 / 5" : "3 / 4.2", background: SAGE_MIST, borderRadius: ARCH }}>
+      <span className="relative block overflow-hidden" style={{ aspectRatio: wide ? "4 / 5" : "3 / 4", background: SAGE_MIST, borderRadius: CORNER - 1 }}>
         <img
           src={image.image_url}
           alt={image.alt_text || ""}
@@ -53,7 +53,7 @@ const Frame = ({ image, index, wide, label, onOpen }: { image: PorcelaineGallery
           draggable={false}
           style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: objectPosition(image), display: "block" }}
         />
-        <span aria-hidden className="pointer-events-none absolute" style={{ inset: wide ? 10 : 7, borderRadius: ARCH, border: "1px solid rgba(255,253,249,.75)" }} />
+        <span aria-hidden className="pointer-events-none absolute" style={{ inset: wide ? 10 : 7, border: "1px solid rgba(255,253,249,.75)" }} />
       </span>
     </button>
   );

@@ -21,7 +21,7 @@ import { getCountdownTarget, parseLocalDate } from "@/lib/weddingDate";
 import florals from "@/assets/porcelaine/florals.webp";
 import linen from "@/assets/porcelaine/linen.webp";
 import { ChapelSketch, CurvedArrow, DinnerIcon, GiftMark, HeartIcon, MusicIcon, RingsIcon, ToastIcon, VillaSketch } from "./envelope/EnvelopeArt";
-import { ArchCard, CardRules, Floret, GiltRule, PlatePhoto, Sprig } from "./porcelaine/PorcelaineArt";
+import { CardRules, Floret, GiltCard, GiltRule, PlatePhoto, Sprig } from "./porcelaine/PorcelaineArt";
 import { PorcelaineGallery, type PorcelaineGalleryImage } from "./porcelaine/PorcelaineGallery";
 import { PorcelaineOpening } from "./porcelaine/PorcelaineOpening";
 import {
@@ -48,8 +48,8 @@ import {
  * champagne gold. Opens on ivory linen in dappled sunlight with a toile gatefold tied by a
  * champagne silk bow and a name tag; untying it opens the doors onto the invitation card.
  * Then: the card, a letter on one deep evergreen band, the countdown on gilt-rimmed plates,
- * our story in a porcelain plate, the programme card, glazed-tile venue cards, moments in
- * arched frames, gifts, RSVP and a closing note. Everything comes from the couple's form; event
+ * our story in a porcelain plate, the programme, gilt-ruled venue cards, moments in
+ * straight gilt frames, gifts, RSVP and a closing note. Everything comes from the couple's form; event
  * notes only show when the couple wrote one.
  */
 
@@ -904,7 +904,7 @@ export const PorcelaineTemplate = ({
           </section>
         )}
 
-        {/* ==================== THE VENUE: gilt arch cards ==================== */}
+        {/* ==================== THE VENUE: gilt-ruled cards ==================== */}
         {places.length > 0 && (
           <section style={{ padding: "20px 18px 76px" }}>
             <Reveal>
@@ -913,7 +913,7 @@ export const PorcelaineTemplate = ({
             <div className="mx-auto flex flex-wrap justify-center" style={{ maxWidth: 760, gap: 36, marginTop: 40 }}>
               {places.map(({ key, loc, label, name, Sketch }, i) => (
                 <Reveal key={key} delay={i * 120}>
-                  <ArchCard style={{ width: "min(84vw, 330px)", padding: "34px 24px 34px" }}>
+                  <GiltCard style={{ width: "min(84vw, 330px)", padding: "40px 24px 38px" }}>
                     <div className="flex justify-center">
                       <Floret size={14} color={GOLD} center={PAPER} />
                     </div>
@@ -942,7 +942,7 @@ export const PorcelaineTemplate = ({
                         {t("porcelaine.viewOnMap", "View on map")}
                       </Pill>
                     </div>
-                  </ArchCard>
+                  </GiltCard>
                 </Reveal>
               ))}
             </div>

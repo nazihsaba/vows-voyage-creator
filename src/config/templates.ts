@@ -724,7 +724,7 @@ export const templates: Template[] = [
     id: 'rideaux-silk',
     name: 'Rideaux',
     category: 'elegant',
-    description: 'Ivory silk drapes on a limewash wall in afternoon light: a tap draws the curtains aside onto gold tassel tiebacks, revealing the invitation in an arched niche, followed by a letter on cocoa velvet, an arched countdown, our story behind parting voile, the programme, venues, a gallery wall, gifts and RSVP.',
+    description: 'Ivory silk drapes on a limewash wall in afternoon light: a tap draws the curtains aside onto gold tassel tiebacks, revealing the invitation in an arched niche, followed by a letter on cocoa velvet, the countdown, our story behind parting voile, the programme, venues, a gallery wall, gifts and RSVP.',
     thumbnail: '/placeholder.svg',
     isPremium: true,
     isPopular: false,

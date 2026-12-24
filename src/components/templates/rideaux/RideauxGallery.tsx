@@ -5,7 +5,7 @@ import { GOLD, GOLD_LIGHT, ON_DARK, PAPER, WALL_DEEP } from "./rideauxTheme";
 
 /**
  * Rideaux gallery: the couple's photos hung on the plaster wall like a salon gallery, in
- * thin gilt frames with ivory mats, arched and square frames mixed, two staggered columns.
+ * thin gilt frames with ivory mats, portrait and square frames mixed, two staggered columns.
  * Each frame settles in as it scrolls into view; tapping one opens it full screen on deep
  * cocoa, with swipe, arrow keys and Escape.
  */
@@ -19,12 +19,12 @@ export interface RideauxGalleryImage {
 
 const objectPosition = (img: RideauxGalleryImage) => `50% ${Math.min(100, Math.max(0, img.position_y ?? 50))}%`;
 
-// frame shapes in turn: a tall arch, a portrait, a square, a portrait
+// straight frames in turn: a tall portrait, a portrait, a square, a portrait
 const SHAPES = [
-  { radius: "999px 999px 2px 2px", ratio: "3 / 4.3" },
+  { radius: "2px", ratio: "3 / 4.3" },
   { radius: "2px", ratio: "4 / 5" },
   { radius: "2px", ratio: "1 / 1" },
-  { radius: "999px 999px 2px 2px", ratio: "3 / 4" },
+  { radius: "2px", ratio: "3 / 4" },
 ];
 
 const Frame = ({ image, index, label, onOpen }: { image: RideauxGalleryImage; index: number; label: string; onOpen: () => void }) => {

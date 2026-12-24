@@ -69,18 +69,18 @@ export const PlatePhoto = ({ src, position = "50% 50%", size, alt = "" }: { src:
   </div>
 );
 
-/** An arched card: ivory paper edged in gold, with a concentric gilt hairline inside the arch. */
-export const ArchCard = ({ children, style }: { children: React.ReactNode; style?: React.CSSProperties }) => (
+/** A straight card: ivory paper with the same double gilt rule as the invitation card. */
+export const GiltCard = ({ children, style }: { children: React.ReactNode; style?: React.CSSProperties }) => (
   <div
     className="relative text-center"
     style={{
       background: `${glazeGrain(0.08)}, ${PAPER}`,
-      borderRadius: "999px 999px 4px 4px",
-      boxShadow: "0 0 0 1px rgba(179,148,96,.6), 0 30px 50px -34px rgba(60,52,36,.45), 0 2px 6px rgba(60,52,36,.05)",
+      borderRadius: 3,
+      boxShadow: "0 30px 50px -34px rgba(60,52,36,.45), 0 2px 6px rgba(60,52,36,.07)",
       ...style,
     }}
   >
-    <span aria-hidden className="pointer-events-none absolute" style={{ inset: 9, borderRadius: "999px 999px 2px 2px", border: `0.8px solid ${GOLD}`, opacity: 0.85 }} />
+    <CardRules inset={9} gap={4} />
     <div className="relative">{children}</div>
   </div>
 );

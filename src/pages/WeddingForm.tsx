@@ -2074,7 +2074,7 @@ const WeddingForm = () => {
                   )}
                   {template === "rideaux-silk" && (
                     <p className="text-xs text-muted-foreground">
-                      Shown in the arched window behind the voile in &ldquo;Our Story&rdquo;. Without it, the first gallery photo is used.
+                      Shown in the window behind the voile in &ldquo;Our Story&rdquo;. Without it, the first gallery photo is used.
                     </p>
                   )}
                   <div className="flex flex-col gap-4">
