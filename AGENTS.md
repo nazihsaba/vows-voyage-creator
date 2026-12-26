@@ -12,3 +12,4 @@
 
 - Force the app-wide ThemeProvider to light and use its resolved theme for notifications; saved dark preferences and device settings must not change the website appearance.
 - Show real templates in the home hero through the date-free screen captures in src/assets/home, rendered by src/components/home/HomeHero.tsx; never bake a calendar date into a home page image, so the page cannot look out of date.
+- Decide publish fees only in supabase/functions/whish-pay-collect (Trésor, Rêverie, Envelope Ivory, Porcelaine and Rideaux at $120, other wedding templates at $100); mirror the same list in getPublishFee in src/pages/MyEvents.tsx and the price labels in src/pages/Dashboard.tsx, so the price shown always equals the price charged.

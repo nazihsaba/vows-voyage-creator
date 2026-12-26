@@ -31,8 +31,10 @@ const PROMO_CODES: Record<string, number> = {
   "NK-20": 20,
 };
 const BASE_PUBLISH_FEE_USD = 100;
-const TRESOR_PUBLISH_FEE_USD = 120;
-const REVERIE_PUBLISH_FEE_USD = 110; // template id "dentelle-lace"
+// Templates published at the higher fee: Trésor, Rêverie ("dentelle-lace"), Envelope Ivory, Porcelaine and Rideaux.
+// Keep in sync with getPublishFee in src/pages/MyEvents.tsx and the price labels in src/pages/Dashboard.tsx.
+const PREMIUM_PUBLISH_FEE_USD = 120;
+const PREMIUM_TEMPLATE_TYPES = new Set(["tresor-swipe", "dentelle-lace", "envelope-ivory", "porcelaine-blue", "rideaux-silk"]);
 // Engagements (template_type "engagement-*"): price depends on field_customizations.engagement.format
 const ENGAGEMENT_LINK_FEE_USD = 100;
 const ENGAGEMENT_IMAGE_FEE_USD = 15;
@@ -151,11 +153,9 @@ serve(async (req: Request) => {
         ? getEngagementFormat(wedding.field_customizations) === "image"
           ? ENGAGEMENT_IMAGE_FEE_USD
           : ENGAGEMENT_LINK_FEE_USD
-        : wedding.template_type === "tresor-swipe"
-          ? TRESOR_PUBLISH_FEE_USD
-          : wedding.template_type === "dentelle-lace"
-            ? REVERIE_PUBLISH_FEE_USD
-            : BASE_PUBLISH_FEE_USD;
+        : PREMIUM_TEMPLATE_TYPES.has(wedding.template_type || "")
+          ? PREMIUM_PUBLISH_FEE_USD
+          : BASE_PUBLISH_FEE_USD;
       finalAmount = baseFee * (1 - discountPercent / 100);
       finalInvoice = `${
         isEngagement && baseFee === ENGAGEMENT_IMAGE_FEE_USD ? "Engagement image" : "Event publishing"

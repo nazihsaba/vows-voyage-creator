@@ -69,9 +69,10 @@ interface Wedding {
 }
 
 // Keep in sync with the fees in supabase/functions/whish-pay-collect (the server decides what is charged).
+// Trésor, Rêverie ("dentelle-lace"), Envelope Ivory, Porcelaine and Rideaux publish at $120; the others at $100.
+const PREMIUM_TEMPLATE_TYPES = ["tresor-swipe", "dentelle-lace", "envelope-ivory", "porcelaine-blue", "rideaux-silk"];
 const getPublishFee = (wedding?: { template_type?: string; field_customizations?: unknown } | null) =>
-  getEngagementPublishFee(wedding) ??
-  (wedding?.template_type === "tresor-swipe" ? 120 : wedding?.template_type === "dentelle-lace" ? 110 : 100);
+  getEngagementPublishFee(wedding) ?? (PREMIUM_TEMPLATE_TYPES.includes(wedding?.template_type ?? "") ? 120 : 100);
 
 const PROMO_CODES: Record<string, number> = {
   "A-HOST": 40,

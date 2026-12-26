@@ -232,7 +232,7 @@ const Dashboard = () => {
     {
       id: "dentelle-lace",
       name: "Rêverie",
-      price: 110,
+      price: 120,
       description: "Romantic lace with a wax-sealed envelope opening and mocha accents",
       image: reverieCover,
       features: [
@@ -248,7 +248,7 @@ const Dashboard = () => {
     {
       id: "envelope-ivory",
       name: "Envelope Ivory",
-      price: 110,
+      price: 120,
       description: "Ivory lace and wine florals: the envelope opens and your photo, cards and bouquet rise out of it",
       image: envelopeCover,
       features: [
@@ -264,7 +264,7 @@ const Dashboard = () => {
     {
       id: "porcelaine-blue",
       name: "Porcelaine",
-      price: 100,
+      price: 120,
       description: "Celadon porcelain & champagne gold: untie the silk bow and the toile gatefold opens onto your invitation card",
       image: porcelaineCover,
       features: [
@@ -281,7 +281,7 @@ const Dashboard = () => {
     {
       id: "rideaux-silk",
       name: "Rideaux",
-      price: 100,
+      price: 120,
       description: "Ivory silk drapes in afternoon light: a tap draws the curtains aside onto gold tassels, revealing your invitation in an arched niche",
       image: rideauxCover,
       features: [
