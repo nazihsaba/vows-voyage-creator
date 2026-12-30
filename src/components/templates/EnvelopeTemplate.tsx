@@ -352,8 +352,9 @@ export const EnvelopeTemplate = ({
     const html = document.documentElement;
     const body = document.body;
     const prev = { html: html.style.overflow, body: body.style.overflow, touch: body.style.touchAction, box: box?.style.overflowY ?? "" };
-    window.scrollTo(0, 0);
+    // Inside a scrolling box (a preview), reset that box and leave the page behind it where it is.
     if (box) box.scrollTop = 0;
+    else window.scrollTo(0, 0);
     html.style.overflow = "hidden";
     body.style.overflow = "hidden";
     body.style.touchAction = "none";
